@@ -42,7 +42,7 @@ export function FactoryCommandPanel({
 
   return (
     <section
-      className="grid min-h-0 grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+      className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm max-lg:min-h-[min(22rem,50vh)] lg:grid lg:h-full lg:min-h-0 lg:grid-rows-[auto_minmax(0,1fr)_auto]"
       aria-label="Factory command"
     >
       <header className="shrink-0 border-b border-slate-100 px-3 pb-2 pt-3 lg:px-4 lg:pt-4">
@@ -54,7 +54,7 @@ export function FactoryCommandPanel({
         </p>
       </header>
 
-      <div className="min-h-0 overflow-y-auto overscroll-contain px-3 py-2 lg:px-4">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 max-lg:max-h-72 lg:px-4">
         <div className="space-y-2">
           <div className="rounded-lg bg-red-50 px-3 py-2 text-base font-medium leading-snug text-red-700">
             ⚠️ Mike T. absent — use AI Rebalance to reassign his queue.

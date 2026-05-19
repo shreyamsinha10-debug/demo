@@ -55,7 +55,7 @@ export function DashboardKpiCards() {
   const capacity = floorHealthSummary.capacityUtilization;
 
   return (
-    <div className="grid grid-cols-2 gap-2 pb-1 lg:grid-cols-4 lg:gap-2.5">
+    <div className="grid grid-cols-2 gap-2 pb-1 max-[420px]:grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 lg:gap-2.5">
       <article className={`${cardBase} hover:border-slate-300`}>
         <KpiLabel>Active Programs</KpiLabel>
         <div className="mt-0.5 flex flex-wrap items-center gap-1.5">

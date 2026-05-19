@@ -8,9 +8,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
   return (
     <JobsProvider>
     <PersonaProvider>
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 flex-1 flex-col max-lg:min-h-auto">
         <AppHeader />
-        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col max-lg:min-h-auto">{children}</div>
       </div>
     </PersonaProvider>
     </JobsProvider>

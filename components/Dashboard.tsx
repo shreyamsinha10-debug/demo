@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import Link from "next/link";
@@ -28,52 +28,48 @@ export function Dashboard() {
 
   return (
     <>
-      <main className="app-mesh-bg relative flex min-h-0 flex-1 flex-col overflow-x-hidden lg:h-[calc(100dvh-4.25rem)] lg:max-h-[calc(100dvh-4.25rem)] lg:overflow-hidden">
+      <main className="app-mesh-bg relative flex flex-1 flex-col overflow-x-hidden max-lg:overflow-y-visible lg:h-[calc(100dvh-4.25rem)] lg:max-h-[calc(100dvh-4.25rem)] lg:min-h-0 lg:overflow-hidden">
         <div
           className="app-mesh-pattern pointer-events-none absolute inset-0 opacity-[0.4]"
           aria-hidden
         />
 
-        <div className="relative mx-auto flex h-full w-full max-w-7xl min-h-0 flex-1 flex-col px-4 py-2 sm:px-6 lg:px-8 lg:py-3">
-          <header className="mb-2 shrink-0 text-center">
-            <p className="text-base font-medium uppercase tracking-widest text-blue-600">
+        <div className="relative mx-auto flex w-full max-w-7xl flex-col px-4 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0 lg:flex-1 lg:px-8 lg:py-3">
+          <header className="mb-3 shrink-0 text-center lg:mb-2">
+            <p className="text-sm font-medium uppercase tracking-widest text-blue-600 sm:text-base">
               Operations Command
             </p>
-            <h1 className="mt-0.5 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[1.75rem]">
+            <h1 className="mt-0.5 text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl lg:text-[1.75rem]">
               Fabrication Control Center
             </h1>
-            <p
-              className={`mx-auto mt-1 max-w-2xl text-base leading-snug text-slate-600 ${
-                isManager ? "hidden sm:block lg:hidden" : "hidden sm:block"
-              }`}
-            >
+            <p className="mx-auto mt-1 max-w-2xl text-sm leading-snug text-slate-600 sm:text-base">
               Real-time visibility across manufacturing, scheduling, and
               factory-floor execution.
             </p>
           </header>
 
           {isManager && (
-            <div className="mb-2 shrink-0">
+            <div className="mb-3 shrink-0 lg:mb-2">
               <DashboardKpiCards />
             </div>
           )}
 
           <div
-            className={`grid min-h-0 flex-1 gap-2 lg:gap-3 ${
+            className={`grid gap-3 ${
               isManager
-                ? "grid-cols-1 lg:grid-cols-2 lg:grid-rows-1"
-                : "mx-auto w-full max-w-xl grid-cols-1"
+                ? "max-lg:auto-rows-auto lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:grid-rows-1 lg:gap-3"
+                : "mx-auto w-full max-w-xl"
             }`}
           >
             <section
-              className="flex min-h-0 flex-col gap-1.5 overflow-hidden"
+              className="flex flex-col gap-2 max-lg:flex-none lg:min-h-0 lg:flex-1 lg:gap-1.5 lg:overflow-hidden"
               aria-label="Ready to manufacture overview"
             >
               <ReadyToManufacturePieChart jobs={jobs} compact />
-              <div className="flex shrink-0 justify-center">
+              <div className="flex shrink-0 justify-center pb-1 lg:pb-0">
                 <Link
                   href="/jobs"
-                  className="inline-flex w-auto items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-base font-semibold text-white shadow-md transition-colors duration-150 hover:bg-blue-700"
+                  className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-base font-semibold text-white shadow-md transition-colors duration-150 hover:bg-blue-700 sm:w-auto"
                 >
                   <Layers className="h-4 w-4 shrink-0" aria-hidden />
                   {isManager ? "View Fabrication Jobs" : "My Assigned Work"}
@@ -82,10 +78,12 @@ export function Dashboard() {
             </section>
 
             {isManager && (
-              <FactoryCommandPanel
-                onOpenWhiteboard={() => openDrawer(false)}
-                onOpenRebalance={() => openDrawer(true)}
-              />
+              <section className="max-lg:flex-none lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden">
+                <FactoryCommandPanel
+                  onOpenWhiteboard={() => openDrawer(false)}
+                  onOpenRebalance={() => openDrawer(true)}
+                />
+              </section>
             )}
           </div>
         </div>
@@ -101,3 +99,4 @@ export function Dashboard() {
     </>
   );
 }
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useMemo, useState } from "react";
 import {
@@ -127,7 +127,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
               </h2>
             </div>
             <p className="mt-1 text-sm text-slate-600 sm:text-base">
-              Jobs by production stage — left to right is your floor workflow
+              Jobs by production stage â€” left to right is your floor workflow
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -157,7 +157,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-2 border-b border-slate-100 px-4 py-2.5 sm:px-5">
+      <div className="grid grid-cols-1 gap-2 border-b border-slate-100 px-4 py-2.5 min-[420px]:grid-cols-3 sm:px-5">
         {data.map((row, index) => (
           <button
             key={row.status}
@@ -192,7 +192,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
         <p className="mb-1 text-center text-xs font-medium uppercase tracking-wide text-slate-500">
           Job count by stage
         </p>
-        <div className="h-[clamp(168px,28vh,220px)] w-full min-w-0">
+        <div className="h-[clamp(140px,24vh,220px)] w-full min-w-0 sm:h-[clamp(168px,28vh,220px)]">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart
               data={data}
@@ -222,12 +222,14 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
               />
               <XAxis
                 dataKey="shortLabel"
-                tick={{ fill: "#334155", fontSize: 12, fontWeight: 600 }}
+                tick={{ fill: "#334155", fontSize: 11, fontWeight: 600 }}
                 axisLine={{ stroke: "#cbd5e1" }}
                 tickLine={false}
                 interval={0}
-                height={52}
-                tickMargin={8}
+                angle={-18}
+                textAnchor="end"
+                height={56}
+                tickMargin={6}
               />
               <YAxis
                 allowDecimals={false}
@@ -291,9 +293,11 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
           </ResponsiveContainer>
         </div>
         <p className="mt-1 text-center text-xs text-slate-500">
-          Vertical scale = number of programs in each stage (0–{yMax})
+          Vertical scale = number of programs in each stage (0â€“{yMax})
         </p>
       </div>
     </div>
   );
 }
+
+

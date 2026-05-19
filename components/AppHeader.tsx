@@ -17,7 +17,7 @@ export function AppHeader() {
               Fabrication Intelligence
             </p>
           </Link>
-          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:ml-auto sm:w-auto sm:justify-end">
             <CloudSyncStatus />
             <PersonaSwitcher />
           </div>
