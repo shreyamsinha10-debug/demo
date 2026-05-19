@@ -1,0 +1,19 @@
+import type { JobStatus } from "@/lib/types";
+
+const statusStyles: Record<JobStatus, string> = {
+  "Awaiting Manager Approval":
+    "border-amber-200 bg-amber-50 text-amber-900",
+  "Ready to Manufacture":
+    "border-emerald-200 bg-emerald-50 text-emerald-900",
+  "In Fabrication": "border-blue-200 bg-blue-50 text-blue-900",
+};
+
+export function StatusBadge({ status }: { status: JobStatus }) {
+  return (
+    <span
+      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-base font-semibold ${statusStyles[status]}`}
+    >
+      {status}
+    </span>
+  );
+}
