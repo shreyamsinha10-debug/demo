@@ -182,7 +182,7 @@ export function ReadyToManufacturePieChart({
         Ready to Manufacture
       </h2>
       <p className="mt-0.5 text-base text-slate-600">
-        Yes / No â€” current production queue
+        Yes / No - current production queue
       </p>
       <div className="mt-6 min-h-[280px] w-full min-w-0 flex-1 sm:min-h-[320px]">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>

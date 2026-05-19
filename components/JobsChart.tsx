@@ -127,7 +127,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
               </h2>
             </div>
             <p className="mt-1 text-sm text-slate-600 sm:text-base">
-              Jobs by production stage â€” left to right is your floor workflow
+              Jobs by production stage - left to right is your floor workflow
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -293,7 +293,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
           </ResponsiveContainer>
         </div>
         <p className="mt-1 text-center text-xs text-slate-500">
-          Vertical scale = number of programs in each stage (0â€“{yMax})
+          Vertical scale = number of programs in each stage (0-{yMax})
         </p>
       </div>
     </div>
