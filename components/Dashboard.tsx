@@ -7,13 +7,14 @@ import { DashboardKpiCards } from "@/components/DashboardKpiCards";
 import { FactoryCommandPanel } from "@/components/FactoryCommandPanel";
 import { LaborCommandCenterDrawer } from "@/components/LaborCommandCenterDrawer";
 import { ReadyToManufacturePieChart } from "@/components/ReadyToManufacturePieChart";
+import { useJobs } from "@/context/JobsContext";
 import { usePersona } from "@/context/PersonaContext";
-import { jobs } from "@/lib/mockData";
 
 export function Dashboard() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [drawerRebalanceFocus, setDrawerRebalanceFocus] = useState(false);
   const { isManager } = usePersona();
+  const { jobs } = useJobs();
 
   const openDrawer = (rebalance = false) => {
     setDrawerRebalanceFocus(rebalance);

@@ -74,15 +74,16 @@ export function ReadyToManufacturePieChart({
         </h2>
 
         <div className="mt-1 flex min-h-0 flex-1 flex-col items-center justify-center gap-2">
-          <div className="relative aspect-square w-full max-w-[min(100%,clamp(168px,30vh,220px))] min-h-[clamp(168px,30vh,220px)] max-h-[clamp(168px,30vh,220px)] shrink-0">
+          <div className="relative flex w-full min-h-[200px] flex-1 items-center justify-center">
+            <div className="relative aspect-square h-full w-full max-h-[min(100%,clamp(200px,38vh,280px))] max-w-[min(100%,clamp(200px,38vh,280px))]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={data}
                   cx="50%"
                   cy="50%"
-                  innerRadius="52%"
-                  outerRadius="78%"
+                  innerRadius="50%"
+                  outerRadius="82%"
                   paddingAngle={3}
                   dataKey="value"
                   nameKey="name"
@@ -105,36 +106,31 @@ export function ReadyToManufacturePieChart({
                     />
                   ))}
                 </Pie>
-                <Tooltip
-                  contentStyle={{
-                    backgroundColor: "#ffffff",
-                    border: "1px solid #e2e8f0",
-                    borderRadius: "10px",
-                    fontSize: "16px",
-                    fontWeight: 600,
-                    color: "#0f172a",
-                  }}
-                  formatter={(value: number, name: string) => [
-                    `${value} (${total > 0 ? Math.round((value / total) * 100) : 0}%)`,
-                    name === "Yes" ? "Ready" : "Not ready",
-                  ]}
-                />
               </PieChart>
             </ResponsiveContainer>
             <div
               className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
-              aria-hidden
+              role="status"
+              aria-live="polite"
             >
-              <span className="text-4xl font-bold text-slate-900">
+              <span className="text-4xl font-bold tabular-nums text-slate-900 sm:text-5xl">
                 {centerValue}
               </span>
-              <span className="text-sm font-medium text-slate-600">
+              <span className="mt-0.5 max-w-[8rem] text-center text-sm font-medium leading-tight text-slate-600">
                 {centerLabel}
               </span>
+              {activeIndex !== undefined && (
+                <span className="mt-1 text-xs font-medium text-slate-500">
+                  {total > 0
+                    ? `${Math.round((data[activeIndex].value / total) * 100)}% of queue`
+                    : ""}
+                </span>
+              )}
+            </div>
             </div>
           </div>
 
-          <div className="grid w-full max-w-[260px] grid-cols-2 gap-2">
+          <div className="grid w-full max-w-[280px] shrink-0 grid-cols-2 gap-2">
             {data.map((entry, index) => {
               const pct =
                 total > 0 ? Math.round((entry.value / total) * 100) : 0;

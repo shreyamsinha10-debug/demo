@@ -15,9 +15,16 @@ export interface Job {
   clientName: string;
   projectName: string;
   date: string;
+  dueDate: string;
   estimatedHours: number | null;
   resinType: ResinType;
   status: JobStatus;
   priority: JobPriority;
   alert: string | null;
+  manufacturingRequired: boolean;
+  installRequired: boolean;
+  qaCompleted: boolean;
+  clientContactName: string;
+  assignedWorkerId: string | null;
+  manualInstructions: string;
 }

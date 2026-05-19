@@ -131,6 +131,17 @@ body {
     display: none !important;
   }
 
+  #job-card-print table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  #job-card-print th,
+  #job-card-print td {
+    color: #0f172a !important;
+    border-color: #cbd5e1 !important;
+  }
+
   .print-light {
     border-color: #cbd5e1 !important;
     background-color: #ffffff !important;

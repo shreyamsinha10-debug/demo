@@ -4,29 +4,38 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { JobsChart } from "@/components/JobsChart";
 import { JobsList } from "@/components/JobsList";
+import { useJobs } from "@/context/JobsContext";
 import { usePersona } from "@/context/PersonaContext";
-import { jobs } from "@/lib/mockData";
 import type { Job } from "@/lib/types";
 
-function getWorkerJobs(allJobs: Job[]): Job[] {
+function getWorkerJobs(allJobs: Job[], workerId: string): Job[] {
   return allJobs.filter(
     (job) =>
-      job.status === "Ready to Manufacture" ||
-      job.status === "In Fabrication"
+      job.assignedWorkerId === workerId &&
+      (job.status === "Ready to Manufacture" ||
+        job.status === "In Fabrication")
   );
 }
 
 export function JobsPageContent() {
-  const { isManager, isWorker } = usePersona();
-  const displayJobs = isWorker ? getWorkerJobs(jobs) : jobs;
+  const { jobs } = useJobs();
+  const { isManager, isWorker, workerId, workerName } = usePersona();
+  const displayJobs = isWorker ? getWorkerJobs(jobs, workerId) : jobs;
 
   return (
     <main
       className={`min-h-screen bg-slate-50 ${isWorker ? "worker-ui" : ""}`}
     >
-      <div className="border-b border-slate-200 bg-white px-4 py-8 shadow-sm sm:px-8">
+      <div
+        className={`border-b border-slate-200 bg-white shadow-sm sm:px-8 ${
+          isManager ? "px-4 py-4" : "px-4 py-8"
+        }`}
+      >
         <div className="mx-auto max-w-7xl">
-          <Link href="/" className="btn-ghost mb-6">
+          <Link
+            href="/"
+            className={`btn-ghost ${isManager ? "mb-3" : "mb-6"}`}
+          >
             <ArrowLeft className="h-5 w-5" aria-hidden />
             Home
           </Link>
@@ -41,19 +50,22 @@ export function JobsPageContent() {
             className={`mt-2 text-slate-600 ${isWorker ? "text-lg" : "text-base"}`}
           >
             {isWorker
-              ? `${displayJobs.length} jobs ready for the factory floor`
+              ? `${displayJobs.length} jobs assigned to ${workerName} on the factory floor`
               : `FRP Engineering — ${displayJobs.length} active aerospace-grade composite programs`}
           </p>
         </div>
       </div>
 
       <div
-        className={`mx-auto max-w-7xl space-y-10 px-4 sm:px-8 ${
-          isWorker ? "py-10" : "py-8"
+        className={`mx-auto max-w-7xl px-4 sm:px-8 ${
+          isWorker ? "space-y-10 py-10" : "space-y-6 py-4"
         }`}
       >
         {isManager && (
-          <section aria-label="FRP fabrication pipeline chart">
+          <section
+            className="shrink-0"
+            aria-label="FRP fabrication pipeline chart"
+          >
             <JobsChart jobs={jobs} />
           </section>
         )}
@@ -74,7 +86,7 @@ export function JobsPageContent() {
             >
               {isWorker
                 ? "Tap a job to view instructions and mark complete"
-                : "Select a job to open the factory traveler card"}
+                : "Select a job to open the factory job card"}
             </p>
           </div>
           <JobsList jobs={displayJobs} />

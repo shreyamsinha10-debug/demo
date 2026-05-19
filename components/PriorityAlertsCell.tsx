@@ -22,14 +22,39 @@ export function PriorityBadge({ priority }: { priority: Job["priority"] }) {
 
   return (
     <span
-      className={`inline-flex items-center rounded-md px-3 py-1 text-base font-bold tracking-wide ${style.badge}`}
+      className={`inline-flex items-center rounded-md px-3 py-1 text-sm font-bold leading-none tracking-wide sm:text-base ${style.badge}`}
     >
       {style.label}
     </span>
   );
 }
 
-export function PriorityAlertsCell({ job }: { job: Job }) {
+export function PriorityAlertsCell({
+  job,
+  layout = "stack",
+}: {
+  job: Job;
+  layout?: "stack" | "inline";
+}) {
+  if (layout === "inline") {
+    return (
+      <div className="inline-flex flex-wrap items-center gap-2">
+        <PriorityBadge priority={job.priority} />
+        {job.alert ? (
+          <span
+            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-sm font-medium text-amber-900"
+            title={job.alert}
+          >
+            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="truncate">{job.alert}</span>
+          </span>
+        ) : (
+          <span className="text-sm leading-none text-slate-500">No alerts</span>
+        )}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2">
       <PriorityBadge priority={job.priority} />

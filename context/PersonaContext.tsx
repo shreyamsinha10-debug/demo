@@ -7,6 +7,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { DEMO_WORKER_ID, getWorkerDisplayName } from "@/lib/workers";
 
 export type Persona = "manager" | "worker";
 
@@ -25,6 +26,8 @@ interface PersonaContextValue {
   setPersona: (persona: Persona) => void;
   isManager: boolean;
   isWorker: boolean;
+  workerId: string;
+  workerName: string;
 }
 
 const PersonaContext = createContext<PersonaContextValue | null>(null);
@@ -42,6 +45,8 @@ export function PersonaProvider({ children }: { children: React.ReactNode }) {
       setPersona,
       isManager: persona === "manager",
       isWorker: persona === "worker",
+      workerId: DEMO_WORKER_ID,
+      workerName: getWorkerDisplayName(DEMO_WORKER_ID),
     }),
     [persona, setPersona]
   );

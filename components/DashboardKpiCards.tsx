@@ -1,5 +1,6 @@
 import { Minus, TrendingUp } from "lucide-react";
-import { getReadyToManufactureChartData, jobs } from "@/lib/mockData";
+import { useJobs } from "@/context/JobsContext";
+import { getReadyToManufactureChartData } from "@/lib/mockData";
 import { floorHealthSummary } from "@/lib/laborMock";
 
 const cardBase =
@@ -44,6 +45,7 @@ function KpiInsight({
 }
 
 export function DashboardKpiCards() {
+  const { jobs } = useJobs();
   const readyData = getReadyToManufactureChartData(jobs);
   const readyCount =
     readyData.find((d) => d.name === "Yes")?.value ?? 0;

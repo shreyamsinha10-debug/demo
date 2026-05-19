@@ -11,7 +11,7 @@ const statusStyles: Record<JobStatus, string> = {
 export function StatusBadge({ status }: { status: JobStatus }) {
   return (
     <span
-      className={`inline-flex items-center rounded-lg border px-3 py-1.5 text-base font-semibold ${statusStyles[status]}`}
+      className={`inline-flex items-center rounded-lg border px-3 py-1 text-sm font-semibold leading-none sm:text-base ${statusStyles[status]}`}
     >
       {status}
     </span>

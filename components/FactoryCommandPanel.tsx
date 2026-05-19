@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { CalendarDays, Sparkles } from "lucide-react";
+import { useJobs } from "@/context/JobsContext";
 import { floorHealthSummary, floorWorkers } from "@/lib/laborMock";
-import { jobs } from "@/lib/mockData";
 import type { Job } from "@/lib/types";
 
 interface FactoryCommandPanelProps {
@@ -11,8 +11,8 @@ interface FactoryCommandPanelProps {
   onOpenRebalance: () => void;
 }
 
-function getTopPriorityJobs(): Job[] {
-  return [...jobs]
+function getTopPriorityJobs(allJobs: Job[]): Job[] {
+  return [...allJobs]
     .filter(
       (j) =>
         j.priority === "RUSH" ||
@@ -35,7 +35,8 @@ export function FactoryCommandPanel({
   onOpenWhiteboard,
   onOpenRebalance,
 }: FactoryCommandPanelProps) {
-  const priorityJobs = getTopPriorityJobs();
+  const { jobs } = useJobs();
+  const priorityJobs = getTopPriorityJobs(jobs);
   const onFloor = floorWorkers.filter((w) => !w.absent).length;
   const overtime = floorWorkers.find((w) => w.hoursUsed > w.hoursCapacity);
 
