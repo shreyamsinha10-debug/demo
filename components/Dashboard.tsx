@@ -80,7 +80,6 @@ export function Dashboard() {
             {isManager && (
               <section className="max-lg:flex-none lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden">
                 <FactoryCommandPanel
-                  compact
                   onOpenWhiteboard={() => openDrawer(false)}
                   onOpenRebalance={() => openDrawer(true)}
                 />
