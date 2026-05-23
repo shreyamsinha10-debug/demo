@@ -68,13 +68,13 @@ export function ReadyToManufacturePieChart({
 
   if (compact) {
     return (
-      <div className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm max-lg:flex-none lg:min-h-0 lg:flex-1">
+      <div className="flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm max-lg:flex-none lg:min-h-0 lg:flex-1">
         <h2 className="shrink-0 text-center text-lg font-semibold leading-tight tracking-tight text-slate-900 lg:text-left">
           Ready to Manufacture
         </h2>
 
-        <div className="mt-1 flex flex-col items-center justify-center gap-2 max-lg:flex-none lg:min-h-0 lg:flex-1">
-          <div className="relative flex w-full min-h-[180px] flex-none items-center justify-center sm:min-h-[200px] lg:min-h-0 lg:flex-1">
+        <div className="mt-1 flex w-full min-w-0 flex-col items-center justify-center gap-2 max-lg:flex-none lg:min-h-0 lg:flex-1">
+          <div className="relative flex w-full min-w-0 min-h-[180px] flex-none items-center justify-center sm:min-h-[200px] lg:min-h-0 lg:flex-1">
             <div className="relative aspect-square h-full w-full max-h-[200px] max-w-full sm:max-h-[240px] lg:max-h-[min(100%,clamp(200px,38vh,280px))] lg:max-w-[min(100%,clamp(200px,38vh,280px))]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
@@ -130,7 +130,7 @@ export function ReadyToManufacturePieChart({
             </div>
           </div>
 
-          <div className="grid w-full max-w-[280px] shrink-0 grid-cols-2 gap-2">
+          <div className="grid w-full min-w-0 max-w-full shrink-0 grid-cols-2 gap-2 px-0">
             {data.map((entry, index) => {
               const pct =
                 total > 0 ? Math.round((entry.value / total) * 100) : 0;

@@ -16,7 +16,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={GeistSans.variable}>
-      <body className={`${GeistSans.className} flex min-h-dvh flex-col font-sans`}>
+      <body
+        className={`${GeistSans.className} flex min-h-dvh flex-col overflow-x-hidden font-sans`}
+      >
         <Providers>{children}</Providers>
       </body>
     </html>

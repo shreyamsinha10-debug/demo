@@ -34,7 +34,7 @@ export function Dashboard() {
           aria-hidden
         />
 
-        <div className="relative mx-auto flex w-full max-w-7xl flex-col px-4 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0 lg:flex-1 lg:px-8 lg:py-3">
+        <div className="relative mx-auto flex w-full min-w-0 max-w-7xl flex-col px-4 py-3 sm:px-6 sm:py-4 lg:h-full lg:min-h-0 lg:flex-1 lg:px-8 lg:py-3">
           <header className="mb-3 shrink-0 text-center lg:mb-2">
             <p className="text-sm font-medium uppercase tracking-widest text-blue-600 sm:text-base">
               Operations Command
@@ -55,21 +55,21 @@ export function Dashboard() {
           )}
 
           <div
-            className={`grid gap-3 ${
+            className={`grid w-full min-w-0 gap-3 ${
               isManager
                 ? "max-lg:auto-rows-auto lg:min-h-0 lg:flex-1 lg:grid-cols-2 lg:grid-rows-1 lg:gap-3"
                 : "mx-auto w-full max-w-xl"
             }`}
           >
             <section
-              className="flex flex-col gap-2 max-lg:flex-none lg:min-h-0 lg:flex-1 lg:gap-1.5 lg:overflow-hidden"
+              className="flex w-full min-w-0 flex-col gap-2 max-lg:flex-none lg:min-h-0 lg:flex-1 lg:gap-1.5 lg:overflow-hidden"
               aria-label="Ready to manufacture overview"
             >
               <ReadyToManufacturePieChart jobs={jobs} compact />
-              <div className="flex shrink-0 justify-center pb-1 lg:pb-0">
+              <div className="w-full min-w-0 shrink-0 pb-1 lg:pb-0">
                 <Link
                   href="/jobs"
-                  className="inline-flex w-full max-w-sm items-center justify-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-base font-semibold text-white shadow-md transition-colors duration-150 hover:bg-blue-700 sm:w-auto"
+                  className="flex w-full min-w-0 items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md transition-colors duration-150 hover:bg-blue-700 sm:px-5 sm:text-base"
                 >
                   <Layers className="h-4 w-4 shrink-0" aria-hidden />
                   {isManager ? "View Fabrication Jobs" : "My Assigned Work"}
@@ -78,7 +78,7 @@ export function Dashboard() {
             </section>
 
             {isManager && (
-              <section className="max-lg:flex-none lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden">
+              <section className="w-full min-w-0 max-w-full max-lg:flex-none lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden">
                 <FactoryCommandPanel
                   onOpenWhiteboard={() => openDrawer(false)}
                   onOpenRebalance={() => openDrawer(true)}

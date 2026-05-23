@@ -22,7 +22,7 @@ export function AppNav() {
 
   return (
     <nav
-      className="flex flex-wrap items-center gap-1 border-t border-slate-100 pt-2 sm:border-t-0 sm:pt-0"
+      className="-mx-1 flex min-w-0 flex-wrap items-center gap-1 overflow-x-auto border-t border-slate-100 pt-2 sm:mx-0 sm:border-t-0 sm:pt-0"
       aria-label="Main navigation"
     >
       {links.map(({ href, label }) => {
@@ -34,7 +34,7 @@ export function AppNav() {
           <Link
             key={href}
             href={href}
-            className={`rounded-lg px-3 py-2 text-base font-semibold transition-colors ${
+            className={`shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors sm:px-3 sm:py-2 sm:text-base ${
               active
                 ? "bg-blue-50 text-blue-700"
                 : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
