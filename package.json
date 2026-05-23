@@ -9,9 +9,13 @@
     "prebuild": "node scripts/prebuild-guard.mjs",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "db:seed": "tsx scripts/seed.ts",
+    "test:webhook": "tsx scripts/test-webhook.ts"
   },
   "dependencies": {
+    "@faker-js/faker": "^9.8.0",
+    "@supabase/supabase-js": "^2.49.8",
     "geist": "^1.7.0",
     "lucide-react": "^0.511.0",
     "next": "^15.3.3",
@@ -25,6 +29,7 @@
     "@types/react": "^19.1.6",
     "@types/react-dom": "^19.1.5",
     "tailwindcss": "^4.1.8",
+    "tsx": "^4.19.4",
     "typescript": "^5.8.3"
   }
 }

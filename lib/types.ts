@@ -1,7 +1,11 @@
 export type JobStatus =
+  | "Pending"
   | "Awaiting Manager Approval"
   | "Ready to Manufacture"
-  | "In Fabrication";
+  | "In Fabrication"
+  | "On Hold"
+  | "Complete"
+  | "Cancelled";
 
 export type ResinType =
   | "Isophthalic Polyester"
@@ -10,7 +14,46 @@ export type ResinType =
 
 export type JobPriority = "Normal" | "High" | "RUSH";
 
+export interface JobCardClipRow {
+  clip: string;
+  qty: string;
+  packedBy: string;
+}
+
+export interface JobCardPack {
+  length: string;
+  width: string;
+  height: string;
+  weightKg: string;
+}
+
+export interface JobCardPrintDetails {
+  purchaseOrderNo?: string;
+  contactPhone?: string;
+  contactEmail?: string;
+  accountYesNo?: boolean;
+  raisedBy?: string;
+  transport?: string;
+  transportCompany?: string;
+  freightAccount?: string;
+  consignmentNote?: string;
+  despatchDate?: string;
+  deliveryDocket?: string;
+  scopeType?: string;
+  thickness?: string;
+  mesh?: string;
+  colour?: string;
+  finish?: string;
+  clipRows?: JobCardClipRow[];
+  deliveryInstructions?: string;
+  packs?: [JobCardPack, JobCardPack, JobCardPack];
+  scopeLines?: string[];
+}
+
 export interface Job {
+  /** Supabase UUID (for updates). */
+  dbId?: string;
+  /** Public job number, e.g. JOB-1001 */
   id: string;
   clientName: string;
   projectName: string;
@@ -26,5 +69,10 @@ export interface Job {
   qaCompleted: boolean;
   clientContactName: string;
   assignedWorkerId: string | null;
+  /** Stored in Supabase `assigned_worker_name` */
+  assignedWorkerName?: string | null;
   manualInstructions: string;
+  printDetails?: JobCardPrintDetails;
+  /** ISO timestamp from Supabase `created_at` (for sorting / display). */
+  createdAt?: string;
 }

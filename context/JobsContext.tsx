@@ -8,70 +8,137 @@ import {
   useMemo,
   useState,
 } from "react";
-import { jobs as seedJobs } from "@/lib/mockData";
+import type { DbStaffRow } from "@/lib/floorOps";
+import { setStaffRoster } from "@/lib/workers";
 import type { Job } from "@/lib/types";
-
-const STORAGE_KEY = "bmsman-jobs-v1";
 
 interface JobsContextValue {
   jobs: Job[];
+  staff: DbStaffRow[];
   hydrated: boolean;
+  loading: boolean;
+  error: string | null;
+  refreshJobs: (options?: { silent?: boolean }) => Promise<Job[]>;
+  rebalanceFloor: () => Promise<{
+    reassignedCount: number;
+    message: string;
+    jobs: Job[];
+  }>;
   getJobById: (id: string) => Job | undefined;
-  updateJob: (job: Job) => void;
+  updateJob: (job: Job) => Promise<void>;
 }
 
 const JobsContext = createContext<JobsContextValue | null>(null);
 
-export function JobsProvider({ children }: { children: React.ReactNode }) {
-  const [jobs, setJobs] = useState<Job[]>(seedJobs);
-  const [hydrated, setHydrated] = useState(false);
+async function fetchJobsFromApi(): Promise<{
+  jobs: Job[];
+  staff: DbStaffRow[];
+}> {
+  const res = await fetch("/api/jobs", { cache: "no-store" });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error ?? `Failed to load jobs (${res.status})`);
+  }
+  const data = (await res.json()) as { jobs: Job[]; staff?: DbStaffRow[] };
+  return { jobs: data.jobs, staff: data.staff ?? [] };
+}
 
-  useEffect(() => {
+export function JobsProvider({ children }: { children: React.ReactNode }) {
+  const [jobs, setJobs] = useState<Job[]>([]);
+  const [staff, setStaff] = useState<DbStaffRow[]>([]);
+  const [hydrated, setHydrated] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const refreshJobs = useCallback(async (options?: { silent?: boolean }) => {
+    const silent = options?.silent ?? false;
+    if (!silent) setLoading(true);
+    setError(null);
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<Job>[];
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setJobs(
-            parsed.map((stored) => {
-              const seed = seedJobs.find((j) => j.id === stored.id);
-              return seed ? { ...seed, ...stored, id: seed.id } : null;
-            }).filter((j): j is Job => j != null)
-          );
-        }
-      }
-    } catch {
-      /* use seed */
+      const { jobs: list, staff: roster } = await fetchJobsFromApi();
+      setJobs(list);
+      setStaff(roster);
+      setStaffRoster(roster);
+      return list;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load jobs");
+      return [];
+    } finally {
+      if (!silent) setLoading(false);
+      setHydrated(true);
     }
-    setHydrated(true);
   }, []);
 
   useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(jobs));
-    } catch {
-      /* ignore quota */
-    }
-  }, [jobs, hydrated]);
+    void refreshJobs();
+  }, [refreshJobs]);
 
   const getJobById = useCallback(
     (id: string) => jobs.find((j) => j.id === id),
     [jobs]
   );
 
-  const updateJob = useCallback((job: Job) => {
-    setJobs((prev) => prev.map((j) => (j.id === job.id ? job : j)));
+  const rebalanceFloor = useCallback(async () => {
+    const res = await fetch("/api/floor/rebalance", { method: "POST" });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(body.error ?? `Rebalance failed (${res.status})`);
+    }
+    const data = body as {
+      jobs: Job[];
+      staff?: DbStaffRow[];
+      reassignedCount: number;
+      message: string;
+    };
+    setJobs(data.jobs);
+    if (data.staff?.length) {
+      setStaff(data.staff);
+      setStaffRoster(data.staff);
+    }
+    return {
+      reassignedCount: data.reassignedCount ?? 0,
+      message: data.message ?? "Floor rebalanced.",
+      jobs: data.jobs,
+    };
+  }, []);
+
+  const updateJob = useCallback(async (job: Job) => {
+    const res = await fetch(`/api/jobs/${encodeURIComponent(job.id)}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(job),
+    });
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      throw new Error(body.error ?? `Save failed (${res.status})`);
+    }
+    const data = (await res.json()) as { job: Job };
+    setJobs((prev) => prev.map((j) => (j.id === data.job.id ? data.job : j)));
   }, []);
 
   const value = useMemo(
     () => ({
       jobs,
+      staff,
       hydrated,
+      loading,
+      error,
+      refreshJobs,
+      rebalanceFloor,
       getJobById,
       updateJob,
     }),
-    [jobs, hydrated, getJobById, updateJob]
+    [
+      jobs,
+      staff,
+      hydrated,
+      loading,
+      error,
+      refreshJobs,
+      rebalanceFloor,
+      getJobById,
+      updateJob,
+    ]
   );
 
   return (

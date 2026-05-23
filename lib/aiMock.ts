@@ -1,5 +1,5 @@
 import type { Job } from "./types";
-import type { ScheduleEntry } from "./mockData";
+import type { ScheduleEntry } from "./jobData";
 
 export interface AiEstimateResult {
   estimatedHours: number;
@@ -24,59 +24,18 @@ export function generateAiEstimate(job: Job): AiEstimateResult {
   };
 }
 
-export const initialScheduleEntries: ScheduleEntry[] = [
-  {
-    estimatedDate: "2026-05-28",
-    jobCode: "JOB-030",
-    assignedTo: "Unassigned",
-    completionPercent: 0,
-  },
-  {
-    estimatedDate: "2026-05-26",
-    jobCode: "JOB-027",
-    assignedTo: "Unassigned",
-    completionPercent: 0,
-  },
-  {
-    estimatedDate: "2026-05-24",
-    jobCode: "JOB-025",
-    assignedTo: "Unassigned",
-    completionPercent: 0,
-  },
-  {
-    estimatedDate: "2026-05-20",
-    jobCode: "JOB-031",
-    assignedTo: "M. Henderson",
-    completionPercent: 35,
-  },
-  {
-    estimatedDate: "2026-05-22",
-    jobCode: "JOB-028",
-    assignedTo: "S. Patel",
-    completionPercent: 60,
-  },
-  {
-    estimatedDate: "2026-05-30",
-    jobCode: "JOB-026",
-    assignedTo: "T. Williams",
-    completionPercent: 75,
-  },
-];
-
-const OPTIMIZED_ASSIGNMENTS = [
-  { jobCode: "JOB-031", assignedTo: "John D.", estimatedDate: "2026-05-19" },
-  { jobCode: "JOB-028", assignedTo: "John D.", estimatedDate: "2026-05-21" },
-  { jobCode: "JOB-027", assignedTo: "Sarah M.", estimatedDate: "2026-05-22" },
-  { jobCode: "JOB-030", assignedTo: "Sarah M.", estimatedDate: "2026-05-23" },
-  { jobCode: "JOB-025", assignedTo: "Mike T.", estimatedDate: "2026-05-24" },
-  { jobCode: "JOB-026", assignedTo: "Mike T.", estimatedDate: "2026-05-25" },
-];
-
 export function getOptimizedSchedule(
   current: ScheduleEntry[]
 ): ScheduleEntry[] {
+  const fabricators = ["M. Henderson", "S. Patel", "J. Morrison", "T. Williams"];
   const assignmentMap = Object.fromEntries(
-    OPTIMIZED_ASSIGNMENTS.map((a) => [a.jobCode, a])
+    current.map((row, index) => [
+      row.jobCode,
+      {
+        assignedTo: fabricators[index % fabricators.length],
+        estimatedDate: row.estimatedDate,
+      },
+    ])
   );
 
   return [...current]

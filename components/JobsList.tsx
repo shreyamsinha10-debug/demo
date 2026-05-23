@@ -1,18 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { InlineSmartHint } from "@/components/InlineSmartHint";
 import { JobsFilterBar } from "@/components/JobsFilterBar";
+import { JobsPagination } from "@/components/JobsPagination";
 import { PriorityAlertsCell } from "@/components/PriorityAlertsCell";
 import { ReadyToManufactureIndicator } from "@/components/ReadyToManufactureIndicator";
 import { parseNaturalLanguageQuery } from "@/lib/aiMock";
 import {
+  formatCreatedDate,
   formatDate,
   formatEstimatedHours,
   hasSchedulingBlockAlert,
 } from "@/lib/mockData";
+import {
+  JOBS_PAGE_SIZE,
+  paginateJobs,
+  sortJobs,
+  totalPages,
+  type JobSortOption,
+} from "@/lib/jobListUtils";
 import { usePersona } from "@/context/PersonaContext";
 import type { Job, ResinType } from "@/lib/types";
 
@@ -31,6 +39,8 @@ export function JobsList({ jobs }: JobsListProps) {
   const { isManager, isWorker } = usePersona();
   const [searchQuery, setSearchQuery] = useState("");
   const [resinFilter, setResinFilter] = useState<ResinType | "All">("All");
+  const [sortBy, setSortBy] = useState<JobSortOption>("created_desc");
+  const [page, setPage] = useState(1);
 
   const filteredJobs = useMemo(() => {
     const parsed = parseNaturalLanguageQuery(searchQuery);
@@ -61,25 +71,61 @@ export function JobsList({ jobs }: JobsListProps) {
     });
   }, [jobs, searchQuery, resinFilter]);
 
+  const sortedJobs = useMemo(
+    () => sortJobs(filteredJobs, sortBy),
+    [filteredJobs, sortBy]
+  );
+
+  const pages = totalPages(sortedJobs.length, JOBS_PAGE_SIZE);
+  const safePage = Math.min(page, pages);
+
+  const pagedJobs = useMemo(
+    () => paginateJobs(sortedJobs, safePage, JOBS_PAGE_SIZE),
+    [sortedJobs, safePage]
+  );
+
+  useEffect(() => {
+    setPage(1);
+  }, [searchQuery, resinFilter, sortBy, jobs.length]);
+
+  useEffect(() => {
+    if (page > pages) setPage(pages);
+  }, [page, pages]);
+
   return (
     <div className={`space-y-6 ${isWorker ? "worker-ui" : ""}`}>
       {isManager && (
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-6">
-          <div className="min-w-0 flex-1">
-            <JobsFilterBar
-              searchQuery={searchQuery}
-              onSearchChange={setSearchQuery}
-              resinFilter={resinFilter}
-              onResinChange={setResinFilter}
-            />
-          </div>
-          <InlineSmartHint variant="text">
-            Look for RUSH or material alerts to prioritize your production queue.
-          </InlineSmartHint>
-        </div>
+        <JobsFilterBar
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          resinFilter={resinFilter}
+          onResinChange={setResinFilter}
+          sortBy={sortBy}
+          onSortChange={setSortBy}
+          matchCount={sortedJobs.length}
+          totalCount={jobs.length}
+        />
       )}
 
-      {filteredJobs.length === 0 ? (
+      {isWorker && sortedJobs.length > 0 && (
+        <label className="block sm:max-w-xs">
+          <span className="mb-2 block text-base font-semibold text-slate-900">
+            Sort by
+          </span>
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as JobSortOption)}
+            className="w-full min-h-[52px] rounded-xl border border-slate-200 bg-white px-4 text-base font-medium text-slate-900"
+          >
+            <option value="created_desc">Created date (newest first)</option>
+            <option value="created_asc">Created date (oldest first)</option>
+            <option value="due_asc">Due date (soonest)</option>
+            <option value="job_id_desc">Job ID (high → low)</option>
+          </select>
+        </label>
+      )}
+
+      {sortedJobs.length === 0 ? (
         <p className="app-card text-center text-base font-medium text-slate-600">
           {isWorker
             ? "No assigned jobs on the floor right now. Check back later."
@@ -87,8 +133,28 @@ export function JobsList({ jobs }: JobsListProps) {
         </p>
       ) : (
         <>
-          <JobsTable jobs={filteredJobs} workerMode={isWorker} />
-          <JobsCards jobs={filteredJobs} workerMode={isWorker} />
+          {!isWorker && (
+            <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+              <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+                Job register
+              </h2>
+              <p className="text-sm text-slate-500">
+                Open a row to view the factory job card
+              </p>
+            </div>
+          )}
+          <JobsTable jobs={pagedJobs} workerMode={isWorker} />
+          <JobsCards jobs={pagedJobs} workerMode={isWorker} />
+          <JobsPagination
+            page={safePage}
+            totalPages={pages}
+            pageSize={JOBS_PAGE_SIZE}
+            totalItems={sortedJobs.length}
+            onPageChange={(next) => {
+              setPage(next);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         </>
       )}
     </div>
@@ -105,37 +171,42 @@ function JobsTable({
   return (
     <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
       <table
-        className={`w-full border-collapse text-left ${workerMode ? "min-w-[520px]" : "min-w-[960px]"}`}
+        className={`w-full border-collapse text-left ${workerMode ? "min-w-[520px]" : "min-w-[1100px]"}`}
       >
         <thead>
           <tr className="border-b border-slate-200 bg-slate-50">
             <th
-              className={`font-semibold tracking-tight text-slate-600 ${workerMode ? "px-6 py-5 text-lg" : "px-5 py-4 text-base"}`}
+              className={`font-semibold uppercase tracking-wider text-slate-500 ${workerMode ? "px-6 py-4 text-sm" : "px-5 py-3.5 text-xs"}`}
             >
               Job ID / Name
             </th>
             <th
-              className={`font-semibold tracking-tight text-slate-400 ${workerMode ? "px-6 py-5 text-lg" : "px-5 py-4 text-base"}`}
+              className={`font-semibold uppercase tracking-wider text-slate-500 ${workerMode ? "px-6 py-4 text-sm" : "px-5 py-3.5 text-xs"}`}
             >
               Date Received
             </th>
             {!workerMode && (
-              <th className="px-5 py-4 text-base font-semibold tracking-tight text-slate-600">
+              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Date Created
+              </th>
+            )}
+            {!workerMode && (
+              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Est. Hours
               </th>
             )}
             {!workerMode && (
-              <th className="px-5 py-4 text-base font-semibold tracking-tight text-slate-600">
-                Ready to Manufacture
+              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
+                Ready to Mfg
               </th>
             )}
             {!workerMode && (
-              <th className="px-5 py-4 text-base font-semibold tracking-tight text-slate-600">
+              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
                 Priority / Alerts
               </th>
             )}
             <th
-              className={`font-semibold tracking-tight text-slate-400 ${workerMode ? "px-6 py-5 text-lg" : "px-5 py-4 text-base"}`}
+              className={`font-semibold uppercase tracking-wider text-slate-500 ${workerMode ? "px-6 py-4 text-sm" : "px-5 py-3.5 text-xs"}`}
             >
               Action
             </th>
@@ -168,6 +239,11 @@ function JobsTable({
               >
                 {formatDate(job.date)}
               </td>
+              {!workerMode && (
+                <td className="px-5 py-5 text-base text-slate-700">
+                  {formatCreatedDate(job.createdAt)}
+                </td>
+              )}
               {!workerMode && (
                 <td className="px-5 py-5 text-base font-medium text-slate-900">
                   {job.estimatedHours == null ? (
@@ -239,6 +315,16 @@ function JobsCards({
                 {formatDate(job.date)}
               </dd>
             </div>
+            {!workerMode && (
+              <div>
+                <dt className="text-base font-medium text-slate-600">
+                  Date Created
+                </dt>
+                <dd className="mt-1 text-base font-semibold text-slate-900">
+                  {formatCreatedDate(job.createdAt)}
+                </dd>
+              </div>
+            )}
             {!workerMode && (
               <div>
                 <dt className="text-base font-medium text-slate-600">

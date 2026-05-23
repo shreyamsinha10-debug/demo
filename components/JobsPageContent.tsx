@@ -18,7 +18,7 @@ function getWorkerJobs(allJobs: Job[], workerId: string): Job[] {
 }
 
 export function JobsPageContent() {
-  const { jobs } = useJobs();
+  const { jobs, loading, error, refreshJobs } = useJobs();
   const { isManager, isWorker, workerId, workerName } = usePersona();
   const displayJobs = isWorker ? getWorkerJobs(jobs, workerId) : jobs;
 
@@ -49,10 +49,23 @@ export function JobsPageContent() {
           <p
             className={`mt-2 text-slate-600 ${isWorker ? "text-lg" : "text-base"}`}
           >
-            {isWorker
-              ? `${displayJobs.length} jobs assigned to ${workerName} on the factory floor`
-              : `FRP Engineering — ${displayJobs.length} active aerospace-grade composite programs`}
+            {loading
+              ? "Loading jobs from database…"
+              : error
+                ? error
+                : isWorker
+                  ? `${displayJobs.length} jobs assigned to ${workerName} on the factory floor`
+                  : `FRP Engineering — ${displayJobs.length} fabrication programs (10 per page)`}
           </p>
+          {error && (
+            <button
+              type="button"
+              onClick={() => void refreshJobs()}
+              className="btn-secondary mt-3"
+            >
+              Retry load
+            </button>
+          )}
         </div>
       </div>
 
@@ -71,24 +84,19 @@ export function JobsPageContent() {
         )}
 
         <section
+          className="space-y-4"
           aria-label={isWorker ? "Assigned work list" : "Fabrication jobs list"}
         >
-          <div className="mb-6">
-            <h2
-              className={`font-semibold tracking-tight text-slate-900 ${
-                isWorker ? "text-2xl" : "text-xl"
-              }`}
-            >
-              {isWorker ? "Your jobs today" : "All Fabrication Jobs"}
-            </h2>
-            <p
-              className={`mt-1 text-slate-600 ${isWorker ? "text-lg" : "text-base"}`}
-            >
-              {isWorker
-                ? "Tap a job to view instructions and mark complete"
-                : "Select a job to open the factory job card"}
-            </p>
-          </div>
+          {isWorker && (
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+                Your jobs today
+              </h2>
+              <p className="mt-1 text-lg text-slate-600">
+                Tap a job to view instructions and mark complete
+              </p>
+            </div>
+          )}
           <JobsList jobs={displayJobs} />
         </section>
       </div>

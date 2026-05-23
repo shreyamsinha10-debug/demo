@@ -23,13 +23,16 @@ import { AiFieldBadge } from "@/components/ai/AiFieldBadge";
 import { JobQrCode } from "@/components/JobQrCode";
 import { PriorityAlertsCell } from "@/components/PriorityAlertsCell";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
+import { JobCardOfficialPrint } from "@/components/JobCardOfficialPrint";
+import { JobCardPrintDetailsForm } from "@/components/JobCardPrintDetailsForm";
+import { ensurePrintDetails } from "@/lib/jobCardFormDefaults";
+import type { JobCardPrintDetails } from "@/lib/types";
 import { QaTraceabilitySection } from "@/components/QaTraceabilitySection";
 import { StatusBadge } from "@/components/StatusBadge";
 import { useJobs } from "@/context/JobsContext";
 import { usePersona } from "@/context/PersonaContext";
 import { generateAiEstimate } from "@/lib/aiMock";
 import {
-  formatDate,
   formatEstimatedHoursLong,
   formatShortDate,
   formatYesNo,
@@ -41,6 +44,7 @@ import type { Job, JobPriority, JobStatus, ResinType } from "@/lib/types";
 import {
   getAssignableWorkers,
   getWorkerDisplayName,
+  resolveWorkerNameFromId,
 } from "@/lib/workers";
 
 interface JobCardProps {
@@ -48,7 +52,9 @@ interface JobCardProps {
 }
 
 export function JobCard({ jobId }: JobCardProps) {
-  const { getJobById, updateJob, hydrated } = useJobs();
+  const { jobs, getJobById, updateJob, hydrated, loading, error } = useJobs();
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
   const { isManager, isWorker, workerId, workerName } = usePersona();
   const sourceJob = getJobById(jobId);
 
@@ -80,14 +86,16 @@ export function JobCard({ jobId }: JobCardProps) {
     setIsAiEstimating(false);
   }, [isWorker, isEditing]);
 
-  if (hydrated && !sourceJob) {
+  if (hydrated && !loading && !sourceJob) {
     notFound();
   }
 
-  if (!job || !draft) {
+  if (loading || !job || !draft) {
     return (
       <main className="flex min-h-[40vh] items-center justify-center bg-slate-50">
-        <p className="text-base text-slate-600">Loading job card…</p>
+        <p className="text-base text-slate-600">
+          {error ?? "Loading job card from database…"}
+        </p>
       </main>
     );
   }
@@ -125,10 +133,18 @@ export function JobCard({ jobId }: JobCardProps) {
 
   const handlePrint = () => window.print();
 
-  const handleSave = () => {
-    updateJob(draft);
-    setJob(draft);
-    setIsEditing(false);
+  const handleSave = async () => {
+    setSaveError(null);
+    setIsSaving(true);
+    try {
+      await updateJob(draft);
+      setJob(draft);
+      setIsEditing(false);
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "Could not save job card");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleCancelEdit = () => {
@@ -158,7 +174,9 @@ export function JobCard({ jobId }: JobCardProps) {
       const updated = { ...job, estimatedHours: result.estimatedHours };
       setJob(updated);
       setDraft(updated);
-      updateJob(updated);
+      void updateJob(updated).catch(() => {
+        /* AI estimate still updates local state */
+      });
       setAiSuggestedMaterial(result.aiSuggestedMaterial);
       setAiFieldsActive(true);
       setIsAiEstimating(false);
@@ -168,6 +186,14 @@ export function JobCard({ jobId }: JobCardProps) {
 
   const patchDraft = (patch: Partial<Job>) =>
     setDraft((d) => (d ? { ...d, ...patch } : d));
+
+  const patchPrintDetails = (printDetails: JobCardPrintDetails) =>
+    setDraft((d) => (d ? { ...d, printDetails } : d));
+
+  const startEditing = () => {
+    setDraft({ ...job, printDetails: ensurePrintDetails(job) });
+    setIsEditing(true);
+  };
 
   const aiFieldClass =
     "border border-violet-300 bg-violet-50 ring-1 ring-violet-200";
@@ -197,26 +223,76 @@ export function JobCard({ jobId }: JobCardProps) {
 
         <article
           id="job-card-print"
-          className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-md print:rounded-none print:border print:border-slate-300 print:shadow-none"
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-md print:overflow-visible print:rounded-none print:border-0 print:shadow-none"
         >
-          <header className="relative border-b border-slate-200 bg-gradient-to-br from-slate-50 to-white px-5 py-5 print:bg-white print:py-4 print:pr-32 sm:px-6">
-            <div className="absolute top-3 right-3 hidden rounded-lg border border-slate-300 bg-white p-1.5 print:block">
-              <JobQrCode jobId={display.id} size={80} />
-              <p className="mt-0.5 max-w-[80px] text-center text-xs font-semibold text-slate-900">
-                Scan to update
-              </p>
+          <div className="no-print">
+          <header className="relative border-b border-slate-200 bg-gradient-to-br from-slate-50 to-white px-5 py-5 sm:px-6">
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium uppercase tracking-widest text-blue-600 print:text-slate-700">
+                  Factory Job Card
+                </p>
+                <p className="text-sm text-slate-500">FRP Engineering</p>
+                <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
+                  Job #{jobNumber}
+                </h1>
+                <p className="mt-1 text-base font-medium text-slate-700 sm:text-lg">
+                  {display.projectName}
+                </p>
+                <p className="mt-0.5 text-base text-slate-600">
+                  {display.clientName}
+                </p>
+              </div>
+
+              {isManager && (
+                <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:min-w-[240px]">
+                  {isEditing ? (
+                    <>
+                      {saveError && (
+                        <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                          {saveError}
+                        </p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => void handleSave()}
+                        disabled={isSaving}
+                        className="btn-primary flex min-h-[48px] w-full items-center justify-center gap-2 disabled:opacity-60"
+                      >
+                        <Save className="h-5 w-5 shrink-0" aria-hidden />
+                        {isSaving ? "Saving…" : "Save Job Card"}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleCancelEdit}
+                        className="btn-secondary min-h-[48px] w-full justify-center"
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                      <button
+                        type="button"
+                        onClick={startEditing}
+                        className="btn-secondary min-h-[48px] flex-1 justify-center"
+                      >
+                        <Pencil className="h-5 w-5" aria-hidden />
+                        Edit details
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handlePrint}
+                        className="btn-primary min-h-[48px] flex-1 justify-center"
+                      >
+                        <Download className="h-5 w-5" aria-hidden />
+                        Download PDF
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
-            <p className="text-sm font-medium uppercase tracking-widest text-blue-600 print:text-slate-700">
-              Factory Job Card
-            </p>
-            <p className="text-sm text-slate-500">FRP Engineering</p>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
-              Job #{jobNumber}
-            </h1>
-            <p className="mt-1 text-base font-medium text-slate-700 sm:text-lg">
-              {display.projectName}
-            </p>
-            <p className="mt-0.5 text-base text-slate-600">{display.clientName}</p>
           </header>
 
           {isManager && (
@@ -309,23 +385,26 @@ export function JobCard({ jobId }: JobCardProps) {
                 {isEditing && isManager ? (
                   <select
                     value={draft.assignedWorkerId ?? ""}
-                    onChange={(e) =>
+                    onChange={(e) => {
+                      const id = e.target.value || null;
                       patchDraft({
-                        assignedWorkerId: e.target.value || null,
-                      })
-                    }
+                        assignedWorkerId: id,
+                        assignedWorkerName: resolveWorkerNameFromId(id),
+                      });
+                    }}
                     className={inputClass}
                   >
                     <option value="">Unassigned</option>
                     {assignableWorkers.map((w) => (
                       <option key={w.id} value={w.id}>
-                        {w.name}
+                        {w.display_name}
                       </option>
                     ))}
                   </select>
                 ) : (
                   <p className="text-base font-semibold text-slate-900">
-                    {getWorkerDisplayName(display.assignedWorkerId)}
+                    {display.assignedWorkerName ||
+                      getWorkerDisplayName(display.assignedWorkerId)}
                   </p>
                 )}
               </FieldBlock>
@@ -446,6 +525,13 @@ export function JobCard({ jobId }: JobCardProps) {
               ) : null}
             </section>
 
+            <JobCardPrintDetailsForm
+              job={display}
+              allJobs={jobs}
+              disabled={isReadOnly || !isManager}
+              onChange={patchPrintDetails}
+            />
+
             {isManager && (isAiEstimating || aiSuggestedMaterial) && (
               <div
                 className={`no-print rounded-xl p-4 ${
@@ -494,70 +580,11 @@ export function JobCard({ jobId }: JobCardProps) {
 
             <QaTraceabilitySection jobId={display.id} />
 
-            <section
-              className="hidden border-t border-slate-200 pt-4 print:block"
-              aria-label="Printed job card summary"
-            >
-              <h2 className="mb-3 text-lg font-bold text-slate-900">
-                Job card summary
-              </h2>
-              <table className="w-full border-collapse text-sm">
-                <tbody>
-                  <PrintRow label="Job ID" value={display.id} />
-                  <PrintRow label="Project" value={display.projectName} />
-                  <PrintRow label="Client" value={display.clientName} />
-                  <PrintRow label="Client contact" value={display.clientContactName || "—"} />
-                  <PrintRow label="Due date" value={formatDate(display.dueDate)} />
-                  <PrintRow label="Date received" value={formatDate(display.date)} />
-                  <PrintRow
-                    label="Assigned worker"
-                    value={getWorkerDisplayName(display.assignedWorkerId)}
-                  />
-                  <PrintRow label="Status" value={display.status} />
-                  <PrintRow label="Priority" value={display.priority} />
-                  <PrintRow label="Resin type" value={display.resinType} />
-                  <PrintRow
-                    label="Est. hours"
-                    value={formatEstimatedHoursLong(display.estimatedHours)}
-                  />
-                  <PrintRow
-                    label="Manufacturing required"
-                    value={formatYesNo(display.manufacturingRequired)}
-                  />
-                  <PrintRow
-                    label="Install required"
-                    value={formatYesNo(display.installRequired)}
-                  />
-                  <PrintRow
-                    label="QA completed"
-                    value={formatYesNo(display.qaCompleted)}
-                  />
-                  {display.alert && (
-                    <PrintRow label="Alert" value={display.alert} />
-                  )}
-                  {aiSuggestedMaterial && (
-                    <PrintRow label="AI material" value={aiSuggestedMaterial} />
-                  )}
-                </tbody>
-              </table>
-              <div className="mt-4 border border-slate-300 p-3">
-                <p className="text-xs font-semibold uppercase text-slate-600">
-                  Manual instructions
-                </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-slate-900">
-                  {display.manualInstructions || "—"}
-                </p>
-              </div>
-              <p className="mt-4 text-xs text-slate-600">
-                Printed {new Date().toLocaleString("en-AU")} — FRP Engineering
-              </p>
-            </section>
-
             {isManager && <ActivityAuditTrail />}
           </div>
 
-          <footer className="no-print border-t border-slate-200 bg-slate-50 px-5 py-5 sm:px-6">
-            {isWorker ? (
+          {isWorker && (
+            <footer className="no-print border-t border-slate-200 bg-slate-50 px-5 py-5 sm:px-6">
               <div className="flex flex-col gap-4">
                 {jobCompleted ? (
                   <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-4 text-center font-semibold text-blue-800">
@@ -590,48 +617,11 @@ export function JobCard({ jobId }: JobCardProps) {
                   </>
                 )}
               </div>
-            ) : isEditing ? (
-              <div className="flex flex-col gap-3">
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  className="btn-primary flex min-h-[56px] w-full items-center justify-center gap-2"
-                >
-                  <Save className="h-5 w-5 shrink-0" aria-hidden />
-                  Save Job Card
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCancelEdit}
-                  className="btn-secondary min-h-[56px] w-full justify-center"
-                >
-                  Cancel
-                </button>
-              </div>
-            ) : (
-              <div className="flex flex-col gap-3 sm:flex-row">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDraft(job);
-                    setIsEditing(true);
-                  }}
-                  className="btn-secondary min-h-[56px] flex-1 justify-center"
-                >
-                  <Pencil className="h-5 w-5" aria-hidden />
-                  Edit details
-                </button>
-                <button
-                  type="button"
-                  onClick={handlePrint}
-                  className="btn-primary min-h-[56px] flex-1 justify-center"
-                >
-                  <Download className="h-5 w-5" aria-hidden />
-                  Download PDF
-                </button>
-              </div>
-            )}
-          </footer>
+            </footer>
+          )}
+          </div>
+
+          <JobCardOfficialPrint job={display} />
         </article>
       </div>
     </main>
@@ -710,16 +700,5 @@ function YesNoField({
         </span>
       </span>
     </label>
-  );
-}
-
-function PrintRow({ label, value }: { label: string; value: string }) {
-  return (
-    <tr className="border-b border-slate-200">
-      <th className="py-2 pr-4 text-left font-semibold text-slate-600">
-        {label}
-      </th>
-      <td className="py-2 font-medium text-slate-900">{value}</td>
-    </tr>
   );
 }

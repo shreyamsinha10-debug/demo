@@ -1,19 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Activity, GripVertical } from "lucide-react";
 import { EnterpriseDrawer } from "@/components/EnterpriseDrawer";
 import { AiButton } from "@/components/ai/AiButton";
-import {
-  getOptimizedSchedule,
-  initialScheduleEntries,
-} from "@/lib/aiMock";
-import {
-  floorHealthSummary,
-  floorWorkers,
-  getCapacityStatus,
-  type FloorWorker,
-} from "@/lib/laborMock";
+import { buildScheduleFromJobs } from "@/lib/jobData";
+import { buildFloorHealth, buildFloorWorkers } from "@/lib/floorOps";
+import { useJobs } from "@/context/JobsContext";
+import { getCapacityStatus, type FloorWorker } from "@/lib/laborMock";
 import { formatShortDate } from "@/lib/mockData";
 import type { ScheduleEntry } from "@/lib/mockData";
 
@@ -87,8 +81,12 @@ function JobAssignmentPill({ jobId }: { jobId: string }) {
   );
 }
 
+const MAX_VISIBLE_JOB_PILLS = 5;
+
 function WorkerRow({ worker }: { worker: FloorWorker }) {
   const status = getCapacityStatus(worker);
+  const visibleJobs = worker.assignedJobs.slice(0, MAX_VISIBLE_JOB_PILLS);
+  const overflowCount = worker.assignedJobs.length - visibleJobs.length;
 
   return (
     <li
@@ -134,10 +132,15 @@ function WorkerRow({ worker }: { worker: FloorWorker }) {
       </div>
 
       {worker.assignedJobs.length > 0 && (
-        <div className="mt-4 flex flex-wrap gap-2 border-t border-slate-200 pt-4">
-          {worker.assignedJobs.map((jobId) => (
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-4">
+          {visibleJobs.map((jobId) => (
             <JobAssignmentPill key={jobId} jobId={jobId} />
           ))}
+          {overflowCount > 0 && (
+            <span className="rounded-lg border border-slate-200 bg-slate-100 px-2.5 py-1.5 text-sm font-medium text-slate-600">
+              +{overflowCount} more
+            </span>
+          )}
         </div>
       )}
     </li>
@@ -149,7 +152,20 @@ export function LaborCommandCenterDrawer({
   onClose,
   focusRebalance = false,
 }: LaborCommandCenterDrawerProps) {
-  const [rows, setRows] = useState<ScheduleEntry[]>(initialScheduleEntries);
+  const { jobs, staff, rebalanceFloor } = useJobs();
+
+  const floorWorkers = useMemo(
+    () => buildFloorWorkers(staff, jobs),
+    [staff, jobs]
+  );
+
+  const floorHealth = useMemo(
+    () => buildFloorHealth(staff, floorWorkers, jobs),
+    [staff, floorWorkers, jobs]
+  );
+
+  const baseSchedule = useMemo(() => buildScheduleFromJobs(jobs), [jobs]);
+  const [rows, setRows] = useState<ScheduleEntry[]>(baseSchedule);
   const [isRebalancing, setIsRebalancing] = useState(false);
   const [rebalanced, setRebalanced] = useState(false);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -176,19 +192,29 @@ export function LaborCommandCenterDrawer({
     setRebalanced(false);
 
     rebalanceTimeoutRef.current = setTimeout(() => {
-      setRows(getOptimizedSchedule(initialScheduleEntries));
-      setIsRebalancing(false);
-      setRebalanced(true);
-      setStatusMessage(
-        "Floor rebalanced — overtime risk reduced and critical jobs reassigned."
-      );
-      rebalanceTimeoutRef.current = null;
-    }, 2200);
-  }, [clearRebalanceTimeout, isRebalancing]);
+      void (async () => {
+        try {
+          const result = await rebalanceFloor();
+          setRows(buildScheduleFromJobs(result.jobs));
+          setIsRebalancing(false);
+          setRebalanced(true);
+          setStatusMessage(result.message);
+        } catch (e) {
+          setIsRebalancing(false);
+          setRebalanced(false);
+          setStatusMessage(
+            e instanceof Error ? e.message : "Rebalance failed"
+          );
+        } finally {
+          rebalanceTimeoutRef.current = null;
+        }
+      })();
+    }, 1200);
+  }, [clearRebalanceTimeout, isRebalancing, rebalanceFloor]);
 
   useEffect(() => {
     if (open) {
-      setRows(initialScheduleEntries);
+      setRows(baseSchedule);
       setRebalanced(false);
       setStatusMessage(null);
       setIsRebalancing(false);
@@ -196,7 +222,7 @@ export function LaborCommandCenterDrawer({
       clearRebalanceTimeout();
     }
     return () => clearRebalanceTimeout();
-  }, [open, clearRebalanceTimeout]);
+  }, [open, clearRebalanceTimeout, baseSchedule]);
 
   const handleRebalanceRef = useRef(handleRebalance);
   handleRebalanceRef.current = handleRebalance;
@@ -208,7 +234,11 @@ export function LaborCommandCenterDrawer({
     return () => window.clearTimeout(timer);
   }, [open, focusRebalance]);
 
-  const { capacityUtilization, absenceNote, coverageNote } = floorHealthSummary;
+  const { capacityUtilization, absenceNote, coverageNote } = {
+    capacityUtilization: floorHealth.capacityUtilization,
+    absenceNote: floorHealth.absenceNote ?? "No absences",
+    coverageNote: floorHealth.coverageNote,
+  };
 
   return (
     <EnterpriseDrawer

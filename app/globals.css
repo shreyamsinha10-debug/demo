@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./job-card-official-print.css";
 
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
@@ -63,6 +64,77 @@ body {
   }
 }
 
+@keyframes analytics-live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes analytics-tile-flash {
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.45);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(37, 99, 235, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0);
+  }
+}
+
+@keyframes analytics-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+@keyframes analytics-spark-draw {
+  from {
+    stroke-dashoffset: 80;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.analytics-live-dot {
+  animation: analytics-live-pulse 1.8s ease-in-out infinite;
+}
+
+.analytics-stat-tile--live {
+  border-color: rgba(37, 99, 235, 0.25);
+}
+
+.analytics-tile-pulse {
+  animation: analytics-tile-flash 0.65s ease-out;
+}
+
+.analytics-live-shimmer {
+  animation: analytics-shimmer 2.4s ease-in-out infinite;
+}
+
+.analytics-sparkline-line {
+  stroke-dasharray: 80;
+  animation: analytics-spark-draw 1s ease-out forwards;
+}
+
+.analytics-chart-card {
+  @apply rounded-xl border border-slate-200 bg-white p-3 shadow-sm;
+}
+
+.analytics-landing {
+  @apply border-b border-slate-200/80;
+}
+
 .btn-cta-glow {
   animation: accent-glow 2.8s ease-in-out infinite;
 }
@@ -77,14 +149,8 @@ body {
 }
 
 @media print {
-  @page {
-    margin: 1.2cm;
-    size: A4;
-  }
-
   body {
     background: white !important;
-    color: #0f172a !important;
     background-image: none !important;
   }
 
@@ -92,59 +158,8 @@ body {
     display: none !important;
   }
 
-  main {
-    background: white !important;
-    padding: 0 !important;
-    color: #0f172a !important;
-  }
-
-  #job-card-print {
-    background-color: #ffffff !important;
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-    box-shadow: none !important;
-  }
-
-  #job-card-print h1,
-  #job-card-print h2,
-  #job-card-print h3,
-  #job-card-print p,
-  #job-card-print dt,
-  #job-card-print dd,
-  #job-card-print span,
-  #job-card-print strong,
-  #job-card-print li {
-    color: #0f172a !important;
-  }
-
-  #job-card-print .print-muted {
-    color: #475569 !important;
-  }
-
-  #job-card-print section,
-  #job-card-print div[class*="rounded"] {
-    background-color: #ffffff !important;
-    background-image: none !important;
-  }
-
-  #job-card-print .print-hide-screen-only {
-    display: none !important;
-  }
-
-  #job-card-print table {
-    border-collapse: collapse;
-    width: 100%;
-  }
-
-  #job-card-print th,
-  #job-card-print td {
-    color: #0f172a !important;
-    border-color: #cbd5e1 !important;
-  }
-
-  .print-light {
-    border-color: #cbd5e1 !important;
-    background-color: #ffffff !important;
-    color: #0f172a !important;
+  /* Official job card only — screen form must not spill into PDF */
+  #job-card-print .official-jc-root {
+    display: block !important;
   }
 }

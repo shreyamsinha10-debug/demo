@@ -26,6 +26,15 @@ const PIPELINE: {
   gradientTo: string;
 }[] = [
   {
+    status: "Pending",
+    shortLabel: "Pending intake",
+    hint: "New or quoted — not yet approved",
+    fill: "#64748b",
+    gradientId: "barPending",
+    gradientFrom: "#94a3b8",
+    gradientTo: "#475569",
+  },
+  {
     status: "Awaiting Manager Approval",
     shortLabel: "Awaiting approval",
     hint: "Needs manager sign-off",

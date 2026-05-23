@@ -43,8 +43,8 @@ export function Dashboard() {
               Fabrication Control Center
             </h1>
             <p className="mx-auto mt-1 max-w-2xl text-sm leading-snug text-slate-600 sm:text-base">
-              Real-time visibility across manufacturing, scheduling, and
-              factory-floor execution.
+              Real-time visibility across manufacturing, scheduling, and factory-floor
+              execution.
             </p>
           </header>
 
@@ -80,6 +80,7 @@ export function Dashboard() {
             {isManager && (
               <section className="max-lg:flex-none lg:min-h-0 lg:flex lg:flex-col lg:overflow-hidden">
                 <FactoryCommandPanel
+                  compact
                   onOpenWhiteboard={() => openDrawer(false)}
                   onOpenRebalance={() => openDrawer(true)}
                 />
@@ -99,4 +100,3 @@ export function Dashboard() {
     </>
   );
 }
-
