@@ -140,7 +140,7 @@ export function jobToDbUpdate(job: Job): Record<string, unknown> {
     finish_type: normalizeFinishType(p.finish),
     resin_type: resinUiToDb(job.resinType),
     estimated_hours: job.estimatedHours,
-    alert_message: job.alert,
+    alert_message: job.alert?.trim() ? job.alert.trim() : null,
     assigned_worker_name: job.assignedWorkerName ?? null,
     manual_instructions: job.manualInstructions || null,
     client_contact_name: job.clientContactName || null,

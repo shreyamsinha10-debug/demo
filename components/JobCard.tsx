@@ -16,6 +16,7 @@ import {
   User,
   UserCircle,
   Wrench,
+  X,
 } from "lucide-react";
 import { AiButton } from "@/components/ai/AiButton";
 import { InlineSmartHint } from "@/components/InlineSmartHint";
@@ -56,6 +57,7 @@ export function JobCard({ jobId }: JobCardProps) {
   const { jobs, getJobById, updateJob, hydrated, loading, error } = useJobs();
   const [saveError, setSaveError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [isClearingAlert, setIsClearingAlert] = useState(false);
   const { isManager, isWorker, workerId, workerName } = usePersona();
   const sourceJob = getJobById(jobId);
 
@@ -150,8 +152,9 @@ export function JobCard({ jobId }: JobCardProps) {
     setSaveError(null);
     setIsSaving(true);
     try {
-      await updateJob(draft);
-      setJob(draft);
+      const saved = await updateJob(draft);
+      setJob(saved);
+      setDraft(saved);
       setIsEditing(false);
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Could not save job card");
@@ -163,6 +166,23 @@ export function JobCard({ jobId }: JobCardProps) {
   const handleCancelEdit = () => {
     setDraft(job);
     setIsEditing(false);
+  };
+
+  const handleClearAlert = async () => {
+    if (!job.alert) return;
+    setSaveError(null);
+    setIsClearingAlert(true);
+    try {
+      const saved = await updateJob({ ...job, alert: null });
+      setJob(saved);
+      setDraft((d) => (d ? { ...d, alert: null } : saved));
+    } catch (e) {
+      setSaveError(
+        e instanceof Error ? e.message : "Could not clear priority alert"
+      );
+    } finally {
+      setIsClearingAlert(false);
+    }
   };
 
   const handleAiEstimate = () => {
@@ -333,13 +353,32 @@ export function JobCard({ jobId }: JobCardProps) {
           )}
 
           <div className="space-y-5 px-5 py-5 print:space-y-4 print:p-5 sm:px-6">
-            <div className="no-print flex flex-wrap items-center gap-x-2 gap-y-2">
-              <StatusBadge status={display.status} />
-              <PriorityAlertsCell job={display} layout="inline" />
-              {display.assignedWorkerId && (
-                <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-medium leading-none text-slate-700">
-                  Assigned: {getWorkerDisplayName(display.assignedWorkerId)}
-                </span>
+            <div className="no-print space-y-2">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+                <StatusBadge status={display.status} />
+                <PriorityAlertsCell job={display} layout="inline" />
+                {isManager && job.alert && (
+                  <button
+                    type="button"
+                    onClick={() => void handleClearAlert()}
+                    disabled={isClearingAlert || isSaving}
+                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                    title="Remove this alert from the job register"
+                  >
+                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                    {isClearingAlert ? "Clearing…" : "Clear alert"}
+                  </button>
+                )}
+                {display.assignedWorkerId && (
+                  <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-medium leading-none text-slate-700">
+                    Assigned: {getWorkerDisplayName(display.assignedWorkerId)}
+                  </span>
+                )}
+              </div>
+              {saveError && !isEditing && (
+                <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+                  {saveError}
+                </p>
               )}
             </div>
 

@@ -25,7 +25,7 @@ interface JobsContextValue {
     jobs: Job[];
   }>;
   getJobById: (id: string) => Job | undefined;
-  updateJob: (job: Job) => Promise<void>;
+  updateJob: (job: Job) => Promise<Job>;
 }
 
 const JobsContext = createContext<JobsContextValue | null>(null);
@@ -102,7 +102,7 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const updateJob = useCallback(async (job: Job) => {
+  const updateJob = useCallback(async (job: Job): Promise<Job> => {
     const res = await fetch(`/api/jobs/${encodeURIComponent(job.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -114,6 +114,7 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
     }
     const data = (await res.json()) as { job: Job };
     setJobs((prev) => prev.map((j) => (j.id === data.job.id ? data.job : j)));
+    return data.job;
   }, []);
 
   const value = useMemo(
