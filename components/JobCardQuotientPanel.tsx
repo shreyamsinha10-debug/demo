@@ -32,9 +32,9 @@ export function JobCardQuotientPanel({ jobId }: { jobId: string }) {
   if (!quoteNumber) return null;
 
   return (
-    <section className="rounded-xl border border-blue-200 bg-blue-50/40 p-4">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
+    <section className="min-w-0 rounded-xl border border-blue-200 bg-blue-50/40 p-4">
+      <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-blue-800">
             Quotient (read-only)
           </h2>
@@ -51,7 +51,7 @@ export function JobCardQuotientPanel({ jobId }: { jobId: string }) {
       </div>
 
       {quote ? (
-        <div className="mt-3 grid gap-2 text-sm sm:grid-cols-2">
+        <div className="mt-3 grid min-w-0 gap-2 text-sm sm:grid-cols-2 [&_p]:min-w-0 [&_p]:break-words">
           <p>
             <span className="font-medium text-slate-600">quote_number:</span>{" "}
             {quote.quote_number}

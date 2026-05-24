@@ -253,9 +253,9 @@ export function JobCard({ jobId }: JobCardProps) {
 
   return (
     <main
-      className={`min-h-screen bg-slate-50 print:bg-white ${isWorker ? "worker-ui" : ""}`}
+      className={`min-h-screen overflow-x-hidden bg-slate-50 print:bg-white ${isWorker ? "worker-ui" : ""}`}
     >
-      <div className="mx-auto max-w-3xl px-4 py-5 print:max-w-none print:p-0 sm:px-6 sm:py-8">
+      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-5 print:max-w-none print:p-0 sm:px-6 sm:py-8">
         <Link
           href="/jobs"
           className={`no-print btn-ghost mb-4 ${isWorker ? "min-h-[52px] text-lg" : ""}`}
@@ -273,11 +273,11 @@ export function JobCard({ jobId }: JobCardProps) {
 
         <article
           id="job-card-print"
-          className="overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-md print:overflow-visible print:rounded-none print:border-0 print:shadow-none"
+          className="min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-900 shadow-md print:overflow-visible print:rounded-none print:border-0 print:shadow-none"
         >
           <div className="no-print">
-          <header className="relative border-b border-slate-200 bg-gradient-to-br from-slate-50 to-white px-5 py-5 sm:px-6">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+          <header className="relative border-b border-slate-200 bg-gradient-to-br from-slate-50 to-white px-4 py-4 sm:px-6 sm:py-5">
+            <div className="flex min-w-0 flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium uppercase tracking-widest text-blue-600 print:text-slate-700">
                   Factory Job Card
@@ -295,7 +295,7 @@ export function JobCard({ jobId }: JobCardProps) {
               </div>
 
               {isManager && (
-                <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:min-w-[240px]">
+                <div className="flex w-full min-w-0 shrink-0 flex-col gap-2 sm:w-auto lg:min-w-[200px]">
                   {isEditing ? (
                     <>
                       {saveError && (
@@ -321,11 +321,11 @@ export function JobCard({ jobId }: JobCardProps) {
                       </button>
                     </>
                   ) : (
-                    <div className="flex flex-col gap-2 sm:flex-row lg:flex-col">
+                    <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row lg:flex-col">
                       <button
                         type="button"
                         onClick={startEditing}
-                        className="btn-secondary min-h-[48px] flex-1 justify-center"
+                        className="btn-secondary min-h-[48px] w-full flex-1 justify-center"
                       >
                         <Pencil className="h-5 w-5" aria-hidden />
                         Edit details
@@ -333,7 +333,7 @@ export function JobCard({ jobId }: JobCardProps) {
                       <button
                         type="button"
                         onClick={handlePrint}
-                        className="btn-primary min-h-[48px] flex-1 justify-center"
+                        className="btn-primary min-h-[48px] w-full flex-1 justify-center"
                       >
                         <Download className="h-5 w-5" aria-hidden />
                         Download PDF
@@ -356,29 +356,41 @@ export function JobCard({ jobId }: JobCardProps) {
             </div>
           )}
 
-          <div className="space-y-5 px-5 py-5 print:space-y-4 print:p-5 sm:px-6">
-            <div className="no-print space-y-2">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
+          <div className="min-w-0 space-y-5 px-4 py-5 print:space-y-4 print:p-5 sm:px-6">
+            <div className="no-print space-y-3">
+              <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
                 <StatusBadge status={display.status} />
-                <PriorityAlertsCell job={display} layout="inline" />
-                {isManager && job.alert && (
-                  <button
-                    type="button"
-                    onClick={() => void handleClearAlert()}
-                    disabled={isClearingAlert || isSaving}
-                    className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
-                    title="Remove this alert from the job register"
-                  >
-                    <X className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                    {isClearingAlert ? "Clearing…" : "Clear alert"}
-                  </button>
-                )}
+                <PriorityAlertsCell job={display} layout="inline" showAlert={false} />
                 {display.assignedWorkerId && (
-                  <span className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-medium leading-none text-slate-700">
+                  <span className="inline-flex max-w-full items-center rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-sm font-medium leading-snug text-slate-700">
                     Assigned: {getWorkerDisplayName(display.assignedWorkerId)}
                   </span>
                 )}
               </div>
+              {job.alert && (
+                <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
+                  <div className="min-w-0 flex-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
+                    <p className="flex items-start gap-2 text-sm font-semibold text-amber-900 sm:text-base">
+                      <span className="shrink-0" aria-hidden>
+                        ⚠️
+                      </span>
+                      <span className="min-w-0 break-words">{job.alert}</span>
+                    </p>
+                  </div>
+                  {isManager && (
+                    <button
+                      type="button"
+                      onClick={() => void handleClearAlert()}
+                      disabled={isClearingAlert || isSaving}
+                      className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50 sm:w-auto"
+                      title="Remove this alert from the job register"
+                    >
+                      <X className="h-3.5 w-3.5 shrink-0" aria-hidden />
+                      {isClearingAlert ? "Clearing…" : "Clear alert"}
+                    </button>
+                  )}
+                </div>
+              )}
               {saveError && !isEditing && (
                 <p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
                   {saveError}
@@ -401,7 +413,7 @@ export function JobCard({ jobId }: JobCardProps) {
               </div>
             </section>
 
-            <section className="grid gap-4 sm:grid-cols-2">
+            <section className="grid min-w-0 gap-4 sm:grid-cols-2">
               <FieldBlock
                 label="Due date"
                 icon={Calendar}
@@ -742,7 +754,7 @@ function LockedField({ label, value }: { label: string; value: string }) {
         <Lock className="h-3 w-3 shrink-0" aria-hidden />
         {label}
       </p>
-      <p className="mt-2 flex-1 text-sm font-semibold leading-snug text-slate-900">
+      <p className="mt-2 flex-1 break-words text-sm font-semibold leading-snug text-slate-900">
         {value}
       </p>
     </div>
@@ -761,7 +773,7 @@ function FieldBlock({
   isEditing?: boolean;
 }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-3 print:border-slate-300 print:p-2">
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 print:border-slate-300 print:p-2">
       <p className="flex items-center gap-1.5 text-xs font-medium uppercase text-slate-500">
         {Icon && <Icon className="h-3.5 w-3.5" aria-hidden />}
         {label}

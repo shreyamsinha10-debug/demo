@@ -62,7 +62,7 @@ export function ActivityAuditTrail({
   }, [load, refreshKey]);
 
   return (
-    <section className="no-print rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+    <section className="no-print min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold tracking-tight text-slate-900">
@@ -112,10 +112,10 @@ export function ActivityAuditTrail({
                 <AuditIcon type={entry.icon} />
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
-                <p className="text-base font-medium text-slate-900">
+                <p className="break-words text-sm font-medium text-slate-900 sm:text-base">
                   {entry.title}
                 </p>
-                <p className="mt-1 text-base text-slate-600">
+                <p className="mt-1 text-sm text-slate-600 sm:text-base">
                   {entry.timestamp}
                 </p>
               </div>

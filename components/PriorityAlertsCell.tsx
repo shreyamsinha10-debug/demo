@@ -32,25 +32,28 @@ export function PriorityBadge({ priority }: { priority: Job["priority"] }) {
 export function PriorityAlertsCell({
   job,
   layout = "stack",
+  showAlert = true,
 }: {
   job: Job;
   layout?: "stack" | "inline";
+  /** When false, only priority badge is shown (alert shown elsewhere). */
+  showAlert?: boolean;
 }) {
   if (layout === "inline") {
     return (
-      <div className="inline-flex flex-wrap items-center gap-2">
+      <div className="flex w-full min-w-0 flex-col gap-2 sm:inline-flex sm:w-auto sm:flex-row sm:flex-wrap sm:items-center">
         <PriorityBadge priority={job.priority} />
-        {job.alert ? (
+        {showAlert && job.alert ? (
           <span
-            className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-sm font-medium text-amber-900"
+            className="inline-flex w-full max-w-full items-start gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-1 text-sm font-medium text-amber-900 sm:w-auto"
             title={job.alert}
           >
-            <AlertTriangle className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">{job.alert}</span>
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+            <span className="min-w-0 break-words">{job.alert}</span>
           </span>
-        ) : (
+        ) : showAlert && !job.alert ? (
           <span className="text-sm leading-none text-slate-500">No alerts</span>
-        )}
+        ) : null}
       </div>
     );
   }
