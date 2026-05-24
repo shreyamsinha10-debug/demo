@@ -25,6 +25,7 @@ import { PriorityAlertsCell } from "@/components/PriorityAlertsCell";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
 import { JobCardOfficialPrint } from "@/components/JobCardOfficialPrint";
 import { JobCardPrintDetailsForm } from "@/components/JobCardPrintDetailsForm";
+import { JobCardQuotientPanel } from "@/components/JobCardQuotientPanel";
 import { ensurePrintDetails } from "@/lib/jobCardFormDefaults";
 import type { JobCardPrintDetails } from "@/lib/types";
 import { QaTraceabilitySection } from "@/components/QaTraceabilitySection";
@@ -191,8 +192,33 @@ export function JobCard({ jobId }: JobCardProps) {
     setDraft((d) => (d ? { ...d, printDetails } : d));
 
   const startEditing = () => {
-    setDraft({ ...job, printDetails: ensurePrintDetails(job) });
+    const base = { ...job, printDetails: ensurePrintDetails(job) };
+    setDraft(base);
     setIsEditing(true);
+
+    const qMatch = /^JOB-Q-(.+)$/i.exec(job.id);
+    if (!qMatch) return;
+    void fetch(`/api/quotes/${encodeURIComponent(qMatch[1])}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { quote?: { accepted_order_number?: string; quote_for_phone?: string; quote_for_email?: string; quote_for_contact_name?: string } } | null) => {
+        if (!data?.quote) return;
+        const q = data.quote;
+        setDraft((d) => {
+          if (!d) return d;
+          const pd = { ...ensurePrintDetails(d) };
+          if (q.accepted_order_number && !pd.purchaseOrderNo) {
+            pd.purchaseOrderNo = q.accepted_order_number;
+          }
+          if (q.quote_for_phone && !pd.contactPhone) pd.contactPhone = q.quote_for_phone;
+          if (q.quote_for_email && !pd.contactEmail) pd.contactEmail = q.quote_for_email;
+          return {
+            ...d,
+            clientContactName: d.clientContactName || q.quote_for_contact_name || "",
+            printDetails: pd,
+          };
+        });
+      })
+      .catch(() => {});
   };
 
   const aiFieldClass =
@@ -317,14 +343,18 @@ export function JobCard({ jobId }: JobCardProps) {
               )}
             </div>
 
+            {job.id.startsWith("JOB-Q-") && (
+              <JobCardQuotientPanel jobId={job.id} />
+            )}
+
             <section className="rounded-xl border border-slate-200 bg-slate-50/80 p-4 print:border-slate-300 print:bg-white">
               <h2 className="text-sm font-semibold uppercase tracking-wide text-slate-500">
-                Locked program identity
+                Locked program identity (factory job card)
               </h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-3 sm:items-stretch">
                 <LockedField label="Job ID" value={display.id} />
-                <LockedField label="Project name" value={display.projectName} />
-                <LockedField label="Client" value={display.clientName} />
+                <LockedField label="title (from Quotient)" value={display.projectName} />
+                <LockedField label="quote_for company" value={display.clientName} />
               </div>
             </section>
 
@@ -417,19 +447,29 @@ export function JobCard({ jobId }: JobCardProps) {
               <div className="grid gap-3 sm:grid-cols-3">
                 <YesNoField
                   label="Manufacturing required"
-                  checked={display.manufacturingRequired}
+                  checked={
+                    isEditing && isManager
+                      ? draft.manufacturingRequired
+                      : display.manufacturingRequired
+                  }
                   disabled={isReadOnly || !isManager}
                   onChange={(v) => patchDraft({ manufacturingRequired: v })}
                 />
                 <YesNoField
                   label="Install required"
-                  checked={display.installRequired}
+                  checked={
+                    isEditing && isManager
+                      ? draft.installRequired
+                      : display.installRequired
+                  }
                   disabled={isReadOnly || !isManager}
                   onChange={(v) => patchDraft({ installRequired: v })}
                 />
                 <YesNoField
                   label="QA completed"
-                  checked={display.qaCompleted}
+                  checked={
+                    isEditing && isManager ? draft.qaCompleted : display.qaCompleted
+                  }
                   disabled={isReadOnly || !isManager}
                   onChange={(v) => patchDraft({ qaCompleted: v })}
                 />

@@ -1,10 +1,15 @@
 /**
- * End-to-end Quotient webhook test — all 6 events, Next.js + PostgreSQL trigger.
+ * End-to-end Quotient webhook test — full payloads, Next.js + PostgreSQL trigger.
  * npm run test:webhook  (requires: npm run dev + schema.sql + QUOTIENT_WEBHOOK_SECRET in .env.local)
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import {
+  DEMO_QUOTES,
+  demoQuoteEventSequence,
+  frpQuotientPayload,
+} from "../lib/quotient/demo-payloads";
 
 function loadEnvLocal() {
   const envPath = resolve(process.cwd(), ".env.local");
@@ -27,87 +32,19 @@ loadEnvLocal();
 const BASE = process.env.WEBHOOK_TEST_URL ?? "http://localhost:3000";
 const SECRET = process.env.QUOTIENT_WEBHOOK_SECRET ?? "dev-webhook-secret-test";
 
-/** Primary journey — accepted → complete */
-const QUOTE_A = "99002";
+const demoA = DEMO_QUOTES.find((d) => d.id === "99002")!;
+const demoB = DEMO_QUOTES.find((d) => d.id === "99003")!;
+
+const QUOTE_A = demoA.id;
 const JOB_A = `JOB-Q-${QUOTE_A}`;
-
-/** Secondary quote — accepted → declined */
-const QUOTE_B = "99003";
+const QUOTE_B = demoB.id;
 const JOB_B = `JOB-Q-${QUOTE_B}`;
-
-const ALL_EVENTS = [
-  "quote_sent",
-  "customer_viewed",
-  "customer_question",
-  "quote_accepted",
-  "quote_declined",
-  "quote_completed",
-] as const;
-
-type QuotientEvent = (typeof ALL_EVENTS)[number];
-
-function basePayload(quotientId: string, event_name: QuotientEvent) {
-  return {
-    event_name,
-    quote_number: Number(quotientId),
-    title: "38mm Moulded Grating Platform — VEFR Charcoal 38x38",
-    quote_url: "https://www.quotientapp.com/examples/sample",
-    from: "Demo Sales Engineer",
-    for: "Pacific Mining Logistics",
-    first_sent: new Date().toISOString(),
-    valid_until: new Date(Date.now() + 21 * 86400000).toISOString(),
-    quote_status:
-      event_name === "quote_accepted"
-        ? "Accepted"
-        : event_name === "quote_declined"
-          ? "Declined"
-          : event_name === "quote_completed"
-            ? "Completed"
-            : "Sent",
-    progress: "Active",
-    currency: "AUD",
-    total_includes_tax: 48500,
-    total_excludes_tax: 44000,
-    quote_for: {
-      company_name: "Pacific Mining Logistics",
-      email: "ops.demo@example-industrial.test",
-    },
-    item_headings: "38mm Moulded Grating\nVEFR Resin supply",
-    selected_items: [
-      {
-        item_code: "FRP-GR-38",
-        heading: "38mm Moulded Grating",
-        description:
-          "38mm thick 38x38 mesh VEFR Charcoal grit #3 nosing yellow. Pultruded walkway panels.",
-        sales_category: "Fabrication",
-        unit_price: 42000,
-        quantity: 1,
-        item_total: 42000,
-      },
-      {
-        item_code: "LAB-01",
-        heading: "Lay-up labour",
-        description: "Shop floor lay-up and QA",
-        unit_price: 2000,
-        quantity: 1,
-        item_total: 2000,
-      },
-    ],
-    accepted: {
-      comments: "Proceed with yellow grit nosing on treads.",
-      when: new Date().toISOString(),
-    },
-    question:
-      event_name === "customer_question"
-        ? { text: "Can you confirm lead time for grit nosing?" }
-        : undefined,
-  };
-}
 
 const results: { event: string; http: number; ms: number; status?: string; ok: boolean; note?: string }[] =
   [];
 
-async function postEvent(quotientId: string, event_name: QuotientEvent) {
+async function postPayload(quotientId: string, payload: Record<string, unknown>) {
+  const event_name = String(payload.event_name);
   const t0 = Date.now();
   const res = await fetch(`${BASE}/api/webhooks/quotient`, {
     method: "POST",
@@ -115,12 +52,12 @@ async function postEvent(quotientId: string, event_name: QuotientEvent) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${SECRET}`,
     },
-    body: JSON.stringify(basePayload(quotientId, event_name)),
+    body: JSON.stringify(payload),
   });
   const ms = Date.now() - t0;
   const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
   const ok = res.status === 200 && body.ok === true;
-  return { res, ms, body, ok };
+  return { event_name, res, ms, body, ok };
 }
 
 async function waitForLatestHistory(
@@ -155,7 +92,7 @@ async function waitForLatestHistory(
 
 async function main() {
   console.log("═".repeat(60));
-  console.log("Quotient E2E — 6 events (Next.js → Supabase trigger)");
+  console.log("Quotient E2E — full payloads (Next.js → Supabase trigger)");
   console.log(`Target: ${BASE}/api/webhooks/quotient`);
   console.log("═".repeat(60));
 
@@ -176,12 +113,18 @@ async function main() {
   const { createClient } = await import("@supabase/supabase-js");
   const supabase = createClient(url, key);
 
-  async function fire(quotientId: string, event_name: QuotientEvent, note?: string) {
-    const { res, ms, body, ok } = await postEvent(quotientId, event_name);
+  async function fireDemo(
+    demo: typeof demoA,
+    event_name: string,
+    questionText?: string,
+    note?: string
+  ) {
+    const payload = frpQuotientPayload(demo, event_name, questionText);
+    const { res, ms, body, ok } = await postPayload(demo.id, payload);
     let status: string | undefined;
     if (ok) {
       try {
-        const row = await waitForLatestHistory(supabase, quotientId, event_name);
+        const row = await waitForLatestHistory(supabase, demo.id, event_name);
         status = row.processing_status;
       } catch (e) {
         results.push({
@@ -209,31 +152,47 @@ async function main() {
   }
 
   console.log(`\n── Quote ${QUOTE_A} (journey → Complete) ──`);
-  await fire(QUOTE_A, "quote_sent");
-  await fire(QUOTE_A, "customer_viewed");
-  await fire(QUOTE_A, "customer_question", "before job exists — alert skipped OK");
-  await fire(QUOTE_A, "quote_accepted", "creates JOB + materials + labour + specs");
-  await fire(QUOTE_A, "customer_question", "after accept — sets job alert");
-  await fire(QUOTE_A, "quote_completed");
+  let qIdx = 0;
+  for (const event_name of demoQuoteEventSequence(demoA)) {
+    const questionText =
+      event_name === "customer_question" ? demoA.questions[qIdx++] : undefined;
+    const note =
+      event_name === "customer_question" && qIdx === 1
+        ? "before job exists — alert skipped OK"
+        : event_name === "customer_question" && qIdx === 2
+          ? "after accept — sets job alert"
+          : event_name === "quote_accepted"
+            ? "creates JOB + materials + labour + specs"
+            : undefined;
+    await fireDemo(demoA, event_name, questionText, note);
+  }
 
   console.log(`\n── Quote ${QUOTE_B} (journey → Declined) ──`);
-  await fire(QUOTE_B, "quote_sent");
-  await fire(QUOTE_B, "quote_accepted");
-  await fire(QUOTE_B, "quote_declined");
+  qIdx = 0;
+  for (const event_name of demoQuoteEventSequence(demoB)) {
+    const questionText =
+      event_name === "customer_question" ? demoB.questions[qIdx++] : undefined;
+    await fireDemo(demoB, event_name, questionText);
+  }
 
   console.log("\n── Assertions ──");
 
   const { data: quoteA } = await supabase
     .from("quotes")
-    .select("quotient_quote_id, status")
+    .select("quotient_quote_id, status, journey_outcome, factory_job_status")
     .eq("quotient_quote_id", QUOTE_A)
     .single();
   if (!quoteA) throw new Error(`quotes missing for ${QUOTE_A}`);
-  console.log(`  ✓ quotes ${QUOTE_A}: status=${quoteA.status}`);
+  if (quoteA.journey_outcome !== "completed") {
+    throw new Error(`Expected journey completed, got ${quoteA.journey_outcome}`);
+  }
+  console.log(
+    `  ✓ quotes ${QUOTE_A}: status=${quoteA.status}, journey=${quoteA.journey_outcome}, factory=${quoteA.factory_job_status}`
+  );
 
   const { data: jobA } = await supabase
     .from("jobs")
-    .select("id, workflow_status, resin_type, mesh_size, colour, alert_message")
+    .select("id, workflow_status, resin_type, mesh_size, colour, alert_message, client_contact_name")
     .eq("id", JOB_A)
     .single();
   if (!jobA) throw new Error(`job missing ${JOB_A}`);
@@ -246,6 +205,9 @@ async function main() {
   if (!jobA.alert_message?.includes("Customer question")) {
     throw new Error("Expected customer_question alert on job");
   }
+  if (jobA.client_contact_name !== "Alex Morgan") {
+    throw new Error(`Expected contact Alex Morgan, got ${jobA.client_contact_name}`);
+  }
   console.log(`  ✓ job ${JOB_A}: Complete, VEFR/38x38/Charcoal, alert set`);
 
   const { count: matCount } = await supabase
@@ -256,18 +218,43 @@ async function main() {
     .from("job_labor")
     .select("*", { count: "exact", head: true })
     .eq("job_id", JOB_A);
-  if (!matCount || !labCount) throw new Error("materials or labour missing");
-  console.log(`  ✓ job_materials: ${matCount} rows, job_labor: ${labCount} rows`);
+  const { data: quoteARow } = await supabase
+    .from("quotes")
+    .select("id")
+    .eq("quotient_quote_id", QUOTE_A)
+    .single();
+  const { count: lineCount } = await supabase
+    .from("quote_line_items")
+    .select("*", { count: "exact", head: true })
+    .eq("quote_id", quoteARow!.id);
+  if (!matCount || !labCount || !lineCount) {
+    throw new Error("materials, labour, or line_items missing");
+  }
+  console.log(
+    `  ✓ job_materials: ${matCount}, job_labor: ${labCount}, quote_line_items: ${lineCount}`
+  );
+
+  const { data: quoteB } = await supabase
+    .from("quotes")
+    .select("journey_outcome, status")
+    .eq("quotient_quote_id", QUOTE_B)
+    .single();
+  if (quoteB?.journey_outcome !== "declined" || quoteB?.status !== "Declined") {
+    throw new Error(`Quote B journey should be declined: ${JSON.stringify(quoteB)}`);
+  }
 
   const { data: jobB } = await supabase
     .from("jobs")
-    .select("workflow_status")
+    .select("workflow_status, client_contact_name")
     .eq("id", JOB_B)
     .single();
   if (jobB?.workflow_status !== "Cancelled") {
     throw new Error(`Quote B job should be Cancelled, got ${jobB?.workflow_status}`);
   }
-  console.log(`  ✓ job ${JOB_B}: Cancelled`);
+  if (jobB?.client_contact_name !== "Jordan Reid") {
+    throw new Error(`Expected contact Jordan Reid, got ${jobB?.client_contact_name}`);
+  }
+  console.log(`  ✓ job ${JOB_B}: Cancelled, journey declined`);
 
   const { data: history } = await supabase
     .from("quote_events_history")
@@ -290,8 +277,7 @@ async function main() {
   }
 
   const allOk = results.every((r) => r.ok);
-  console.log("\n" + (allOk ? "✓ All 6 event types passed E2E" : "✗ Some events failed"));
-  console.log("\nManual checks: see docs/QUOTIENT_WEBHOOK.md or below.\n");
+  console.log("\n" + (allOk ? "✓ All events passed E2E" : "✗ Some events failed"));
   if (!allOk) process.exit(1);
 }
 

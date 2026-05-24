@@ -201,6 +201,11 @@ CREATE TABLE public.jobs (
   signed_at TIMESTAMPTZ,
   alert_message TEXT,
   estimated_hours NUMERIC(10, 2),
+  manufacturing_required BOOLEAN NOT NULL DEFAULT TRUE,
+  install_required BOOLEAN NOT NULL DEFAULT FALSE,
+  qa_completed BOOLEAN NOT NULL DEFAULT FALSE,
+  manual_instructions TEXT,
+  client_contact_name TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

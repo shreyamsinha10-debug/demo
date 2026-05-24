@@ -30,6 +30,7 @@ import {
 import { formatCreatedDate } from "@/lib/jobData";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { AnalyticsSnapshot } from "@/lib/supabase/analytics-repository";
+import { journeyOutcomeLabel } from "@/lib/supabase/quotes-repository";
 
 const STATUS_COLORS: Record<string, string> = {
   Pending: "#64748b",
@@ -576,16 +577,25 @@ export function AnalyticsPage() {
           </div>
           {snapshot && snapshot.recentQuotientEvents.length > 0 && (
             <div className="mt-6 overflow-x-auto rounded-xl border border-slate-200">
-              <table className="w-full min-w-[520px] text-left text-base">
+              <table className="w-full min-w-[820px] text-left text-base">
                 <thead className="border-b border-slate-200 bg-slate-50">
                   <tr>
                     <th className="px-4 py-3 font-semibold text-slate-600">When</th>
                     <th className="px-4 py-3 font-semibold text-slate-600">Quote</th>
                     <th className="px-4 py-3 font-semibold text-slate-600">Event</th>
+                    <th className="px-4 py-3 font-semibold text-slate-600">Journey</th>
+                    <th className="px-4 py-3 font-semibold text-slate-600">System Logged</th>
+                    <th className="px-4 py-3 font-semibold text-slate-600">Factory Done</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {snapshot.recentQuotientEvents.map((ev, i) => (
+                  {snapshot.recentQuotientEvents.map((ev, i) => {
+                    const journey = ev.journey_outcome ?? "open";
+                    const factory = ev.factory_job_status;
+                    const factoryDone =
+                      factory === "Complete" || factory === "Cancelled";
+                    const systemLogged = ev.job_logged === true;
+                    return (
                     <tr
                       key={ev.id}
                       className={`border-b border-slate-100 transition-colors duration-500 ${
@@ -596,7 +606,12 @@ export function AnalyticsPage() {
                         {formatCreatedDate(ev.created_at)}
                       </td>
                       <td className="px-4 py-3 font-semibold text-slate-900">
-                        #{ev.quotient_id}
+                        <Link
+                          href={`/quotes/${encodeURIComponent(ev.quotient_id)}`}
+                          className="text-blue-700 hover:underline"
+                        >
+                          #{ev.quotient_id}
+                        </Link>
                         {ev.title && (
                           <span className="mt-0.5 block text-sm font-normal text-slate-500">
                             {ev.title}
@@ -608,8 +623,62 @@ export function AnalyticsPage() {
                           {QUOTIENT_LABELS[ev.event_name] ?? ev.event_name}
                         </span>
                       </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
+                            journey === "completed"
+                              ? "bg-emerald-100 text-emerald-800"
+                              : journey === "declined"
+                                ? "bg-red-100 text-red-800"
+                                : journey === "accepted"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : "bg-slate-100 text-slate-700"
+                          }`}
+                        >
+                          {journeyOutcomeLabel(journey)}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
+                            systemLogged
+                              ? "bg-blue-100 text-blue-800"
+                              : "bg-slate-100 text-slate-600"
+                          }`}
+                          title={
+                            systemLogged
+                              ? "JOB-Q job exists in Jobs tab"
+                              : "Not created in Jobs yet (quote_accepted not received)"
+                          }
+                        >
+                          {systemLogged ? "Yes" : "No"}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        {!systemLogged ? (
+                          <span className="text-sm text-slate-500">—</span>
+                        ) : (
+                          <span
+                            className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
+                              factoryDone
+                                ? "bg-emerald-100 text-emerald-800"
+                                : "bg-amber-100 text-amber-900"
+                            }`}
+                            title="Factory workflow status on job card"
+                          >
+                            {factoryDone ? "Yes" : "No"}
+                            {factory && !factoryDone && (
+                              <span className="font-normal text-slate-600">
+                                {" "}
+                                ({factory})
+                              </span>
+                            )}
+                          </span>
+                        )}
+                      </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

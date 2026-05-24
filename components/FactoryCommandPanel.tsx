@@ -9,6 +9,8 @@ import type { Job } from "@/lib/types";
 interface FactoryCommandPanelProps {
   onOpenWhiteboard: () => void;
   onOpenRebalance: () => void;
+  /** Tighter layout when embedded beside dashboard charts */
+  compact?: boolean;
 }
 
 function getTopPriorityJobs(allJobs: Job[]): Job[] {
@@ -34,6 +36,7 @@ function getTopPriorityJobs(allJobs: Job[]): Job[] {
 export function FactoryCommandPanel({
   onOpenWhiteboard,
   onOpenRebalance,
+  compact = false,
 }: FactoryCommandPanelProps) {
   const { jobs } = useJobs();
   const priorityJobs = getTopPriorityJobs(jobs);

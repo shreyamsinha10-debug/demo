@@ -11,6 +11,7 @@
     "start": "next start",
     "lint": "next lint",
     "db:seed": "tsx scripts/seed.ts",
+    "align:quotes": "tsx scripts/align-quotient-quotes.ts",
     "test:webhook": "tsx scripts/test-webhook.ts"
   },
   "dependencies": {

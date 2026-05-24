@@ -1,4 +1,5 @@
 import { createSupabaseAdmin } from "@/lib/supabase/server";
+import type { JourneyOutcome } from "@/lib/quotient/quote-types";
 
 export interface QuotientEventSummary {
   event_name: string;
@@ -11,6 +12,10 @@ export interface RecentQuotientEvent {
   event_name: string;
   created_at: string;
   title?: string;
+  journey_outcome?: JourneyOutcome | null;
+  factory_job_status?: string | null;
+  quote_status?: string | null;
+  job_logged?: boolean;
 }
 
 export interface AnalyticsSnapshot {
@@ -18,7 +23,12 @@ export interface AnalyticsSnapshot {
   quotientTotal: number;
   recentQuotientEvents: RecentQuotientEvent[];
   inventoryReorderCount: number;
-  inventoryLowStock: { sku_code: string; description_1: string; stock_quantity: number; reorder_level: number }[];
+  inventoryLowStock: {
+    sku_code: string;
+    description_1: string;
+    stock_quantity: number;
+    reorder_level: number;
+  }[];
 }
 
 const QUOTIENT_EVENT_ORDER = [
@@ -53,16 +63,63 @@ export async function fetchAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
     })
   );
 
+  const recentIds = [...new Set((events ?? []).slice(0, 24).map((r) => r.quotient_id))];
+  const quoteMeta: Record<
+    string,
+    {
+      journey_outcome?: JourneyOutcome;
+      factory_job_status?: string | null;
+      quote_status?: string | null;
+    }
+  > = {};
+
+  const jobLoggedIds = new Set<string>();
+  if (recentIds.length > 0) {
+    const { data: quotes } = await supabase
+      .from("quotes")
+      .select(
+        "quotient_quote_id, journey_outcome, factory_job_status, quote_status, status"
+      )
+      .in("quotient_quote_id", recentIds);
+
+    for (const q of quotes ?? []) {
+      quoteMeta[q.quotient_quote_id as string] = {
+        journey_outcome: (q.journey_outcome as JourneyOutcome) ?? "open",
+        factory_job_status: (q.factory_job_status as string) ?? null,
+        quote_status: (q.quote_status as string) ?? (q.status as string),
+      };
+    }
+
+    const jobIds = recentIds.map((id) => `JOB-Q-${id}`);
+    const { data: jobs } = await supabase
+      .from("jobs")
+      .select("id, workflow_status")
+      .in("id", jobIds);
+    for (const j of jobs ?? []) {
+      const num = (j.id as string).replace("JOB-Q-", "");
+      jobLoggedIds.add(num);
+      if (!quoteMeta[num]) quoteMeta[num] = {};
+      if (!quoteMeta[num].factory_job_status) {
+        quoteMeta[num].factory_job_status = j.workflow_status as string;
+      }
+    }
+  }
+
   const recentQuotientEvents: RecentQuotientEvent[] = (events ?? [])
     .slice(0, 12)
     .map((row) => {
       const payload = row.raw_payload as { title?: string } | null;
+      const meta = quoteMeta[row.quotient_id] ?? {};
       return {
         id: row.id,
         quotient_id: row.quotient_id,
         event_name: row.event_name,
         created_at: row.created_at,
         title: payload?.title,
+        journey_outcome: meta.journey_outcome ?? "open",
+        factory_job_status: meta.factory_job_status ?? null,
+        quote_status: meta.quote_status ?? null,
+        job_logged: jobLoggedIds.has(row.quotient_id),
       };
     });
 
@@ -90,3 +147,4 @@ export async function fetchAnalyticsSnapshot(): Promise<AnalyticsSnapshot> {
     })),
   };
 }
+

@@ -161,6 +161,10 @@ export function JobsList({ jobs }: JobsListProps) {
   );
 }
 
+const TH =
+  "whitespace-nowrap px-4 py-3.5 text-xs font-semibold text-slate-600 align-middle";
+const TD = "px-4 py-4 align-middle text-base text-slate-700";
+
 function JobsTable({
   jobs,
   workerMode = false,
@@ -171,81 +175,74 @@ function JobsTable({
   return (
     <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm md:block">
       <table
-        className={`w-full border-collapse text-left ${workerMode ? "min-w-[520px]" : "min-w-[1100px]"}`}
+        className={`w-full table-fixed border-collapse ${workerMode ? "min-w-[32rem]" : "min-w-[72rem]"}`}
       >
+        {workerMode ? (
+          <colgroup>
+            <col className="w-[50%]" />
+            <col className="w-[28%]" />
+            <col className="w-[22%]" />
+          </colgroup>
+        ) : (
+          <colgroup>
+            <col className="w-[26%]" />
+            <col className="w-[11%]" />
+            <col className="w-[13%]" />
+            <col className="w-[10%]" />
+            <col className="w-[12%]" />
+            <col className="w-[16%]" />
+            <col className="w-[12%]" />
+          </colgroup>
+        )}
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50">
-            <th
-              className={`font-semibold uppercase tracking-wider text-slate-500 ${workerMode ? "px-6 py-4 text-sm" : "px-5 py-3.5 text-xs"}`}
-            >
-              Job ID / Name
-            </th>
-            <th
-              className={`font-semibold uppercase tracking-wider text-slate-500 ${workerMode ? "px-6 py-4 text-sm" : "px-5 py-3.5 text-xs"}`}
-            >
-              Date Received
-            </th>
+          <tr className="border-b border-slate-200 bg-slate-50/90">
+            <th className={`${TH} text-left`}>Job Id / Name</th>
+            <th className={`${TH} text-left`}>Date Received</th>
             {!workerMode && (
-              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Date Created
-              </th>
+              <th className={`${TH} text-left`}>Date Created</th>
             )}
             {!workerMode && (
-              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Est. Hours
-              </th>
+              <th className={`${TH} text-center`}>Est. Hours</th>
             )}
             {!workerMode && (
-              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Ready to Mfg
-              </th>
+              <th className={`${TH} text-center`}>Ready To Mfg</th>
             )}
             {!workerMode && (
-              <th className="px-5 py-3.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                Priority / Alerts
-              </th>
+              <th className={`${TH} text-left`}>Priority / Alerts</th>
             )}
-            <th
-              className={`font-semibold uppercase tracking-wider text-slate-500 ${workerMode ? "px-6 py-4 text-sm" : "px-5 py-3.5 text-xs"}`}
-            >
-              Action
-            </th>
+            <th className={`${TH} text-right`}>Action</th>
           </tr>
         </thead>
         <tbody>
           {jobs.map((job, index) => (
             <tr
               key={job.id}
-              className={`border-b border-slate-200 transition-colors duration-150 ease-in-out hover:bg-blue-50/50 ${getJobRowClass(job, index % 2 === 0 ? "white" : "slate")}`}
+              className={`border-b border-slate-100 transition-colors duration-150 ease-in-out hover:bg-blue-50/40 ${getJobRowClass(job, index % 2 === 0 ? "white" : "slate")}`}
             >
-              <td className={workerMode ? "px-6 py-6" : "px-5 py-5"}>
-                <p className="text-base font-medium text-slate-500">{job.id}</p>
+              <td className={`${TD} text-left`}>
+                <p className="text-sm font-medium text-slate-500">{job.id}</p>
                 <p
-                  className={`mt-1 font-semibold tracking-tight text-slate-900 ${workerMode ? "text-lg" : "text-base"}`}
+                  className={`mt-1 font-semibold leading-snug text-slate-900 ${workerMode ? "text-lg" : "text-base"}`}
                 >
                   {job.projectName}
                 </p>
-                <p className="mt-0.5 text-base text-slate-500">
-                  {job.clientName}
-                </p>
+                <p className="mt-0.5 text-sm text-slate-500">{job.clientName}</p>
                 {workerMode && (job.priority !== "Normal" || job.alert) && (
                   <div className="mt-3">
                     <PriorityAlertsCell job={job} />
                   </div>
                 )}
               </td>
-              <td
-                className={`text-slate-700 ${workerMode ? "px-6 py-6 text-lg" : "px-5 py-5 text-base"}`}
-              >
+              <td className={`${TD} text-left tabular-nums`}>
                 {formatDate(job.date)}
               </td>
               {!workerMode && (
-                <td className="px-5 py-5 text-base text-slate-700">
+                <td className={`${TD} text-left tabular-nums`}>
                   {formatCreatedDate(job.createdAt)}
                 </td>
               )}
               {!workerMode && (
-                <td className="px-5 py-5 text-base font-medium text-slate-900">
+                <td className={`${TD} text-center font-medium text-slate-900`}>
                   {job.estimatedHours == null ? (
                     <span className="text-amber-700">Not set</span>
                   ) : (
@@ -254,17 +251,21 @@ function JobsTable({
                 </td>
               )}
               {!workerMode && (
-                <td className="px-5 py-5">
-                  <ReadyToManufactureIndicator job={job} />
+                <td className={`${TD} text-center`}>
+                  <div className="flex justify-center">
+                    <ReadyToManufactureIndicator job={job} />
+                  </div>
                 </td>
               )}
               {!workerMode && (
-                <td className="px-5 py-5">
+                <td className={`${TD} text-left`}>
                   <PriorityAlertsCell job={job} />
                 </td>
               )}
-              <td className={workerMode ? "px-6 py-6" : "px-5 py-5"}>
-                <ViewDetailsLink jobId={job.id} workerMode={workerMode} />
+              <td className={`${TD} text-right`}>
+                <div className="flex justify-end">
+                  <ViewDetailsLink jobId={job.id} workerMode={workerMode} />
+                </div>
               </td>
             </tr>
           ))}

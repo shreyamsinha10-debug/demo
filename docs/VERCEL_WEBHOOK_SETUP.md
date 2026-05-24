@@ -20,6 +20,13 @@ https://frp-demo-app.vercel.app/api/webhooks/quotient
 
 No Inngest, queues, or background workers on Vercel.
 
+**Database migrations (production Supabase SQL Editor, in order):**
+
+1. `supabase/migrations/20260528_job_program_requirements.sql` — program flags on jobs  
+2. `supabase/migrations/20260529_quotient_full_mirror.sql` — full Quotient fields, line items, question thread, enhanced webhook trigger  
+
+See `docs/QUOTIENT_FIELD_MAPPING.md` for field names and the **Quotes** tab.
+
 ---
 
 ## Step 1 — Confirm production deployment

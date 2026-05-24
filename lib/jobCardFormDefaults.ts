@@ -31,7 +31,53 @@ export const SCOPE_TYPE_OPTIONS = [
   "Other",
 ] as const;
 
-export const FINISH_OPTIONS = ["", "Natural", "Grit top", "Painted", "Other"] as const;
+export const FINISH_OPTIONS = [
+  "",
+  "Grit #1",
+  "Grit #2",
+  "Grit #3",
+  "Sand",
+  "Other",
+] as const;
+
+export const THICKNESS_OPTIONS = [
+  "",
+  "15",
+  "20",
+  "22",
+  "25",
+  "30",
+  "32",
+  "38",
+  "40",
+  "50",
+  "Other",
+] as const;
+
+export const MESH_OPTIONS = [
+  "",
+  "38x38",
+  "50x50",
+  "38/19 sq",
+  "40/20 sq",
+  "38x12.5 sq",
+  "40x13 sq",
+  "Other",
+] as const;
+
+export const COLOUR_OPTIONS = [
+  "",
+  "Green",
+  "Yellow",
+  "Concrete",
+  "Charcoal",
+  "Blue",
+  "Transparent",
+  "Red",
+  "Light Grey",
+  "Dark Grey",
+  "Other",
+] as const;
 
 /** Ensures every official PDF field has a value object (empty string = blank on form/PDF). */
 export function ensurePrintDetails(job: Job): JobCardPrintDetails {

@@ -7,6 +7,7 @@ import { usePersona } from "@/context/PersonaContext";
 const managerLinks = [
   { href: "/", label: "Command" },
   { href: "/jobs", label: "Jobs" },
+  { href: "/quotes", label: "Quotes" },
   { href: "/analytics", label: "Analytics" },
 ] as const;
 

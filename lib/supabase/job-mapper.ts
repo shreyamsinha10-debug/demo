@@ -1,5 +1,14 @@
-import type { Job, JobCardClipRow, JobCardPack, JobCardPrintDetails, JobPriority, JobStatus, ResinType } from "@/lib/types";
+import type { Job, JobCardClipRow, JobCardPack, JobCardPrintDetails, JobPriority, JobStatus } from "@/lib/types";
 import { resolveWorkerIdFromName } from "@/lib/workers";
+import {
+  normalizeColour,
+  normalizeFinishType,
+  normalizeMeshSize,
+  normalizeProductCategory,
+  normalizeThicknessMm,
+  resinDbToUi,
+  resinUiToDb,
+} from "@/lib/supabase/job-field-normalize";
 
 export interface DbJobRow {
   id: string;
@@ -30,14 +39,11 @@ export interface DbJobRow {
   alert_message: string | null;
   assigned_worker_name?: string | null;
   manual_instructions?: string | null;
+  client_contact_name?: string | null;
+  manufacturing_required?: boolean | null;
+  install_required?: boolean | null;
+  qa_completed?: boolean | null;
   created_at: string;
-}
-
-function resinToUi(resin: string | null): ResinType {
-  const r = (resin ?? "").toUpperCase();
-  if (r.includes("VE") || r === "VEFR") return "Vinyl Ester";
-  if (r.includes("PHEN")) return "Phenolic";
-  return "Isophthalic Polyester";
 }
 
 function normalizeStatus(status: string): JobStatus {
@@ -95,14 +101,14 @@ export function dbRowToJob(row: DbJobRow): Job {
     date: row.date_raised,
     dueDate: row.due_date,
     estimatedHours: row.estimated_hours,
-    resinType: resinToUi(row.resin_type),
+    resinType: resinDbToUi(row.resin_type),
     status: normalizeStatus(row.workflow_status),
     priority: row.priority as JobPriority,
     alert: row.alert_message,
-    manufacturingRequired: true,
-    installRequired: false,
-    qaCompleted: false,
-    clientContactName: "",
+    manufacturingRequired: row.manufacturing_required ?? true,
+    installRequired: row.install_required ?? false,
+    qaCompleted: row.qa_completed ?? false,
+    clientContactName: row.client_contact_name ?? "",
     assignedWorkerId: resolveWorkerIdFromName(row.assigned_worker_name ?? null),
     assignedWorkerName: row.assigned_worker_name ?? null,
     manualInstructions: row.manual_instructions ?? "",
@@ -111,6 +117,7 @@ export function dbRowToJob(row: DbJobRow): Job {
   };
 }
 
+/** Maps UI job → DB update. Omits locked identity fields (id, customer, project). */
 export function jobToDbUpdate(job: Job): Record<string, unknown> {
   const p = job.printDetails ?? {};
   return {
@@ -119,8 +126,6 @@ export function jobToDbUpdate(job: Job): Record<string, unknown> {
     date_raised: job.date,
     due_date: job.dueDate,
     raised_by: p.raisedBy || job.printDetails?.raisedBy || "—",
-    customer_name: job.clientName,
-    project_name: job.projectName,
     transport_company: p.transportCompany || null,
     freight_account_number: p.freightAccount || null,
     consignment_note_number: p.consignmentNote || null,
@@ -128,13 +133,20 @@ export function jobToDbUpdate(job: Job): Record<string, unknown> {
     delivery_docket_number: p.deliveryDocket || null,
     delivery_instructions: p.deliveryInstructions || null,
     pack_dimensions: p.packs ? JSON.stringify(p.packs) : null,
-    product_category: p.scopeType || null,
-    thickness_mm: p.thickness || null,
-    mesh_size: p.mesh || null,
-    colour: p.colour || null,
-    finish_type: p.finish || null,
+    product_category: normalizeProductCategory(p.scopeType),
+    thickness_mm: normalizeThicknessMm(p.thickness),
+    mesh_size: normalizeMeshSize(p.mesh),
+    colour: normalizeColour(p.colour),
+    finish_type: normalizeFinishType(p.finish),
+    resin_type: resinUiToDb(job.resinType),
     estimated_hours: job.estimatedHours,
     alert_message: job.alert,
     assigned_worker_name: job.assignedWorkerName ?? null,
+    manual_instructions: job.manualInstructions || null,
+    client_contact_name: job.clientContactName || null,
+    manufacturing_required: job.manufacturingRequired,
+    install_required: job.installRequired,
+    qa_completed: job.qaCompleted,
   };
 }
+

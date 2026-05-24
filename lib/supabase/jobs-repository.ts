@@ -30,6 +30,11 @@ const JOB_SELECT = `
   nosing_colour,
   estimated_hours,
   alert_message,
+  manual_instructions,
+  client_contact_name,
+  manufacturing_required,
+  install_required,
+  qa_completed,
   created_at
 `;
 

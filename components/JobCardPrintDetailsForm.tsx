@@ -5,9 +5,12 @@ import {
   clonePrintDetailsFromJob,
   ensurePrintDetails,
   findSimilarJobs,
+  COLOUR_OPTIONS,
   FINISH_OPTIONS,
+  MESH_OPTIONS,
   scopeLinesToText,
   SCOPE_TYPE_OPTIONS,
+  THICKNESS_OPTIONS,
   textToScopeLines,
   TRANSPORT_OPTIONS,
   updateClipRow,
@@ -327,24 +330,24 @@ export function JobCardPrintDetailsForm({
           onChange={(v) => patch({ scopeType: v })}
         />
         <SpecField
-          label="Thickness"
+          label="Thickness (mm)"
           value={pd.thickness ?? ""}
           disabled={disabled}
-          placeholder="e.g. 38mm"
+          options={THICKNESS_OPTIONS}
           onChange={(v) => patch({ thickness: v })}
         />
         <SpecField
           label="Mesh"
           value={pd.mesh ?? ""}
           disabled={disabled}
-          placeholder="Mesh size"
+          options={MESH_OPTIONS}
           onChange={(v) => patch({ mesh: v })}
         />
         <SpecField
           label="Colour"
           value={pd.colour ?? ""}
           disabled={disabled}
-          placeholder="Colour"
+          options={COLOUR_OPTIONS}
           onChange={(v) => patch({ colour: v })}
         />
         <SpecField
