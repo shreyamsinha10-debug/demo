@@ -72,7 +72,8 @@ export function formatDate(isoDate: string): string {
   });
 }
 
-export function formatShortDate(isoDate: string): string {
+export function formatShortDate(isoDate: string | null | undefined): string {
+  if (!isoDate?.trim()) return "—";
   return new Date(isoDate + "T12:00:00").toLocaleDateString("en-AU", {
     day: "numeric",
     month: "short",
@@ -116,10 +117,10 @@ export function completionPercentForJob(job: Job): number {
 export function buildScheduleFromJobs(jobs: Job[], limit = 24): ScheduleEntry[] {
   return [...jobs]
     .filter((j) => j.status !== "Cancelled" && j.status !== "Complete")
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"))
     .slice(0, limit)
     .map((job) => ({
-      estimatedDate: job.dueDate,
+      estimatedDate: job.dueDate ?? job.quoteValidUntil ?? "",
       jobCode: job.id,
       assignedTo: job.assignedWorkerName?.trim() || "Unassigned",
       completionPercent: completionPercentForJob(job),

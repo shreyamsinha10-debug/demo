@@ -50,9 +50,9 @@ export function sortJobs(jobs: Job[], sortBy: JobSortOption): Job[] {
       case "created_asc":
         return compareCreated(a, b, false);
       case "due_asc":
-        return a.dueDate.localeCompare(b.dueDate);
+        return (a.dueDate ?? "9999-12-31").localeCompare(b.dueDate ?? "9999-12-31");
       case "due_desc":
-        return b.dueDate.localeCompare(a.dueDate);
+        return (b.dueDate ?? "").localeCompare(a.dueDate ?? "");
       case "job_id_desc":
         return jobNumberValue(b.id) - jobNumberValue(a.id);
       case "job_id_asc":

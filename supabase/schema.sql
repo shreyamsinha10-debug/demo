@@ -157,7 +157,8 @@ CREATE TABLE public.jobs (
   priority TEXT NOT NULL DEFAULT 'Normal'
     CHECK (priority IN ('Normal', 'High', 'RUSH')),
   date_raised DATE NOT NULL,
-  due_date DATE NOT NULL,
+  due_date DATE,
+  quote_valid_until DATE,
   raised_by TEXT NOT NULL,
   assigned_worker_name TEXT,
   customer_name TEXT NOT NULL,
@@ -462,7 +463,7 @@ BEGIN
     SELECT * INTO v_specs FROM parse_shop_floor_specs(v_search);
 
     INSERT INTO jobs (
-      id, quote_id, workflow_status, date_raised, due_date, raised_by,
+      id, quote_id, workflow_status, date_raised, due_date, quote_valid_until, raised_by,
       customer_name, project_name, delivery_instructions,
       construction_type, product_category, mesh_size, thickness_mm,
       resin_type, finish_type, colour, nosing_colour,
@@ -473,6 +474,7 @@ BEGIN
       v_quote_id,
       'Pending',
       COALESCE((v_payload ->> 'first_sent')::DATE, CURRENT_DATE),
+      NULL,
       COALESCE((v_payload ->> 'valid_until')::DATE, CURRENT_DATE + 21),
       COALESCE(v_payload ->> 'from', 'Quotient'),
       COALESCE(v_payload #>> '{quote_for,company_name}', v_payload ->> 'for', 'Unknown'),
@@ -503,6 +505,7 @@ BEGIN
       colour = EXCLUDED.colour,
       nosing_colour = EXCLUDED.nosing_colour,
       transport_company = EXCLUDED.transport_company,
+      quote_valid_until = COALESCE(EXCLUDED.quote_valid_until, jobs.quote_valid_until),
       updated_at = NOW();
 
     DELETE FROM job_materials WHERE job_id = v_job_id;
@@ -720,6 +723,9 @@ CREATE POLICY "quote_events_history_read_authenticated" ON public.quote_events_h
   FOR SELECT TO authenticated USING (TRUE);
 
 CREATE POLICY "staff_read_authenticated" ON public.staff
+  FOR SELECT TO authenticated USING (TRUE);
+
+CREATE POLICY "job_audit_log_read_authenticated" ON public.job_audit_log
   FOR SELECT TO authenticated USING (TRUE);
 
 -- -----------------------------------------------------------------------------

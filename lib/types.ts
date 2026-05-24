@@ -58,7 +58,10 @@ export interface Job {
   clientName: string;
   projectName: string;
   date: string;
-  dueDate: string;
+  /** Factory due date — set manually on the job card. */
+  dueDate: string | null;
+  /** Quotient `valid_until` — read-only, from accepted quote. */
+  quoteValidUntil: string | null;
   estimatedHours: number | null;
   resinType: ResinType;
   status: JobStatus;

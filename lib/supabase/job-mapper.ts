@@ -16,7 +16,8 @@ export interface DbJobRow {
   workflow_status: string;
   priority: string;
   date_raised: string;
-  due_date: string;
+  due_date: string | null;
+  quote_valid_until?: string | null;
   raised_by: string;
   customer_name: string;
   project_name: string;
@@ -99,7 +100,8 @@ export function dbRowToJob(row: DbJobRow): Job {
     clientName: row.customer_name,
     projectName: row.project_name,
     date: row.date_raised,
-    dueDate: row.due_date,
+    dueDate: row.due_date ?? null,
+    quoteValidUntil: row.quote_valid_until ?? null,
     estimatedHours: row.estimated_hours,
     resinType: resinDbToUi(row.resin_type),
     status: normalizeStatus(row.workflow_status),
@@ -124,7 +126,7 @@ export function jobToDbUpdate(job: Job): Record<string, unknown> {
     workflow_status: job.status,
     priority: job.priority,
     date_raised: job.date,
-    due_date: job.dueDate,
+    due_date: job.dueDate?.trim() ? job.dueDate.trim() : null,
     raised_by: p.raisedBy || job.printDetails?.raisedBy || "—",
     transport_company: p.transportCompany || null,
     freight_account_number: p.freightAccount || null,

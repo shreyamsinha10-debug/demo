@@ -221,7 +221,7 @@ export function computeRebalancedAssignments(
     .sort((a, b) => {
       if (a.priority === "RUSH" && b.priority !== "RUSH") return -1;
       if (b.priority === "RUSH" && a.priority !== "RUSH") return 1;
-      return a.dueDate.localeCompare(b.dueDate);
+      return (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999");
     });
 
   for (const job of activeJobs) {
@@ -269,10 +269,10 @@ export function buildScheduleAfterRebalance(
 
   return [...merged]
     .filter((j) => j.status !== "Cancelled" && j.status !== "Complete")
-    .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+    .sort((a, b) => (a.dueDate ?? "9999").localeCompare(b.dueDate ?? "9999"))
     .slice(0, 24)
     .map((job) => ({
-      estimatedDate: job.dueDate,
+      estimatedDate: job.dueDate ?? job.quoteValidUntil ?? "",
       jobCode: job.id,
       assignedTo: job.assignedWorkerName?.trim() || "Unassigned",
       completionPercent: completionPercentForJob(job),

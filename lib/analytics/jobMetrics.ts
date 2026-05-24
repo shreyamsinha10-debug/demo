@@ -64,6 +64,7 @@ export function computeJobAnalytics(jobs: Job[]) {
   const rush = jobs.filter((j) => j.priority === "RUSH").length;
   const overdue = jobs.filter(
     (j) =>
+      j.dueDate &&
       j.dueDate < today &&
       j.status !== "Complete" &&
       j.status !== "Cancelled"

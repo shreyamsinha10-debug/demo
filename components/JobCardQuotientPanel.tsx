@@ -69,6 +69,15 @@ export function JobCardQuotientPanel({ jobId }: { jobId: string }) {
             {factoryStatusLabel(quote.factory_job_status)}
           </p>
           <p>
+            <span className="font-medium text-slate-600">valid_until:</span>{" "}
+            {quote.valid_until
+              ? new Date(quote.valid_until + "T12:00:00").toLocaleDateString(
+                  "en-AU",
+                  { day: "numeric", month: "short", year: "numeric" }
+                )
+              : "—"}
+          </p>
+          <p>
             <span className="font-medium text-slate-600">order_number:</span>{" "}
             {quote.accepted_order_number ?? "—"}
           </p>

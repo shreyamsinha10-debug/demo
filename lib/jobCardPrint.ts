@@ -12,6 +12,7 @@ export interface OfficialJobCardData {
   jobNumber: string;
   date: string;
   dueDate: string;
+  validUntil: string;
   raisedBy: string;
   customer: string;
   contactName: string;
@@ -89,7 +90,8 @@ const EMPTY_PACK: JobCardPack = {
   weightKg: "",
 };
 
-export function formatJobCardDate(isoDate: string): string {
+export function formatJobCardDate(isoDate: string | null | undefined): string {
+  if (!isoDate?.trim()) return "—";
   const d = new Date(isoDate + "T12:00:00");
   const months = [
     "Jan",
@@ -136,6 +138,7 @@ export function buildOfficialJobCardData(
     jobNumber,
     date: formatJobCardDate(job.date),
     dueDate: formatJobCardDate(job.dueDate),
+    validUntil: formatJobCardDate(job.quoteValidUntil),
     raisedBy:
       pd?.raisedBy ??
       (job.assignedWorkerId

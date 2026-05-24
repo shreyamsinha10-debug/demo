@@ -410,15 +410,34 @@ export function JobCard({ jobId }: JobCardProps) {
                 {isEditing && isManager ? (
                   <input
                     type="date"
-                    value={draft.dueDate}
-                    onChange={(e) => patchDraft({ dueDate: e.target.value })}
+                    value={draft.dueDate ?? ""}
+                    onChange={(e) =>
+                      patchDraft({
+                        dueDate: e.target.value.trim() || null,
+                      })
+                    }
                     className={inputClass}
                   />
                 ) : (
-                  <p className="text-base font-semibold text-slate-900">
-                    {formatShortDate(display.dueDate)}
+                  <p
+                    className={`text-base font-semibold ${
+                      display.dueDate ? "text-slate-900" : "text-amber-700"
+                    }`}
+                  >
+                    {display.dueDate
+                      ? formatShortDate(display.dueDate)
+                      : "Not set — edit to add factory due date"}
                   </p>
                 )}
+              </FieldBlock>
+
+              <FieldBlock label="Valid until (from Quotient)" icon={Calendar}>
+                <p className="text-base font-semibold text-slate-900">
+                  {formatShortDate(display.quoteValidUntil)}
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Sales quote expiry — read-only
+                </p>
               </FieldBlock>
 
               <FieldBlock label="Date received" icon={Calendar}>

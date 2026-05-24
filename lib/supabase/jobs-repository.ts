@@ -10,6 +10,7 @@ const JOB_SELECT = `
   priority,
   date_raised,
   due_date,
+  quote_valid_until,
   raised_by,
   assigned_worker_name,
   customer_name,
