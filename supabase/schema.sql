@@ -218,6 +218,16 @@ CREATE INDEX idx_jobs_due_date ON public.jobs (due_date);
 CREATE INDEX idx_jobs_created_at ON public.jobs (created_at DESC);
 CREATE INDEX idx_jobs_customer ON public.jobs (customer_name);
 
+CREATE TABLE public.job_audit_log (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  job_id TEXT NOT NULL REFERENCES public.jobs (id) ON DELETE CASCADE,
+  action TEXT NOT NULL,
+  detail TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_job_audit_log_job_id ON public.job_audit_log (job_id, created_at ASC);
+
 -- -----------------------------------------------------------------------------
 -- JOB MATERIALS & LABOR (sl_no resets per job)
 -- -----------------------------------------------------------------------------
@@ -689,6 +699,7 @@ ALTER TABLE public.jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.job_materials ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.job_labor ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.staff ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.job_audit_log ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "inventory_read_authenticated" ON public.inventory
   FOR SELECT TO authenticated USING (TRUE);

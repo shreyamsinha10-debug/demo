@@ -1,5 +1,6 @@
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 import { dbRowToJob, jobToDbUpdate, type DbJobRow } from "@/lib/supabase/job-mapper";
+import { insertJobAuditEntry } from "@/lib/supabase/job-audit-repository";
 import type { Job } from "@/lib/types";
 
 const JOB_SELECT = `
@@ -63,8 +64,18 @@ export async function getJobByNumberFromDb(jobNumber: string): Promise<Job | nul
   return dbRowToJob(data as DbJobRow);
 }
 
-export async function updateJobInDb(job: Job): Promise<Job> {
+export type JobUpdateAuditAction =
+  | false
+  | "job_card_saved"
+  | "alert_cleared"
+  | "ai_estimate";
+
+export async function updateJobInDb(
+  job: Job,
+  audit: JobUpdateAuditAction = "job_card_saved"
+): Promise<Job> {
   const supabase = createSupabaseAdmin();
+  const existing = await getJobByNumberFromDb(job.id);
   const payload = jobToDbUpdate(job);
 
   const { data, error } = await supabase
@@ -75,5 +86,21 @@ export async function updateJobInDb(job: Job): Promise<Job> {
     .single();
 
   if (error) throw new Error(error.message);
-  return dbRowToJob(data as DbJobRow);
+  const saved = dbRowToJob(data as DbJobRow);
+
+  if (audit !== false) {
+    try {
+      const hadAlert = Boolean(existing?.alert?.trim());
+      const hasAlert = Boolean(job.alert?.trim());
+      const action =
+        audit === "job_card_saved" && hadAlert && !hasAlert
+          ? "alert_cleared"
+          : audit;
+      await insertJobAuditEntry(job.id, action);
+    } catch (auditErr) {
+      console.warn("[jobs] audit log insert skipped:", auditErr);
+    }
+  }
+
+  return saved;
 }

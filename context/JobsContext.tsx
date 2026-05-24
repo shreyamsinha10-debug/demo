@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { DbStaffRow } from "@/lib/floorOps";
 import { setStaffRoster } from "@/lib/workers";
+import type { JobUpdateAuditAction } from "@/lib/supabase/jobs-repository";
 import type { Job } from "@/lib/types";
 
 interface JobsContextValue {
@@ -25,7 +26,7 @@ interface JobsContextValue {
     jobs: Job[];
   }>;
   getJobById: (id: string) => Job | undefined;
-  updateJob: (job: Job) => Promise<Job>;
+  updateJob: (job: Job, audit?: JobUpdateAuditAction) => Promise<Job>;
 }
 
 const JobsContext = createContext<JobsContextValue | null>(null);
@@ -102,11 +103,12 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const updateJob = useCallback(async (job: Job): Promise<Job> => {
+  const updateJob = useCallback(
+    async (job: Job, audit?: JobUpdateAuditAction): Promise<Job> => {
     const res = await fetch(`/api/jobs/${encodeURIComponent(job.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(job),
+      body: JSON.stringify({ job, audit: audit ?? "job_card_saved" }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
@@ -115,7 +117,9 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
     const data = (await res.json()) as { job: Job };
     setJobs((prev) => prev.map((j) => (j.id === data.job.id ? data.job : j)));
     return data.job;
-  }, []);
+  },
+  []
+  );
 
   const value = useMemo(
     () => ({

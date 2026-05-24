@@ -1,34 +1,10 @@
-import { CheckCircle, Clock, Zap } from "lucide-react";
+"use client";
 
-interface AuditEntry {
-  id: string;
-  icon: "clock" | "ai" | "check";
-  title: string;
-  timestamp: string;
-}
+import { useCallback, useEffect, useState } from "react";
+import { AlertTriangle, CheckCircle, Clock, Zap } from "lucide-react";
+import type { JobAuditEntry, JobAuditIcon } from "@/lib/audit/job-audit-types";
 
-const DEFAULT_ENTRIES: AuditEntry[] = [
-  {
-    id: "1",
-    icon: "clock",
-    title: "System: Received quote via secure webhook",
-    timestamp: "Today, 08:00 AM",
-  },
-  {
-    id: "2",
-    icon: "ai",
-    title: "AI Copilot: Generated material estimates",
-    timestamp: "Today, 08:05 AM",
-  },
-  {
-    id: "3",
-    icon: "check",
-    title: "John Doe (Manager): Approved for fabrication",
-    timestamp: "Today, 09:15 AM",
-  },
-];
-
-function AuditIcon({ type }: { type: AuditEntry["icon"] }) {
+function AuditIcon({ type }: { type: JobAuditIcon }) {
   const className = "h-5 w-5 shrink-0";
   switch (type) {
     case "ai":
@@ -37,45 +13,116 @@ function AuditIcon({ type }: { type: AuditEntry["icon"] }) {
       return (
         <CheckCircle className={`${className} text-blue-600`} aria-hidden />
       );
+    case "warn":
+      return (
+        <AlertTriangle className={`${className} text-amber-600`} aria-hidden />
+      );
     default:
       return <Clock className={`${className} text-slate-500`} aria-hidden />;
   }
 }
 
 export function ActivityAuditTrail({
-  entries = DEFAULT_ENTRIES,
+  jobId,
+  refreshKey = 0,
 }: {
-  entries?: AuditEntry[];
+  jobId: string;
+  refreshKey?: number;
 }) {
+  const [entries, setEntries] = useState<JobAuditEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/jobs/${encodeURIComponent(jobId)}/audit`,
+        { cache: "no-store" }
+      );
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(
+          (body as { error?: string }).error ?? `Failed to load (${res.status})`
+        );
+      }
+      const data = (await res.json()) as { entries: JobAuditEntry[] };
+      setEntries(data.entries ?? []);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not load audit trail");
+      setEntries([]);
+    } finally {
+      setLoading(false);
+    }
+  }, [jobId]);
+
+  useEffect(() => {
+    void load();
+  }, [load, refreshKey]);
+
   return (
     <section className="no-print rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-      <h2 className="text-lg font-semibold tracking-tight text-slate-900">
-        Activity Audit Trail
-      </h2>
-      <p className="mt-1 text-base text-slate-600">
-        Immutable log of system and user actions for this job
-      </p>
-      <ol className="mt-6 space-y-0">
-        {entries.map((entry, index) => (
-          <li key={entry.id} className="relative flex gap-4 pb-8 last:pb-0">
-            {index < entries.length - 1 && (
-              <span
-                className="absolute top-10 left-[11px] h-[calc(100%-12px)] w-px bg-slate-200"
-                aria-hidden
-              />
-            )}
-            <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white">
-              <AuditIcon type={entry.icon} />
-            </span>
-            <div className="min-w-0 flex-1 pt-0.5">
-              <p className="text-base font-medium text-slate-900">
-                {entry.title}
-              </p>
-              <p className="mt-1 text-base text-slate-600">{entry.timestamp}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-semibold tracking-tight text-slate-900">
+            Activity Audit Trail
+          </h2>
+          <p className="mt-1 text-base text-slate-600">
+            Quotient webhook events and job card actions for this program
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void load()}
+          disabled={loading}
+          className="text-sm font-medium text-blue-600 hover:text-blue-800 disabled:opacity-50"
+        >
+          Refresh
+        </button>
+      </div>
+
+      {loading && (
+        <p className="mt-6 text-base text-slate-600">Loading activity…</p>
+      )}
+
+      {error && !loading && (
+        <p className="mt-6 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+          {error}
+        </p>
+      )}
+
+      {!loading && !error && entries.length === 0 && (
+        <p className="mt-6 text-base text-slate-600">
+          No activity recorded yet for this job.
+        </p>
+      )}
+
+      {!loading && entries.length > 0 && (
+        <ol className="mt-6 space-y-0">
+          {entries.map((entry, index) => (
+            <li key={entry.id} className="relative flex gap-4 pb-8 last:pb-0">
+              {index < entries.length - 1 && (
+                <span
+                  className="absolute top-10 left-[11px] h-[calc(100%-12px)] w-px bg-slate-200"
+                  aria-hidden
+                />
+              )}
+              <span className="relative z-10 flex h-6 w-6 items-center justify-center rounded-full border border-slate-200 bg-white">
+                <AuditIcon type={entry.icon} />
+              </span>
+              <div className="min-w-0 flex-1 pt-0.5">
+                <p className="text-base font-medium text-slate-900">
+                  {entry.title}
+                </p>
+                <p className="mt-1 text-base text-slate-600">
+                  {entry.timestamp}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
     </section>
   );
 }

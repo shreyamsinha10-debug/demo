@@ -71,6 +71,7 @@ export function JobCard({ jobId }: JobCardProps) {
   const [isAiEstimating, setIsAiEstimating] = useState(false);
   const [jobCompleted, setJobCompleted] = useState(false);
   const [qaPhotoCaptured, setQaPhotoCaptured] = useState(false);
+  const [auditRefreshKey, setAuditRefreshKey] = useState(0);
 
   useEffect(() => {
     if (sourceJob) {
@@ -152,10 +153,11 @@ export function JobCard({ jobId }: JobCardProps) {
     setSaveError(null);
     setIsSaving(true);
     try {
-      const saved = await updateJob(draft);
+      const saved = await updateJob(draft, "job_card_saved");
       setJob(saved);
       setDraft(saved);
       setIsEditing(false);
+      setAuditRefreshKey((k) => k + 1);
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Could not save job card");
     } finally {
@@ -173,9 +175,10 @@ export function JobCard({ jobId }: JobCardProps) {
     setSaveError(null);
     setIsClearingAlert(true);
     try {
-      const saved = await updateJob({ ...job, alert: null });
+      const saved = await updateJob({ ...job, alert: null }, "alert_cleared");
       setJob(saved);
       setDraft((d) => (d ? { ...d, alert: null } : saved));
+      setAuditRefreshKey((k) => k + 1);
     } catch (e) {
       setSaveError(
         e instanceof Error ? e.message : "Could not clear priority alert"
@@ -195,9 +198,10 @@ export function JobCard({ jobId }: JobCardProps) {
       const updated = { ...job, estimatedHours: result.estimatedHours };
       setJob(updated);
       setDraft(updated);
-      void updateJob(updated).catch(() => {
+      void updateJob(updated, "ai_estimate").catch(() => {
         /* AI estimate still updates local state */
       });
+      setAuditRefreshKey((k) => k + 1);
       setAiSuggestedMaterial(result.aiSuggestedMaterial);
       setAiFieldsActive(true);
       setIsAiEstimating(false);
@@ -659,7 +663,12 @@ export function JobCard({ jobId }: JobCardProps) {
 
             <QaTraceabilitySection jobId={display.id} />
 
-            {isManager && <ActivityAuditTrail />}
+            {isManager && (
+              <ActivityAuditTrail
+                jobId={display.id}
+                refreshKey={auditRefreshKey}
+              />
+            )}
           </div>
 
           {isWorker && (

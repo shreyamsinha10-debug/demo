@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import {
   getJobByNumberFromDb,
   updateJobInDb,
+  type JobUpdateAuditAction,
 } from "@/lib/supabase/jobs-repository";
 import type { Job } from "@/lib/types";
 
@@ -29,20 +30,27 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   const { jobNumber } = await params;
   const id = decodeURIComponent(jobNumber);
 
-  let body: Job;
+  let job: Job;
+  let audit: JobUpdateAuditAction = "job_card_saved";
   try {
-    body = (await request.json()) as Job;
+    const raw = (await request.json()) as Job | { job: Job; audit?: JobUpdateAuditAction };
+    if (raw && typeof raw === "object" && "job" in raw && raw.job) {
+      job = raw.job;
+      if (raw.audit !== undefined) audit = raw.audit;
+    } else {
+      job = raw as Job;
+    }
   } catch {
     return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
   }
 
-  if (body.id !== id) {
+  if (job.id !== id) {
     return NextResponse.json({ error: "Job id mismatch" }, { status: 400 });
   }
 
   try {
-    const job = await updateJobInDb(body);
-    return NextResponse.json({ job });
+    const saved = await updateJobInDb(job, audit);
+    return NextResponse.json({ job: saved });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to update job";
     console.error("[api/jobs] PATCH", id, message);
