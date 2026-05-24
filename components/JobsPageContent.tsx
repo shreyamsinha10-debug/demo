@@ -24,14 +24,14 @@ export function JobsPageContent() {
 
   return (
     <main
-      className={`min-h-screen bg-slate-50 ${isWorker ? "worker-ui" : ""}`}
+      className={`min-h-screen overflow-x-hidden bg-slate-50 ${isWorker ? "worker-ui" : ""}`}
     >
       <div
         className={`border-b border-slate-200 bg-white shadow-sm sm:px-8 ${
           isManager ? "px-4 py-4" : "px-4 py-8"
         }`}
       >
-        <div className="mx-auto max-w-7xl">
+        <div className="mx-auto w-full min-w-0 max-w-7xl">
           <Link
             href="/"
             className={`btn-ghost ${isManager ? "mb-3" : "mb-6"}`}
@@ -70,7 +70,7 @@ export function JobsPageContent() {
       </div>
 
       <div
-        className={`mx-auto max-w-7xl px-4 sm:px-8 ${
+        className={`mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-8 ${
           isWorker ? "space-y-10 py-10" : "space-y-6 py-4"
         }`}
       >

@@ -119,16 +119,16 @@ export function QuoteDetailPage({ quoteNumber }: { quoteNumber: string }) {
   );
 
   return (
-    <main className="app-mesh-bg min-h-screen pb-12">
-      <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
+    <main className="app-mesh-bg min-h-screen overflow-x-hidden pb-12">
+      <div className="relative mx-auto w-full min-w-0 max-w-5xl px-4 py-6 sm:px-6 lg:px-8">
         <Link href="/quotes" className="btn-ghost mb-4 inline-flex">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           All quotes
         </Link>
 
-        <header className="mb-6 rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
+        <header className="mb-6 min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div className="min-w-0">
               <p className="text-xs font-semibold uppercase text-blue-600">
                 quote_number
               </p>
@@ -138,7 +138,7 @@ export function QuoteDetailPage({ quoteNumber }: { quoteNumber: string }) {
               <p className="mt-1 text-lg text-slate-700">{quote.title}</p>
               <p className="mt-0.5 text-slate-600">{quote.quote_for_company_name}</p>
             </div>
-            <div className="flex flex-col items-end gap-2">
+            <div className="flex w-full min-w-0 flex-col gap-2 sm:w-auto sm:items-end">
               {quote.quote_url && (
                 <a
                   href={quote.quote_url}
@@ -161,7 +161,7 @@ export function QuoteDetailPage({ quoteNumber }: { quoteNumber: string }) {
             </div>
           </div>
 
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 flex flex-wrap gap-2 break-words">
             <span className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-800">
               quote_status: {quote.quote_status ?? "—"}
             </span>
@@ -370,7 +370,7 @@ export function QuoteDetailPage({ quoteNumber }: { quoteNumber: string }) {
                     <td className="py-2 pr-4 font-medium">
                       {EVENT_LABELS[ev.event_name] ?? ev.event_name}
                     </td>
-                    <td className="py-2 pr-4">
+                    <td className="break-words py-2 pr-4">
                       <span
                         className={
                           ev.processing_status === "processed"
@@ -381,7 +381,12 @@ export function QuoteDetailPage({ quoteNumber }: { quoteNumber: string }) {
                         }
                       >
                         {ev.processing_status}
-                        {ev.processing_error && ` — ${ev.processing_error}`}
+                        {ev.processing_error && (
+                          <span className="block text-xs sm:inline">
+                            {" "}
+                            — {ev.processing_error}
+                          </span>
+                        )}
                       </span>
                     </td>
                   </tr>

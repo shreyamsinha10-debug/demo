@@ -35,7 +35,7 @@ export function AppNav() {
           <Link
             key={href}
             href={href}
-            className={`shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-semibold transition-colors sm:px-3 sm:py-2 sm:text-base ${
+            className={`shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors max-[380px]:px-1.5 sm:px-3 sm:py-2 sm:text-sm md:text-base ${
               active
                 ? "bg-blue-50 text-blue-700"
                 : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"

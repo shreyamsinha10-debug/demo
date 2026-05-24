@@ -51,6 +51,53 @@ function SystemLoggedBadge({ logged }: { logged: boolean }) {
   );
 }
 
+function QuoteMobileCard({ q }: { q: QuoteListItem }) {
+  return (
+    <article className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="flex min-w-0 items-start justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase text-blue-600">Quote</p>
+          <p className="text-lg font-semibold text-slate-900">{q.quote_number}</p>
+        </div>
+        <JourneyBadge item={q} />
+      </div>
+      <p className="mt-2 line-clamp-2 text-sm font-medium text-slate-800">
+        {q.title ?? "—"}
+      </p>
+      <p className="mt-1 text-sm text-slate-600">{q.quote_for_company_name}</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <SystemLoggedBadge logged={Boolean(q.job_id)} />
+        <FactoryBadge item={q} />
+        {q.quote_status && (
+          <span className="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
+            {q.quote_status}
+          </span>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-slate-500">
+        Updated {formatCreatedDate(q.updated_at)}
+        {q.last_event_name ? ` · ${q.last_event_name.replace(/_/g, " ")}` : ""}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Link
+          href={`/quotes/${encodeURIComponent(q.quote_number)}`}
+          className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg bg-blue-600 px-3 text-sm font-semibold text-white"
+        >
+          View quote
+        </Link>
+        {q.job_id && (
+          <Link
+            href={`/jobs/${encodeURIComponent(q.job_id)}`}
+            className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-800"
+          >
+            Job card
+          </Link>
+        )}
+      </div>
+    </article>
+  );
+}
+
 function FactoryBadge({ item }: { item: QuoteListItem }) {
   if (!item.job_id) {
     return (
@@ -109,8 +156,8 @@ export function QuotesPage() {
   });
 
   return (
-    <main className="app-mesh-bg min-h-screen">
-      <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <main className="app-mesh-bg min-h-screen overflow-x-hidden">
+      <div className="relative mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
         <header className="mb-6">
           <p className="text-sm font-medium uppercase tracking-widest text-blue-600">
             Quotient CRM
@@ -132,7 +179,11 @@ export function QuotesPage() {
             placeholder="Search quote #, title, company…"
             className="w-full max-w-md rounded-lg border border-slate-200 bg-white px-3 py-2 text-base text-slate-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           />
-          <button type="button" onClick={() => void load()} className="btn-secondary shrink-0">
+          <button
+            type="button"
+            onClick={() => void load()}
+            className="btn-secondary w-full shrink-0 sm:w-auto"
+          >
             Refresh
           </button>
         </div>
@@ -150,7 +201,21 @@ export function QuotesPage() {
           </p>
         )}
 
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="space-y-3 md:hidden">
+          {loading ? (
+            <p className="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-slate-500">
+              Loading quotes…
+            </p>
+          ) : filtered.length === 0 ? (
+            <p className="rounded-xl border border-slate-200 bg-white px-4 py-8 text-center text-slate-500">
+              No quotes found. Webhooks populate this list automatically.
+            </p>
+          ) : (
+            filtered.map((q) => <QuoteMobileCard key={q.quote_number} q={q} />)
+          )}
+        </div>
+
+        <div className="hidden overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm md:block">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[980px] text-left text-sm">
               <thead className="border-b border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600">

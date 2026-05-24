@@ -61,7 +61,7 @@ export function JobsFilterBar({
 
   return (
     <section
-      className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
       aria-label="Search and filter fabrication jobs"
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 bg-slate-50 px-4 py-3 sm:px-5">
