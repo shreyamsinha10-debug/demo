@@ -87,6 +87,18 @@ export function JobCard({ jobId }: JobCardProps) {
     setIsAiEstimating(false);
   }, [isWorker, isEditing]);
 
+  const aiEstimateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null
+  );
+
+  useEffect(() => {
+    return () => {
+      if (aiEstimateTimeoutRef.current) {
+        clearTimeout(aiEstimateTimeoutRef.current);
+      }
+    };
+  }, []);
+
   if (hydrated && !loading && !sourceJob) {
     notFound();
   }
@@ -152,18 +164,6 @@ export function JobCard({ jobId }: JobCardProps) {
     setDraft(job);
     setIsEditing(false);
   };
-
-  const aiEstimateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
-    null
-  );
-
-  useEffect(() => {
-    return () => {
-      if (aiEstimateTimeoutRef.current) {
-        clearTimeout(aiEstimateTimeoutRef.current);
-      }
-    };
-  }, []);
 
   const handleAiEstimate = () => {
     if (isAiEstimating) return;

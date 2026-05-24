@@ -88,10 +88,10 @@ export function JobCardQuotientPanel({ jobId }: { jobId: string }) {
               <ExternalLink className="h-3 w-3" aria-hidden />
             </a>
           )}
-          {quote.questions.length > 0 && (
+          {(quote.questions?.length ?? 0) > 0 && (
             <p className="sm:col-span-2 text-violet-900">
-              {quote.questions.length} customer question
-              {quote.questions.length !== 1 ? "s" : ""} — see Quotes tab for full thread
+              {quote.questions?.length} customer question
+              {(quote.questions?.length ?? 0) !== 1 ? "s" : ""} — see Quotes tab for full thread
             </p>
           )}
         </div>
