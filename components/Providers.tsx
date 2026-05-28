@@ -1,17 +1,63 @@
 "use client";
 
+import { useState } from "react";
+import Link from "next/link";
+import { X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
+import { AppNav } from "@/components/AppNav";
 import { JobsProvider } from "@/context/JobsContext";
 import { PersonaProvider } from "@/context/PersonaContext";
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+
   return (
     <JobsProvider>
       <PersonaProvider>
-        <div className="flex min-h-dvh min-w-0 flex-col overflow-x-hidden">
-          <AppHeader />
-          <div className="flex min-h-0 min-w-0 flex-1 flex-col max-lg:min-h-auto">
-            {children}
+        <div className="flex min-h-dvh min-w-0 overflow-x-hidden bg-slate-50">
+          <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col">
+            <div className="border-b border-slate-100 px-4 py-4">
+              <Link href="/" className="block">
+                <p className="text-sm font-semibold tracking-tight text-slate-900">
+                  FRP Engineering
+                </p>
+                <p className="text-xs text-slate-500">Fabrication OS</p>
+              </Link>
+            </div>
+            <div className="flex-1 overflow-y-auto px-3 py-3">
+              <AppNav />
+            </div>
+          </aside>
+
+          {mobileSidebarOpen && (
+            <div className="fixed inset-0 z-50 bg-slate-900/30 lg:hidden">
+              <div className="h-full w-64 border-r border-slate-200 bg-white shadow-xl">
+                <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4">
+                  <Link href="/" className="block" onClick={() => setMobileSidebarOpen(false)}>
+                    <p className="text-sm font-semibold tracking-tight text-slate-900">
+                      FRP Engineering
+                    </p>
+                    <p className="text-xs text-slate-500">Fabrication OS</p>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setMobileSidebarOpen(false)}
+                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-600"
+                    aria-label="Close navigation"
+                  >
+                    <X className="h-4 w-4" aria-hidden />
+                  </button>
+                </div>
+                <div className="px-3 py-3" onClick={() => setMobileSidebarOpen(false)}>
+                  <AppNav />
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="flex min-h-dvh min-w-0 flex-1 flex-col lg:ml-56">
+            <AppHeader onOpenSidebar={() => setMobileSidebarOpen(true)} />
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
           </div>
         </div>
       </PersonaProvider>

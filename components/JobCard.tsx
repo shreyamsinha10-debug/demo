@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Calendar,
@@ -21,6 +21,7 @@ import {
 import { AiButton } from "@/components/ai/AiButton";
 import { InlineSmartHint } from "@/components/InlineSmartHint";
 import { AiFieldBadge } from "@/components/ai/AiFieldBadge";
+import { JobDetailsView } from "@/components/JobDetailsView";
 import { JobQrCode } from "@/components/JobQrCode";
 import { PriorityAlertsCell } from "@/components/PriorityAlertsCell";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
@@ -59,6 +60,8 @@ export function JobCard({ jobId }: JobCardProps) {
   const [isSaving, setIsSaving] = useState(false);
   const [isClearingAlert, setIsClearingAlert] = useState(false);
   const { isManager, isWorker, workerId, workerName } = usePersona();
+  const searchParams = useSearchParams();
+  const editFromUrlApplied = useRef(false);
   const sourceJob = getJobById(jobId);
 
   const [job, setJob] = useState<Job | null>(sourceJob ?? null);
@@ -89,6 +92,34 @@ export function JobCard({ jobId }: JobCardProps) {
     setAiFieldsActive(false);
     setIsAiEstimating(false);
   }, [isWorker, isEditing]);
+
+  useEffect(() => {
+    if (editFromUrlApplied.current) return;
+    if (searchParams.get("edit") !== "1" || !isManager || isWorker || !sourceJob) return;
+    editFromUrlApplied.current = true;
+    const base = { ...sourceJob, printDetails: ensurePrintDetails(sourceJob) };
+    setDraft(base);
+    setIsEditing(true);
+
+    const qMatch = /^JOB-Q-(.+)$/i.exec(sourceJob.id);
+    if (!qMatch) return;
+    void fetch(`/api/quotes/${encodeURIComponent(qMatch[1])}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data: { quote?: { accepted_order_number?: string; quote_for_phone?: string; quote_for_email?: string; quote_for_contact_name?: string } } | null) => {
+        if (!data?.quote) return;
+        const q = data.quote;
+        setDraft((d) => {
+          if (!d) return d;
+          const pd = ensurePrintDetails(d);
+          return {
+            ...d,
+            clientContactName: d.clientContactName || q.quote_for_contact_name || "",
+            printDetails: pd,
+          };
+        });
+      })
+      .catch(() => {});
+  }, [searchParams, isManager, isWorker, sourceJob]);
 
   const aiEstimateTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
     null
@@ -126,11 +157,11 @@ export function JobCard({ jobId }: JobCardProps) {
   if (isWorker && !workerMayView) {
     return (
       <main className="min-h-screen bg-slate-50 px-4 py-10">
-        <div className="mx-auto max-w-lg rounded-xl border border-amber-200 bg-amber-50 p-6 text-center">
-          <p className="text-lg font-semibold text-amber-900">
+        <div className="mx-auto max-w-lg rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] p-6 text-center">
+          <p className="text-lg font-semibold text-[#1D4ED8]">
             This job is not assigned to you
           </p>
-          <p className="mt-2 text-base text-amber-800">
+          <p className="mt-2 text-base text-[#2563EB]">
             Signed in as {workerName}. Ask your manager to assign this program
             before you can open the job card.
           </p>
@@ -251,24 +282,81 @@ export function JobCard({ jobId }: JobCardProps) {
   const inputClass =
     "mt-1.5 w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 text-base font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
 
+  const handlePostNote = () => {
+    void handleSave();
+  };
+
   return (
     <main
       className={`min-h-screen overflow-x-hidden bg-slate-50 print:bg-white ${isWorker ? "worker-ui" : ""}`}
     >
-      <div className="mx-auto w-full min-w-0 max-w-3xl px-4 py-5 print:max-w-none print:p-0 sm:px-6 sm:py-8">
-        <Link
-          href="/jobs"
-          className={`no-print btn-ghost mb-4 ${isWorker ? "min-h-[52px] text-lg" : ""}`}
-        >
-          <ArrowLeft className="h-5 w-5" aria-hidden />
-          Back to Jobs
-        </Link>
+      {!isEditing && (
+        <JobDetailsView
+          job={display}
+          isManager={isManager}
+          isEditing={isEditing}
+          isSaving={isSaving}
+          saveError={saveError}
+          noteDraft={draft.manualInstructions}
+          onNoteDraftChange={(value) => patchDraft({ manualInstructions: value })}
+          onPostNote={handlePostNote}
+          onEdit={startEditing}
+          onUpdateStatus={startEditing}
+          onPrint={handlePrint}
+        />
+      )}
 
-        {isWorker && (
-          <p className="no-print mb-4 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-blue-900">
-            Viewing as {workerName} — job card is read-only. Contact your manager
-            to request changes.
-          </p>
+      {isWorker && !isEditing && (
+        <>
+        <p className="no-print mx-auto mb-4 max-w-6xl rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-2 text-sm font-medium text-[#1D4ED8] sm:px-6">
+          Viewing as {workerName} — job card is read-only. Contact your manager to
+          request changes.
+        </p>
+          <footer className="no-print mx-auto mb-8 max-w-6xl rounded-[14px] border border-[#E2E8F0] bg-white px-5 py-5 shadow-sm sm:px-6">
+            <div className="flex flex-col gap-4">
+              {jobCompleted ? (
+                <p className="rounded-xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-4 text-center font-semibold text-[#1D4ED8]">
+                  Job marked complete — sent to manager for sign-off.
+                </p>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setQaPhotoCaptured(true)}
+                    className={`inline-flex min-h-[56px] w-full items-center justify-center gap-3 rounded-xl border px-6 py-4 text-base font-semibold ${
+                      qaPhotoCaptured
+                        ? "border-[#93C5FD] bg-[#DBEAFE] text-[#1D4ED8]"
+                        : "border-[#E2E8F0] bg-white text-[#0F172A] shadow-sm"
+                    }`}
+                  >
+                    <Camera className="h-6 w-6" aria-hidden />
+                    {qaPhotoCaptured ? "QA Photo Captured" : "Capture QA Photo (Required)"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setJobCompleted(true)}
+                    disabled={!qaPhotoCaptured}
+                    className="inline-flex min-h-[56px] w-full items-center justify-center rounded-xl bg-[#2563EB] text-base font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                  >
+                    Mark Job as Complete
+                  </button>
+                </>
+              )}
+            </div>
+          </footer>
+        </>
+      )}
+
+      <div
+        className={`mx-auto w-full min-w-0 px-4 py-5 print:max-w-none print:p-0 sm:px-6 sm:py-8 ${
+          isEditing ? "max-w-3xl" : "hidden"
+        }`}
+      >
+        {isEditing && (
+          <Link href="/jobs" className="no-print btn-ghost mb-4">
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+            Back to Jobs
+          </Link>
         )}
 
         <article
@@ -702,46 +790,14 @@ export function JobCard({ jobId }: JobCardProps) {
             )}
           </div>
 
-          {isWorker && (
-            <footer className="no-print border-t border-slate-200 bg-slate-50 px-5 py-5 sm:px-6">
-              <div className="flex flex-col gap-4">
-                {jobCompleted ? (
-                  <p className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-4 text-center font-semibold text-blue-800">
-                    Job marked complete — sent to manager for sign-off.
-                  </p>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setQaPhotoCaptured(true)}
-                      className={`inline-flex min-h-[72px] w-full items-center justify-center gap-3 rounded-xl border px-6 py-4 text-lg font-semibold ${
-                        qaPhotoCaptured
-                          ? "border-blue-300 bg-blue-50 text-blue-800"
-                          : "border-slate-200 bg-white text-slate-900 shadow-sm"
-                      }`}
-                    >
-                      <Camera className="h-7 w-7" aria-hidden />
-                      {qaPhotoCaptured
-                        ? "QA Photo Captured"
-                        : "Capture QA Photo (Required)"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setJobCompleted(true)}
-                      disabled={!qaPhotoCaptured}
-                      className="btn-primary min-h-[72px] w-full justify-center text-lg disabled:opacity-50"
-                    >
-                      Mark Job as Complete
-                    </button>
-                  </>
-                )}
-              </div>
-            </footer>
-          )}
           </div>
 
           <JobCardOfficialPrint job={display} />
         </article>
+      </div>
+
+      <div className="hidden print:block">
+        <JobCardOfficialPrint job={display} />
       </div>
     </main>
   );

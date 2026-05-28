@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { JobsChart } from "@/components/JobsChart";
+import { useMemo } from "react";
 import { JobsList } from "@/components/JobsList";
 import { useJobs } from "@/context/JobsContext";
 import { usePersona } from "@/context/PersonaContext";
@@ -18,86 +16,97 @@ function getWorkerJobs(allJobs: Job[], workerId: string): Job[] {
 }
 
 export function JobsPageContent() {
-  const { jobs, loading, error, refreshJobs } = useJobs();
-  const { isManager, isWorker, workerId, workerName } = usePersona();
+  const { jobs } = useJobs();
+  const { isManager, isWorker, workerId } = usePersona();
   const displayJobs = isWorker ? getWorkerJobs(jobs, workerId) : jobs;
+  const showAdvancedERP = false;
+
+  const stageSummary = useMemo(() => {
+    const counts = {
+      pending: jobs.filter((j) => j.status === "Pending").length,
+      awaiting: jobs.filter((j) => j.status === "Awaiting Manager Approval").length,
+      ready: jobs.filter((j) => j.status === "Ready to Manufacture").length,
+      bay: jobs.filter((j) => j.status === "In Fabrication").length,
+    };
+    const rush = jobs.filter((j) => j.priority === "RUSH").length;
+    const delivered = jobs.filter((j) => j.status === "Complete").length;
+    const deliveredPct = jobs.length > 0 ? Math.round((delivered / jobs.length) * 100) : 0;
+    const active = jobs.filter((j) => j.status !== "Complete").length;
+    const manufacturing = counts.ready + counts.bay;
+    const overdue = jobs.filter((j) => {
+      if (j.status === "Complete") return false;
+      const due = new Date(j.date);
+      return !Number.isNaN(due.getTime()) && due.getTime() < Date.now();
+    }).length;
+    return { ...counts, rush, deliveredPct, delivered, active, manufacturing, overdue };
+  }, [jobs]);
+  const stageTotal = stageSummary.delivered + stageSummary.manufacturing + stageSummary.pending;
+  const stageCardSegments = [
+    { label: "DELIVERED", value: stageSummary.delivered, color: "#2563EB" },
+    { label: "MANUFACTURING", value: stageSummary.manufacturing, color: "#60A5FA" },
+    { label: "NOT STARTED", value: stageSummary.pending, color: "#93C5FD" },
+  ];
+  const stageCardRadius = 28;
+  const stageCardCircumference = 2 * Math.PI * stageCardRadius;
+  let stageOffset = 0;
+  const stageCardArcs = stageCardSegments.map((segment) => {
+    const fraction = stageTotal === 0 ? 0 : segment.value / stageTotal;
+    const length = fraction * stageCardCircumference;
+    const arc = {
+      ...segment,
+      dasharray: `${Math.max(length, 0)} ${Math.max(stageCardCircumference - length, 0)}`,
+      dashoffset: -stageOffset,
+      pct: stageTotal === 0 ? 0 : Math.round((segment.value / stageTotal) * 100),
+    };
+    stageOffset += length;
+    return arc;
+  });
 
   return (
     <main
       className={`min-h-screen overflow-x-hidden bg-slate-50 ${isWorker ? "worker-ui" : ""}`}
     >
-      <div
-        className={`border-b border-slate-200 bg-white shadow-sm sm:px-8 ${
-          isManager ? "px-4 py-4" : "px-4 py-8"
-        }`}
-      >
-        <div className="mx-auto w-full min-w-0 max-w-7xl">
-          <Link
-            href="/"
-            className={`btn-ghost ${isManager ? "mb-3" : "mb-6"}`}
-          >
-            <ArrowLeft className="h-5 w-5" aria-hidden />
-            Home
-          </Link>
-          <h1
-            className={`font-semibold tracking-tight text-slate-900 ${
-              isWorker ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
-            }`}
-          >
-            {isWorker ? "My Assigned Work" : "Fabrication Jobs"}
-          </h1>
-          <p
-            className={`mt-2 text-slate-600 ${isWorker ? "text-lg" : "text-base"}`}
-          >
-            {loading
-              ? "Loading jobs from database…"
-              : error
-                ? error
-                : isWorker
-                  ? `${displayJobs.length} jobs assigned to ${workerName} on the factory floor`
-                  : `FRP Engineering — ${displayJobs.length} fabrication programs (10 per page)`}
-          </p>
-          {error && (
-            <button
-              type="button"
-              onClick={() => void refreshJobs()}
-              className="btn-secondary mt-3"
-            >
-              Retry load
-            </button>
-          )}
-        </div>
-      </div>
+      <div className="hidden" />
 
-      <div
-        className={`mx-auto w-full min-w-0 max-w-7xl px-4 sm:px-8 ${
-          isWorker ? "space-y-10 py-10" : "space-y-6 py-4"
-        }`}
-      >
-        {isManager && (
-          <section
-            className="shrink-0"
-            aria-label="FRP fabrication pipeline chart"
-          >
-            <JobsChart jobs={jobs} />
-          </section>
-        )}
-
-        <section
-          className="space-y-4"
-          aria-label={isWorker ? "Assigned work list" : "Fabrication jobs list"}
-        >
-          {isWorker && (
-            <div>
-              <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
-                Your jobs today
-              </h2>
-              <p className="mt-1 text-lg text-slate-600">
-                Tap a job to view instructions and mark complete
-              </p>
-            </div>
-          )}
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-4 sm:px-8">
+        <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_16.25rem]">
           <JobsList jobs={displayJobs} />
+          <aside className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">
+            <h3 className="text-sm font-semibold text-[#0F172A]">By Stage</h3>
+            <p className="mt-0.5 text-xs text-slate-500">All jobs distribution</p>
+            <div className="mt-3 flex justify-center">
+              <div className="relative h-[96px] w-[96px]">
+                <svg viewBox="0 0 96 96" className="-rotate-90">
+                  <circle cx="48" cy="48" r={stageCardRadius} fill="none" strokeWidth="12" className="stroke-slate-200" />
+                  {stageCardArcs.map((arc) => (
+                    <circle
+                      key={arc.label}
+                      cx="48"
+                      cy="48"
+                      r={stageCardRadius}
+                      fill="none"
+                      strokeWidth="12"
+                      strokeLinecap="round"
+                      stroke={arc.color}
+                      strokeDasharray={arc.dasharray}
+                      strokeDashoffset={arc.dashoffset}
+                    />
+                  ))}
+                </svg>
+              </div>
+            </div>
+            <div className="mt-3 space-y-1.5">
+              {stageCardArcs.map((arc) => (
+                <div key={arc.label} className="flex items-center justify-between text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-slate-700">
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: arc.color }} />
+                    {arc.label}
+                  </span>
+                  <span className="font-semibold text-slate-700">{arc.pct}%</span>
+                </div>
+              ))}
+            </div>
+          </aside>
         </section>
       </div>
     </main>

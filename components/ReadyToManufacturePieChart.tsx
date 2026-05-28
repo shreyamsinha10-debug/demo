@@ -68,23 +68,22 @@ export function ReadyToManufacturePieChart({
 
   if (compact) {
     return (
-      <div className="flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm max-lg:flex-none lg:min-h-0 lg:flex-1">
-        <h2 className="shrink-0 text-center text-lg font-semibold leading-tight tracking-tight text-slate-900 lg:text-left">
+      <div className="flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white p-1.5 shadow-sm max-lg:flex-none lg:min-h-0 lg:flex-1">
+        <h2 className="shrink-0 text-left text-xs font-semibold leading-tight tracking-tight text-slate-900">
           Ready to Manufacture
         </h2>
 
-        <div className="mt-1 flex w-full min-w-0 flex-col items-center justify-center gap-2 max-lg:flex-none lg:min-h-0 lg:flex-1">
-          <div className="relative flex w-full min-w-0 min-h-[180px] flex-none items-center justify-center sm:min-h-[200px] lg:min-h-0 lg:flex-1">
-            <div className="relative aspect-square h-full w-full max-h-[200px] max-w-full sm:max-h-[240px] lg:max-h-[min(100%,clamp(200px,38vh,280px))] lg:max-w-[min(100%,clamp(200px,38vh,280px))]">
+        <div className="mt-1 grid min-w-0 grid-cols-1 items-center gap-1.5 sm:grid-cols-[106px_minmax(0,1fr)]">
+          <div className="relative mx-auto h-[90px] w-[90px] sm:h-[96px] sm:w-[96px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={data}
                   cx="50%"
                   cy="50%"
-                  innerRadius="50%"
-                  outerRadius="82%"
-                  paddingAngle={3}
+                  innerRadius="52%"
+                  outerRadius="84%"
+                  paddingAngle={2}
                   dataKey="value"
                   nameKey="name"
                   stroke="#fff"
@@ -113,27 +112,18 @@ export function ReadyToManufacturePieChart({
               role="status"
               aria-live="polite"
             >
-              <span className="text-4xl font-bold tabular-nums text-slate-900 sm:text-5xl">
+              <span className="text-base font-bold tabular-nums text-slate-900">
                 {centerValue}
               </span>
-              <span className="mt-0.5 max-w-[8rem] text-center text-sm font-medium leading-tight text-slate-600">
+              <span className="mt-0.5 max-w-20 text-center text-[10px] font-medium leading-tight text-slate-600">
                 {centerLabel}
               </span>
-              {activeIndex !== undefined && (
-                <span className="mt-1 text-xs font-medium text-slate-500">
-                  {total > 0
-                    ? `${Math.round((data[activeIndex].value / total) * 100)}% of queue`
-                    : ""}
-                </span>
-              )}
-            </div>
             </div>
           </div>
 
-          <div className="grid w-full min-w-0 max-w-full shrink-0 grid-cols-2 gap-2 px-0">
+          <div className="min-w-0 space-y-1">
             {data.map((entry, index) => {
-              const pct =
-                total > 0 ? Math.round((entry.value / total) * 100) : 0;
+              const pct = total > 0 ? Math.round((entry.value / total) * 100) : 0;
               const label = entry.name === "Yes" ? "Ready" : "Not ready";
               return (
                 <button
@@ -143,34 +133,30 @@ export function ReadyToManufacturePieChart({
                   onMouseLeave={() => setActiveIndex(undefined)}
                   onFocus={() => setActiveIndex(index)}
                   onBlur={() => setActiveIndex(undefined)}
-                  className={`flex h-[5.25rem] w-full flex-col items-center justify-center gap-0.5 rounded-lg border px-2 py-2 text-center transition-colors ${
+                  className={`flex w-full items-center justify-between rounded-md border px-1.5 py-1 text-left transition-colors ${
                     activeIndex === index
                       ? "border-blue-300 bg-blue-50"
                       : "border-slate-200 bg-slate-50 hover:border-slate-300"
                   }`}
                 >
-                  <span
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: entry.fill }}
-                    aria-hidden
-                  />
-                  <span className="text-lg font-bold leading-none text-slate-900">
-                    {entry.value}
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 shrink-0 rounded-full"
+                      style={{ backgroundColor: entry.fill }}
+                      aria-hidden
+                    />
+                    <span className="truncate text-[10px] font-semibold uppercase tracking-wide text-slate-700">
+                      {label}
+                    </span>
                   </span>
-                  <span className="text-sm font-medium leading-tight text-slate-700">
-                    {label}
-                  </span>
-                  <span className="text-sm leading-tight text-slate-500">
-                    {pct}%
+                  <span className="inline-flex items-center gap-1.5 text-[11px]">
+                    <span className="font-semibold text-slate-900">{entry.value}</span>
+                    <span className="text-slate-500">{pct}%</span>
                   </span>
                 </button>
               );
             })}
           </div>
-
-          <p className="shrink-0 text-center text-base text-slate-600">
-            {total} programs in queue
-          </p>
         </div>
       </div>
     );

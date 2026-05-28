@@ -9,7 +9,10 @@ interface EnterpriseDrawerProps {
   title: string;
   subtitle?: string;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   ariaLabelledBy?: string;
+  /** Desktop panel width; defaults to responsive 40% / 560px max. */
+  panelClassName?: string;
 }
 
 export function EnterpriseDrawer({
@@ -18,7 +21,9 @@ export function EnterpriseDrawer({
   title,
   subtitle,
   children,
+  footer,
   ariaLabelledBy = "drawer-title",
+  panelClassName,
 }: EnterpriseDrawerProps) {
   useEffect(() => {
     if (!open) return;
@@ -38,11 +43,14 @@ export function EnterpriseDrawer({
 
   if (!open) return null;
 
+  const panelWidthClass =
+    panelClassName ?? "md:w-[40%] md:max-w-[560px]";
+
   return (
-    <div className="fixed inset-0 z-[100]">
+    <div className="fixed inset-0 z-[100] animate-[fadeIn_0.2s_ease-out]">
       <button
         type="button"
-        className="absolute inset-0 bg-white/50 backdrop-blur-sm"
+        className="absolute inset-0 bg-slate-900/20 backdrop-blur-[2px] transition-opacity"
         onClick={onClose}
         aria-label="Close drawer"
       />
@@ -51,7 +59,7 @@ export function EnterpriseDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={ariaLabelledBy}
-        className="absolute top-0 right-0 z-10 flex h-full w-full flex-col border-l border-slate-200 bg-white shadow-xl md:w-[40%] md:max-w-[560px]"
+        className={`absolute top-0 right-0 z-10 flex h-full w-full flex-col border-l border-[#E2E8F0] bg-white shadow-xl animate-[slideInRight_0.28s_ease-out] ${panelWidthClass}`}
       >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-5 sm:px-6">
           <div className="min-w-0 pr-2">
@@ -75,9 +83,15 @@ export function EnterpriseDrawer({
           </button>
         </header>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#F8FAFC]">
           {children}
         </div>
+
+        {footer ? (
+          <footer className="shrink-0 border-t border-[#E2E8F0] bg-white px-5 py-4 sm:px-6">
+            {footer}
+          </footer>
+        ) : null}
       </aside>
     </div>
   );

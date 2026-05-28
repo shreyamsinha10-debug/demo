@@ -26,10 +26,10 @@ export function JobsPagination({
 
   return (
     <nav
-      className="flex flex-col gap-4 border-t border-slate-200 pt-5 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-2 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between"
       aria-label="Jobs list pagination"
     >
-      <p className="text-base text-slate-600">
+      <p className="text-sm text-slate-600">
         Showing{" "}
         <span className="font-semibold text-slate-900">
           {start}–{end}
@@ -46,7 +46,7 @@ export function JobsPagination({
           type="button"
           onClick={() => onPageChange(page - 1)}
           disabled={!canPrev}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Previous page"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden />
@@ -56,7 +56,7 @@ export function JobsPagination({
           type="button"
           onClick={() => onPageChange(page + 1)}
           disabled={!canNext}
-          className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-base font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-900 shadow-sm transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           aria-label="Next page"
         >
           Next

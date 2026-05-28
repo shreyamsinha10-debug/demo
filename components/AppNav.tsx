@@ -2,31 +2,32 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BarChart3, House, ListChecks, PackageSearch } from "lucide-react";
 import { usePersona } from "@/context/PersonaContext";
 
 const managerLinks = [
-  { href: "/", label: "Command" },
-  { href: "/jobs", label: "Jobs" },
-  { href: "/quotes", label: "Quotes" },
-  { href: "/analytics", label: "Analytics" },
+  { href: "/", label: "Dashboard", icon: House },
+  { href: "/jobs", label: "Jobs", icon: ListChecks },
+  { href: "/quotes", label: "Quotes", icon: PackageSearch },
+  { href: "/analytics", label: "Analytics", icon: BarChart3 },
 ] as const;
 
 const workerLinks = [
-  { href: "/", label: "Command" },
-  { href: "/jobs", label: "Jobs" },
+  { href: "/", label: "Dashboard", icon: House },
+  { href: "/jobs", label: "Jobs", icon: ListChecks },
 ] as const;
 
-export function AppNav() {
+export function AppNav({ compact = false }: { compact?: boolean }) {
   const pathname = usePathname();
   const { isManager } = usePersona();
   const links = isManager ? managerLinks : workerLinks;
 
   return (
     <nav
-      className="-mx-1 flex min-w-0 flex-wrap items-center gap-1 overflow-x-auto border-t border-slate-100 pt-2 sm:mx-0 sm:border-t-0 sm:pt-0"
+      className={`flex min-w-0 flex-col gap-1 ${compact ? "" : "py-2"}`}
       aria-label="Main navigation"
     >
-      {links.map(({ href, label }) => {
+      {links.map(({ href, label, icon: Icon }) => {
         const active =
           href === "/"
             ? pathname === "/"
@@ -35,13 +36,14 @@ export function AppNav() {
           <Link
             key={href}
             href={href}
-            className={`shrink-0 rounded-lg px-2 py-1.5 text-xs font-semibold transition-colors max-[380px]:px-1.5 sm:px-3 sm:py-2 sm:text-sm md:text-base ${
+            className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${
               active
                 ? "bg-blue-50 text-blue-700"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             }`}
             aria-current={active ? "page" : undefined}
           >
+            <Icon className="h-4 w-4 shrink-0" aria-hidden />
             {label}
           </Link>
         );

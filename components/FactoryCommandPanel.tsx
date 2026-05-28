@@ -11,6 +11,8 @@ interface FactoryCommandPanelProps {
   onOpenRebalance: () => void;
   /** Tighter layout when embedded beside dashboard charts */
   compact?: boolean;
+  /** Hide footer action buttons when actions are rendered elsewhere. */
+  showActions?: boolean;
 }
 
 function getTopPriorityJobs(allJobs: Job[]): Job[] {
@@ -37,6 +39,7 @@ export function FactoryCommandPanel({
   onOpenWhiteboard,
   onOpenRebalance,
   compact = false,
+  showActions = true,
 }: FactoryCommandPanelProps) {
   const { jobs } = useJobs();
   const priorityJobs = getTopPriorityJobs(jobs);
@@ -111,37 +114,41 @@ export function FactoryCommandPanel({
                 </li>
               ))}
             </ul>
-            <button
-              type="button"
-              onClick={onOpenWhiteboard}
-              className="mt-1.5 text-base font-medium text-blue-600 hover:text-blue-800"
-            >
-              View full schedule in whiteboard →
-            </button>
+            {!compact && (
+              <button
+                type="button"
+                onClick={onOpenWhiteboard}
+                className="mt-1.5 text-base font-medium text-blue-600 hover:text-blue-800"
+              >
+                View full schedule in whiteboard →
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      <footer className="shrink-0 border-t border-slate-200 bg-white px-3 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] lg:px-4">
-        <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
-          <button
-            type="button"
-            onClick={onOpenWhiteboard}
-            className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-200 sm:w-auto sm:flex-1 sm:text-base"
-          >
-            <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">Scheduling Whiteboard</span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpenRebalance}
-            className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700 transition-colors hover:bg-purple-100 sm:w-auto sm:flex-1 sm:text-base"
-          >
-            <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">AI Rebalance Floor</span>
-          </button>
-        </div>
-      </footer>
+      {showActions && (
+        <footer className="shrink-0 border-t border-slate-200 bg-white px-3 py-2.5 shadow-[0_-4px_12px_rgba(0,0,0,0.04)] lg:px-4">
+          <div className="flex w-full min-w-0 flex-col gap-2 sm:flex-row sm:flex-wrap">
+            <button
+              type="button"
+              onClick={onOpenWhiteboard}
+              className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-200 sm:w-auto sm:flex-1 sm:text-base"
+            >
+              <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="truncate">Scheduling Whiteboard</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenRebalance}
+              className="inline-flex min-h-[44px] w-full min-w-0 items-center justify-center gap-2 rounded-lg border border-purple-200 bg-purple-50 px-3 py-2 text-sm font-medium text-purple-700 transition-colors hover:bg-purple-100 sm:w-auto sm:flex-1 sm:text-base"
+            >
+              <Sparkles className="h-4 w-4 shrink-0" aria-hidden />
+              <span className="truncate">AI Rebalance Floor</span>
+            </button>
+          </div>
+        </footer>
+      )}
     </section>
   );
 }
