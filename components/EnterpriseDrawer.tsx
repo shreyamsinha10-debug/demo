@@ -59,7 +59,7 @@ export function EnterpriseDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby={ariaLabelledBy}
-        className={`absolute top-0 right-0 z-10 flex h-full w-full flex-col border-l border-[#E2E8F0] bg-white shadow-xl animate-[slideInRight_0.28s_ease-out] ${panelWidthClass}`}
+        className={`absolute top-0 right-0 z-10 flex h-full w-full max-w-full flex-col border-l border-[#E2E8F0] bg-white shadow-xl animate-[slideInRight_0.28s_ease-out] max-md:rounded-none ${panelWidthClass}`}
       >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200 px-5 py-5 sm:px-6">
           <div className="min-w-0 pr-2">

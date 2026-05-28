@@ -68,10 +68,12 @@ export function JobsPageContent() {
     >
       <div className="hidden" />
 
-      <div className="mx-auto w-full min-w-0 max-w-7xl px-4 py-4 sm:px-8">
-        <section className="grid gap-3 xl:grid-cols-[minmax(0,1fr)_16.25rem]">
-          <JobsList jobs={displayJobs} />
-          <aside className="rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm">
+      <div className="mx-auto w-full min-w-0 max-w-7xl px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
+        <section className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_260px] lg:items-start xl:grid-cols-[minmax(0,1fr)_16.25rem]">
+          <div className="min-w-0">
+            <JobsList jobs={displayJobs} />
+          </div>
+          <aside className="min-w-0 rounded-2xl border border-[#E2E8F0] bg-white p-4 shadow-sm lg:sticky lg:top-[4.5rem]">
             <h3 className="text-sm font-semibold text-[#0F172A]">By Stage</h3>
             <p className="mt-0.5 text-xs text-slate-500">All jobs distribution</p>
             <div className="mt-3 flex justify-center">

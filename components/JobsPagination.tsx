@@ -26,7 +26,7 @@ export function JobsPagination({
 
   return (
     <nav
-      className="flex flex-col gap-2 border-t border-slate-200 pt-3 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-2 rounded-xl border border-[#E2E8F0] bg-white px-3 py-3 sm:flex-row sm:items-center sm:justify-between"
       aria-label="Jobs list pagination"
     >
       <p className="text-sm text-slate-600">

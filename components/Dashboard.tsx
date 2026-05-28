@@ -169,7 +169,9 @@ export function Dashboard() {
 
           <section
             className={`grid w-full min-w-0 items-start gap-3 ${
-              isManager ? "xl:grid-cols-[1.35fr_0.65fr] xl:items-stretch" : "mx-auto w-full max-w-xl"
+              isManager
+                ? "md:grid-cols-2 xl:grid-cols-[1.35fr_0.65fr] xl:items-stretch"
+                : "mx-auto w-full max-w-xl"
             }`}
             aria-label="Operational overview"
           >
@@ -344,7 +346,7 @@ export function Dashboard() {
                   </Link>
                 </div>
               </div>
-              <div className="space-y-1 p-2.5 md:hidden">
+              <div className="space-y-1 p-2.5 lg:hidden">
                 {recentJobs.map((job) => (
                   <Link
                     key={job.id}
@@ -362,8 +364,8 @@ export function Dashboard() {
                   </Link>
                 ))}
               </div>
-              <div className="hidden md:block">
-                <div className="max-h-[8.6rem] overflow-y-auto overflow-x-auto">
+              <div className="hidden min-w-0 lg:block">
+                <div className="max-h-[8.6rem] overflow-auto">
                   <table className="w-full min-w-[620px] text-left">
                   <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                     <tr>

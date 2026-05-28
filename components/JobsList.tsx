@@ -116,44 +116,44 @@ export function JobsList({ jobs }: JobsListProps) {
         jobs={jobs}
       />
       {!isWorker && (
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-2 shadow-sm">
-          <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto_auto_auto] md:items-center">
+        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-2.5 shadow-sm sm:p-3">
+          <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-center">
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by job, customer, or contact..."
-              className="h-[42px] rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm text-[#0F172A] outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+              className="h-[42px] min-w-0 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm text-[#0F172A] outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 min-[480px]:col-span-2 lg:col-span-1"
             />
-            <label className="inline-flex h-[42px] items-center rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold tracking-wide text-[#0F172A] focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20">
-              <span>ALL STAGES</span>
+            <label className="inline-flex h-[42px] min-w-0 items-center justify-between rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold tracking-wide text-[#0F172A] focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20">
+              <span className="shrink-0">ALL STAGES</span>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as JobStatus | "All")}
-                className="ml-1 bg-transparent text-[11px] outline-none hover:text-[#2563EB]"
+                className="ml-2 min-w-0 max-w-[9rem] truncate bg-transparent text-[11px] outline-none hover:text-[#2563EB]"
                 aria-label="Filter stage"
               >
-                <option value="All" />
-                <option value="Pending" />
-                <option value="Awaiting Manager Approval" />
-                <option value="Ready to Manufacture" />
-                <option value="In Fabrication" />
-                <option value="Complete" />
+                <option value="All">All</option>
+                <option value="Pending">Pending</option>
+                <option value="Awaiting Manager Approval">Approval</option>
+                <option value="Ready to Manufacture">Ready</option>
+                <option value="In Fabrication">Manufacturing</option>
+                <option value="Complete">Delivered</option>
               </select>
             </label>
             <button
               type="button"
-              className="inline-flex h-[42px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+              className="inline-flex h-[42px] w-full items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] lg:w-auto"
             >
-              <Download className="h-3.5 w-3.5" aria-hidden />
-              EXPORT PDF
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span className="truncate">EXPORT PDF</span>
             </button>
             <button
               type="button"
               onClick={() => setCreateJobOpen(true)}
-              className="inline-flex h-[42px] items-center gap-1.5 rounded-full bg-[#2563EB] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+              className="inline-flex h-[42px] w-full items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] lg:w-auto"
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden />
+              <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
               NEW JOB
             </button>
           </div>
@@ -195,19 +195,21 @@ export function JobsList({ jobs }: JobsListProps) {
               setExpandedRowId((prev) => (prev === id ? null : id))
             }
           />
-          <JobsCards jobs={pagedJobs} workerMode={isWorker} />
-          {isWorker && (
-            <JobsPagination
-              page={safePage}
-              totalPages={pages}
-              pageSize={JOBS_PAGE_SIZE}
-              totalItems={sortedJobs.length}
-              onPageChange={(next) => {
-                setPage(next);
-                window.scrollTo({ top: 0, behavior: "smooth" });
-              }}
-            />
-          )}
+          <JobsCards
+            jobs={pagedJobs}
+            workerMode={isWorker}
+            showManagerActions={isManager}
+          />
+          <JobsPagination
+            page={safePage}
+            totalPages={pages}
+            pageSize={JOBS_PAGE_SIZE}
+            totalItems={sortedJobs.length}
+            onPageChange={(next) => {
+              setPage(next);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
 
         </>
       )}
@@ -264,7 +266,7 @@ function JobRowActionsMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-20 mt-1 min-w-[9.5rem] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white py-1 shadow-lg"
+          className="absolute right-0 z-30 mt-1 min-w-[9.5rem] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white py-1 shadow-lg"
         >
           <button
             type="button"
@@ -310,8 +312,8 @@ function JobsTable({
   onToggleExpanded: (id: string) => void;
 }) {
   return (
-    <div className="hidden overflow-x-auto rounded-2xl border border-[#E2E8F0] bg-white shadow-sm md:block">
-      <div className="max-h-72 overflow-y-auto">
+    <div className="hidden min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm lg:block">
+      <div className="max-h-[min(18rem,50vh)] overflow-auto">
       <table
         className={`w-full table-fixed border-collapse ${workerMode ? "min-w-lg" : "min-w-[940px]"}`}
       >
@@ -447,28 +449,45 @@ function JobsTable({
 function JobsCards({
   jobs,
   workerMode = false,
+  showManagerActions = false,
 }: {
   jobs: Job[];
   workerMode?: boolean;
+  showManagerActions?: boolean;
 }) {
   return (
     <div
-      className={`flex flex-col md:hidden ${workerMode ? "gap-6" : "gap-5"}`}
+      className={`flex min-w-0 flex-col lg:hidden ${workerMode ? "gap-4" : "gap-3"}`}
     >
       {jobs.map((job) => (
         <article
           key={job.id}
-          className={`app-card-interactive ${workerMode ? "p-8" : "p-6"} ${
+          className={`rounded-[14px] border border-[#E2E8F0] bg-white shadow-sm ${workerMode ? "p-6" : "p-4"} ${
             hasSchedulingBlockAlert(job)
               ? "border-[#93C5FD] bg-[#EFF6FF]"
               : ""
           }`}
         >
-          <p className="text-base font-medium text-slate-500">{job.id}</p>
-          <p className="mt-1 text-xl font-semibold tracking-tight text-slate-900">
-            {job.clientName}
-          </p>
-          <p className="mt-2 text-base text-slate-600">{job.projectName}</p>
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <p className="text-sm font-medium text-slate-500">{job.id}</p>
+              <p className="mt-0.5 truncate text-lg font-semibold tracking-tight text-slate-900">
+                {job.clientName}
+              </p>
+            </div>
+            {!workerMode && (
+              <span
+                className={`shrink-0 inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${getStageBadgeClass(job.status)}`}
+              >
+                {job.status === "In Fabrication"
+                  ? "MFG"
+                  : job.status === "Complete"
+                    ? "DEL"
+                    : "NEW"}
+              </span>
+            )}
+          </div>
+          <p className="mt-1.5 line-clamp-2 text-sm text-slate-600">{job.projectName}</p>
           {(job.priority !== "Normal" || job.alert) && (
             <div className="mt-4">
               <PriorityAlertsCell job={job} />
@@ -518,8 +537,18 @@ function JobsCards({
               <ReadyToManufactureIndicator job={job} />
             </div>
           )}
-          <div className={workerMode ? "mt-8" : "mt-6"}>
-            <ViewDetailsLink jobId={job.id} fullWidth workerMode={workerMode} />
+          <div
+            className={`flex items-center gap-2 ${workerMode ? "mt-6" : "mt-4"}`}
+          >
+            <ViewDetailsLink
+              jobId={job.id}
+              fullWidth
+              workerMode={workerMode}
+              className={showManagerActions ? "flex-1" : ""}
+            />
+            {showManagerActions && !workerMode && (
+              <JobRowActionsMenu jobId={job.id} showEdit={showManagerActions} />
+            )}
           </div>
         </article>
       ))}
@@ -531,19 +560,21 @@ function ViewDetailsLink({
   jobId,
   fullWidth = false,
   workerMode = false,
+  className = "",
 }: {
   jobId: string;
   fullWidth?: boolean;
   workerMode?: boolean;
+  className?: string;
 }) {
   return (
     <Link
       href={`/jobs/${encodeURIComponent(jobId)}`}
-      className={`inline-flex items-center justify-center gap-3 rounded-xl border font-semibold transition-all duration-150 ease-in-out ${
+      className={`inline-flex items-center justify-center gap-2 rounded-xl border font-semibold transition-all duration-150 ease-in-out ${
         workerMode
-          ? "min-h-[72px] w-full bg-blue-600 px-8 py-5 text-xl text-white shadow-sm hover:bg-blue-700"
-          : `min-h-[34px] border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-900 shadow-sm hover:border-blue-300 hover:bg-blue-50 ${fullWidth ? "w-full" : ""}`
-      }`}
+          ? "min-h-[56px] w-full bg-[#2563EB] px-6 py-4 text-lg text-white shadow-sm hover:bg-[#1D4ED8] sm:min-h-[64px] sm:text-xl"
+          : `min-h-[40px] border border-[#E2E8F0] bg-white px-3 py-2 text-xs text-[#0F172A] shadow-sm hover:border-[#BFDBFE] hover:bg-[#EFF6FF] ${fullWidth ? "w-full" : ""}`
+      } ${className}`}
     >
       Open
       <ArrowRight className={workerMode ? "h-7 w-7" : "h-3.5 w-3.5"} aria-hidden />

@@ -51,7 +51,11 @@ export function AppHeader({
           </div>
         </div>
 
-        <div className={`flex min-w-0 items-center justify-end gap-2 ${isJobsPage ? "hidden" : ""}`}>
+        <div
+          className={`flex min-w-0 shrink-0 items-center justify-end gap-1.5 sm:gap-2 ${
+            isJobsPage ? "lg:hidden" : ""
+          }`}
+        >
           <CloudSyncStatus />
           <PersonaSwitcher />
         </div>

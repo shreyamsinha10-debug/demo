@@ -30,8 +30,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
           </aside>
 
           {mobileSidebarOpen && (
-            <div className="fixed inset-0 z-50 bg-slate-900/30 lg:hidden">
-              <div className="h-full w-64 border-r border-slate-200 bg-white shadow-xl">
+            <div className="fixed inset-0 z-50 lg:hidden">
+              <button
+                type="button"
+                className="absolute inset-0 bg-slate-900/30"
+                onClick={() => setMobileSidebarOpen(false)}
+                aria-label="Close navigation overlay"
+              />
+              <div className="relative h-full w-[min(100%,18rem)] max-w-[85vw] border-r border-slate-200 bg-white shadow-xl">
                 <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4">
                   <Link href="/" className="block" onClick={() => setMobileSidebarOpen(false)}>
                     <p className="text-sm font-semibold tracking-tight text-slate-900">

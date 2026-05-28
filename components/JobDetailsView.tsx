@@ -112,7 +112,7 @@ export function JobDetailsView({
   const hasFileHint = Boolean(pd?.scopeLines?.length || pd?.purchaseOrderNo);
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
+    <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-6 sm:py-6">
       <Link
         href="/jobs"
         className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 transition-colors hover:text-[#2563EB]"
@@ -150,12 +150,12 @@ export function JobDetailsView({
           </div>
 
           {isManager && (
-            <div className="flex flex-wrap gap-2">
+            <div className="grid w-full grid-cols-1 gap-2 min-[420px]:grid-cols-3 lg:flex lg:w-auto lg:flex-wrap">
               <button
                 type="button"
                 onClick={onEdit}
                 disabled={isEditing}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold uppercase tracking-wide text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold uppercase tracking-wide text-[#0F172A] transition-colors hover:bg-[#F8FAFC] disabled:opacity-50 lg:min-h-[36px] lg:w-auto"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden />
                 Edit Job
@@ -163,7 +163,7 @@ export function JobDetailsView({
               <button
                 type="button"
                 onClick={onUpdateStatus}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold uppercase tracking-wide text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold uppercase tracking-wide text-[#0F172A] transition-colors hover:bg-[#F8FAFC] lg:min-h-[36px] lg:w-auto"
               >
                 <RefreshCw className="h-3.5 w-3.5" aria-hidden />
                 Update Status
@@ -171,7 +171,7 @@ export function JobDetailsView({
               <button
                 type="button"
                 onClick={onPrint}
-                className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold uppercase tracking-wide text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
+                className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold uppercase tracking-wide text-[#0F172A] transition-colors hover:bg-[#F8FAFC] lg:min-h-[36px] lg:w-auto"
               >
                 <Download className="h-3.5 w-3.5" aria-hidden />
                 Export PDF
@@ -181,7 +181,7 @@ export function JobDetailsView({
         </div>
       </section>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
+      <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
         <div className="space-y-4">
           <section className="rounded-[14px] border border-[#E2E8F0] bg-white p-4 shadow-sm">
             <h2 className="text-sm font-semibold text-[#0F172A]">Job Details</h2>
@@ -231,9 +231,9 @@ export function JobDetailsView({
               {timeline.map((step) => (
                 <li
                   key={step.label}
-                  className="flex items-center justify-between rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
+                  className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
                     {step.done ? (
                       <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#2563EB] text-white">
                         <Check className="h-3 w-3" aria-hidden />
@@ -241,10 +241,10 @@ export function JobDetailsView({
                     ) : (
                       <Circle className="h-5 w-5 text-slate-300" aria-hidden />
                     )}
-                    <span className="text-sm font-medium text-[#0F172A]">{step.label}</span>
+                    <span className="truncate text-sm font-medium text-[#0F172A]">{step.label}</span>
                   </div>
                   <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
+                    className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${
                       step.done
                         ? "bg-[#DCFCE7] text-[#166534]"
                         : "bg-slate-100 text-slate-600"
@@ -329,19 +329,19 @@ export function JobDetailsView({
             </div>
           </article>
         )}
-        <div className="mt-3 flex gap-2">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
           <input
             type="text"
             value={noteDraft}
             onChange={(e) => onNoteDraftChange(e.target.value)}
             placeholder="Add a note for the team..."
-            className="min-h-[42px] flex-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm text-[#0F172A] outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
+            className="min-h-[42px] w-full min-w-0 flex-1 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm text-[#0F172A] outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20"
           />
           <button
             type="button"
             onClick={onPostNote}
             disabled={isSaving}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-full bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-60"
+            className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-60 sm:w-auto"
           >
             <Send className="h-4 w-4" aria-hidden />
             Post
