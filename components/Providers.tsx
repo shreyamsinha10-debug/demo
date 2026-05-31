@@ -15,7 +15,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
     <JobsProvider>
       <PersonaProvider>
         <div className="flex min-h-dvh min-w-0 overflow-x-hidden bg-slate-50">
-          <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col">
+          <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white print:hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col">
             <div className="border-b border-slate-100 px-4 py-4">
               <Link href="/" className="block">
                 <p className="text-sm font-semibold tracking-tight text-slate-900">

@@ -112,7 +112,7 @@ export function JobDetailsView({
   const hasFileHint = Boolean(pd?.scopeLines?.length || pd?.purchaseOrderNo);
 
   return (
-    <div className="mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-6 sm:py-6">
+    <div className="no-print mx-auto w-full min-w-0 max-w-6xl px-3 py-3 sm:px-6 sm:py-6">
       <Link
         href="/jobs"
         className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-slate-500 transition-colors hover:text-[#2563EB]"

@@ -288,7 +288,7 @@ export function JobCard({ jobId }: JobCardProps) {
 
   return (
     <main
-      className={`min-h-screen overflow-x-hidden bg-slate-50 print:bg-white ${isWorker ? "worker-ui" : ""}`}
+      className={`min-h-screen overflow-x-hidden bg-slate-50 print:min-h-0 print:bg-white ${isWorker ? "worker-ui" : ""}`}
     >
       {!isEditing && (
         <JobDetailsView
@@ -792,11 +792,11 @@ export function JobCard({ jobId }: JobCardProps) {
 
           </div>
 
-          <JobCardOfficialPrint job={display} />
+          <JobCardOfficialPrint job={display} className="no-print" />
         </article>
       </div>
 
-      <div className="hidden print:block">
+      <div id="job-official-print-only" className="hidden print:block">
         <JobCardOfficialPrint job={display} />
       </div>
     </main>

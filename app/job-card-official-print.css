@@ -360,12 +360,38 @@
 
 .official-jc-footer {
   display: flex;
+  align-items: center;
   justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
   margin-top: 8px;
+  padding: 6px 4px 2px;
   font-size: 8pt;
   font-weight: 600;
   border: none !important;
   flex-shrink: 0;
+  overflow: visible;
+}
+
+.official-jc-footer-left {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.official-jc-footer-center {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  font-size: 7pt;
+}
+
+.official-jc-footer-page {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+  text-align: right;
 }
 
 .official-jc-footer--pinned {
@@ -517,12 +543,32 @@
     background: #fff !important;
   }
 
+  aside,
+  header,
+  nav,
+  .no-print {
+    display: none !important;
+  }
+
+  #job-official-print-only {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  #job-official-print-only .official-jc-root {
+    display: block !important;
+    visibility: visible !important;
+  }
+
   main,
   main > div {
     margin: 0 !important;
     padding: 0 !important;
     max-width: none !important;
     min-height: 0 !important;
+    overflow: visible !important;
   }
 
   .no-print,
@@ -565,18 +611,25 @@
     overflow: visible !important;
   }
 
+  #job-official-print-only .official-jc-root {
+    max-width: 100%;
+    overflow: visible !important;
+  }
+
   /* Fixed A4 sheet — same height whether fields are empty or filled */
   .official-jc-page {
     page: official-a4;
     box-sizing: border-box;
     width: 100%;
+    max-width: 100%;
     height: 281mm;
     min-height: 281mm;
     max-height: 281mm;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    padding: 0;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    padding: 0 4mm 3mm;
     page-break-inside: avoid;
     break-inside: avoid-page;
   }
@@ -586,12 +639,168 @@
     break-after: page;
   }
 
+  .official-jc-page--1 .official-jc-footer {
+    overflow: visible !important;
+    padding-right: 6px !important;
+    padding-left: 2px !important;
+  }
+
   .official-jc-page--2 {
     page-break-before: always;
     break-before: page;
     page-break-after: avoid;
     break-after: avoid-page;
-    font-size: 7pt;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+    font-size: 6.5pt;
+    page-break-inside: avoid;
+    break-inside: avoid-page;
+    transform: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 0 4mm 4mm !important;
+  }
+
+  .official-jc-page--2 .official-jc-footer {
+    display: grid !important;
+    grid-template-columns: 1fr auto auto !important;
+    align-items: center !important;
+    gap: 6px !important;
+    overflow: visible !important;
+    padding-right: 6px !important;
+    padding-left: 2px !important;
+  }
+
+  .official-jc-page--2 .official-jc-footer-left {
+    display: none !important;
+  }
+
+  .official-jc-page--2 .official-jc-footer-center {
+    grid-column: 2;
+    justify-self: center;
+    text-align: center;
+  }
+
+  .official-jc-page--2 .official-jc-footer-page {
+    grid-column: 3;
+    justify-self: end;
+    margin-left: 0 !important;
+  }
+
+  .official-jc-page .official-jc-footer-page {
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    min-width: 3.5em !important;
+    text-align: right !important;
+  }
+
+  .official-jc-page--2 .official-jc-page-inner {
+    overflow: visible !important;
+    min-height: 0 !important;
+  }
+
+  .official-jc-page--2 .official-jc-p2-header th,
+  .official-jc-page--2 .official-jc-p2-header td {
+    padding: 1px 3px !important;
+    font-size: 6.5pt !important;
+    line-height: 1.15 !important;
+  }
+
+  .official-jc-page--2 .official-jc-p2-scope-head {
+    margin-top: 4px !important;
+    padding: 2px 4px !important;
+  }
+
+  .official-jc-page--2 .official-jc-p2-scope-title {
+    font-size: 8pt !important;
+  }
+
+  .official-jc-page--2 .official-jc-p2-scope-box {
+    min-height: 20px !important;
+    max-height: 36px !important;
+    padding: 2px 4px !important;
+    font-size: 6.5pt !important;
+    line-height: 1.2 !important;
+    overflow: hidden;
+  }
+
+  .official-jc-page--2 .official-jc-p2-checklist {
+    padding: 2px 4px !important;
+    gap: 1px 5px !important;
+    font-size: 5.75pt !important;
+    margin-bottom: 3px !important;
+    line-height: 1.2 !important;
+  }
+
+  .official-jc-page--2 .official-jc-checkbox {
+    width: 8px !important;
+    height: 8px !important;
+  }
+
+  .official-jc-page--2 .official-jc-workshop-block {
+    margin-bottom: 2px !important;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .official-jc-page--2 .official-jc-workshop-title {
+    padding: 2px 4px !important;
+    font-size: 7pt !important;
+  }
+
+  .official-jc-page--2 .official-jc-workshop-table th,
+  .official-jc-page--2 .official-jc-workshop-table td {
+    padding: 1px 2px !important;
+    font-size: 5.75pt !important;
+    line-height: 1.15 !important;
+  }
+
+  .official-jc-page--2 .official-jc-workshop-note {
+    font-size: 5.5pt !important;
+    line-height: 1.1 !important;
+    margin: 1px 0 0 !important;
+  }
+
+  .official-jc-page--2 .official-jc-section-bar {
+    margin-top: 3px !important;
+    padding: 2px 4px !important;
+    font-size: 7pt !important;
+  }
+
+  .official-jc-page--2 .official-jc-page-fill {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+  }
+
+  .official-jc-page--2 .official-jc-pack-table--grow {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  .official-jc-page--2 .official-jc-p2-delivery-inner {
+    min-height: 40px !important;
+    padding: 3px !important;
+    font-size: 6.5pt !important;
+  }
+
+  .official-jc-page--2 .official-jc-p2-pack-grid {
+    font-size: 6pt !important;
+  }
+
+  .official-jc-page--2 .official-jc-p2-pack-grid th,
+  .official-jc-page--2 .official-jc-p2-pack-grid td {
+    padding: 1px 2px !important;
+  }
+
+  .official-jc-page--2 .official-jc-footer--pinned {
+    margin-top: 4px !important;
+    padding-top: 3px !important;
+    font-size: 7pt !important;
   }
 
   .official-jc-header-table,
@@ -618,6 +827,10 @@
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
+  }
+
+  .official-jc-page--2 .official-jc-page-inner {
+    overflow: visible !important;
   }
 
   .official-jc-page-fill {
@@ -655,19 +868,10 @@
     margin-top: auto;
   }
 
-  .official-jc-page--2 .official-jc-workshop-table {
-    font-size: 6.5pt;
-  }
-
-  .official-jc-page--2 .official-jc-p2-scope-box {
-    min-height: 32px;
-  }
-
-  .official-jc-page--2 .official-jc-p2-checklist {
-    font-size: 6.5pt;
-    padding: 4px;
-  }
-
+  #job-official-print-only .official-jc-page th,
+  #job-official-print-only .official-jc-page td,
+  #job-official-print-only .official-jc-page p,
+  #job-official-print-only .official-jc-page span,
   #job-card-print .official-jc-page th,
   #job-card-print .official-jc-page td,
   #job-card-print .official-jc-page p,
