@@ -63,6 +63,7 @@ export interface JobDetailsViewProps {
   isEditing: boolean;
   isSaving: boolean;
   saveError: string | null;
+  saveSuccess?: boolean;
   noteDraft: string;
   onNoteDraftChange: (value: string) => void;
   onPostNote: () => void;
@@ -77,6 +78,7 @@ export function JobDetailsView({
   isEditing,
   isSaving,
   saveError,
+  saveSuccess,
   noteDraft,
   onNoteDraftChange,
   onPostNote,
@@ -124,6 +126,11 @@ export function JobDetailsView({
       {saveError && (
         <p className="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
           {saveError}
+        </p>
+      )}
+      {saveSuccess && !saveError && (
+        <p className="mt-3 rounded-lg border border-[#BFDBFE] bg-[#EFF6FF] px-3 py-2 text-sm text-[#1D4ED8]">
+          Job card saved. Export PDF to see your latest changes.
         </p>
       )}
 
@@ -313,6 +320,21 @@ export function JobDetailsView({
 
       <section className="mt-4 rounded-[14px] border border-[#E2E8F0] bg-white p-4 shadow-sm">
         <h2 className="text-sm font-semibold text-[#0F172A]">Notes</h2>
+        {job.manualInstructions?.trim() && (
+          <article className="mt-3 flex gap-3 border-b border-[#E2E8F0] pb-3">
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] text-xs font-semibold text-[#1D4ED8]">
+              MGR
+            </span>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-sm font-semibold text-[#0F172A]">Job card notes</p>
+              </div>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-slate-700">
+                {job.manualInstructions}
+              </p>
+            </div>
+          </article>
+        )}
         {job.createdAt && (
           <article className="mt-3 flex gap-3 border-b border-[#E2E8F0] pb-3">
             <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#DBEAFE] text-xs font-semibold text-[#1D4ED8]">

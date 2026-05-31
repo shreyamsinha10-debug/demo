@@ -75,13 +75,13 @@ export function JobCard({ jobId }: JobCardProps) {
   const [jobCompleted, setJobCompleted] = useState(false);
   const [qaPhotoCaptured, setQaPhotoCaptured] = useState(false);
   const [auditRefreshKey, setAuditRefreshKey] = useState(0);
+  const [saveSuccess, setSaveSuccess] = useState(false);
 
   useEffect(() => {
-    if (sourceJob) {
-      setJob(sourceJob);
-      if (!isEditing) setDraft(sourceJob);
-    }
-  }, [sourceJob, isEditing]);
+    if (!sourceJob || isSaving) return;
+    setJob(sourceJob);
+    if (!isEditing) setDraft(sourceJob);
+  }, [sourceJob, isEditing, isSaving]);
 
   useEffect(() => {
     if (!isWorker) return;
@@ -110,7 +110,12 @@ export function JobCard({ jobId }: JobCardProps) {
         const q = data.quote;
         setDraft((d) => {
           if (!d) return d;
-          const pd = ensurePrintDetails(d);
+          const pd = { ...ensurePrintDetails(d) };
+          if (q.accepted_order_number && !pd.purchaseOrderNo) {
+            pd.purchaseOrderNo = q.accepted_order_number;
+          }
+          if (q.quote_for_phone && !pd.contactPhone) pd.contactPhone = q.quote_for_phone;
+          if (q.quote_for_email && !pd.contactEmail) pd.contactEmail = q.quote_for_email;
           return {
             ...d,
             clientContactName: d.clientContactName || q.quote_for_contact_name || "",
@@ -176,18 +181,29 @@ export function JobCard({ jobId }: JobCardProps) {
 
   const jobNumber = job.id.replace("JOB-", "");
   const display = isEditing ? draft : job;
+  const printJob = { ...job, printDetails: ensurePrintDetails(job) };
   const assignableWorkers = getAssignableWorkers();
 
   const handlePrint = () => window.print();
 
   const handleSave = async () => {
     setSaveError(null);
+    setSaveSuccess(false);
     setIsSaving(true);
     try {
-      const saved = await updateJob(draft, "job_card_saved");
-      setJob(saved);
-      setDraft(saved);
+      const toSave = {
+        ...draft,
+        printDetails: ensurePrintDetails(draft),
+      };
+      const saved = await updateJob(toSave, "job_card_saved");
+      const merged = {
+        ...saved,
+        printDetails: ensurePrintDetails(saved),
+      };
+      setJob(merged);
+      setDraft(merged);
       setIsEditing(false);
+      setSaveSuccess(true);
       setAuditRefreshKey((k) => k + 1);
     } catch (e) {
       setSaveError(e instanceof Error ? e.message : "Could not save job card");
@@ -247,6 +263,7 @@ export function JobCard({ jobId }: JobCardProps) {
     setDraft((d) => (d ? { ...d, printDetails } : d));
 
   const startEditing = () => {
+    setSaveSuccess(false);
     const base = { ...job, printDetails: ensurePrintDetails(job) };
     setDraft(base);
     setIsEditing(true);
@@ -290,6 +307,38 @@ export function JobCard({ jobId }: JobCardProps) {
     <main
       className={`min-h-screen overflow-x-hidden bg-slate-50 print:min-h-0 print:overflow-visible print:bg-white ${isWorker ? "worker-ui" : ""}`}
     >
+      {isEditing && isManager && (
+        <div className="no-print sticky top-0 z-40 border-b border-[#BFDBFE] bg-[#EFF6FF]/95 px-3 py-3 shadow-sm backdrop-blur sm:px-6">
+          <div className="mx-auto flex max-w-3xl flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm font-semibold text-[#1D4ED8]">Editing job card — save to update PDF</p>
+            <div className="flex flex-col gap-2 min-[420px]:flex-row">
+              <button
+                type="button"
+                onClick={() => void handleSave()}
+                disabled={isSaving}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-full bg-[#2563EB] px-4 text-sm font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+              >
+                <Save className="h-4 w-4" aria-hidden />
+                {isSaving ? "Saving…" : "Save Job Card"}
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                disabled={isSaving}
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[#E2E8F0] bg-white px-4 text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC] disabled:opacity-60"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+          {saveError && (
+            <p className="mx-auto mt-2 max-w-3xl rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+              {saveError}
+            </p>
+          )}
+        </div>
+      )}
+
       {!isEditing && (
         <JobDetailsView
           job={display}
@@ -297,6 +346,7 @@ export function JobCard({ jobId }: JobCardProps) {
           isEditing={isEditing}
           isSaving={isSaving}
           saveError={saveError}
+          saveSuccess={saveSuccess}
           noteDraft={draft.manualInstructions}
           onNoteDraftChange={(value) => patchDraft({ manualInstructions: value })}
           onPostNote={handlePostNote}
@@ -800,7 +850,7 @@ export function JobCard({ jobId }: JobCardProps) {
         id="job-official-print-only"
         className="hidden print:block print:overflow-visible print:max-h-none"
       >
-        <JobCardOfficialPrint job={display} />
+        <JobCardOfficialPrint job={printJob} />
       </div>
     </main>
   );

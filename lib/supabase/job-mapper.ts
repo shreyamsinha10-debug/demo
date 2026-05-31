@@ -9,6 +9,10 @@ import {
   resinDbToUi,
   resinUiToDb,
 } from "@/lib/supabase/job-field-normalize";
+import {
+  parsePackDimensionsJson,
+  serializePackDimensionsJson,
+} from "@/lib/supabase/pack-dimensions-json";
 
 export interface DbJobRow {
   id: string;
@@ -134,7 +138,7 @@ export function jobToDbUpdate(job: Job): Record<string, unknown> {
     despatch_date: p.despatchDate || null,
     delivery_docket_number: p.deliveryDocket || null,
     delivery_instructions: p.deliveryInstructions || null,
-    pack_dimensions: p.packs ? JSON.stringify(p.packs) : null,
+    pack_dimensions: serializePackDimensionsJson(p),
     product_category: normalizeProductCategory(p.scopeType),
     thickness_mm: normalizeThicknessMm(p.thickness),
     mesh_size: normalizeMeshSize(p.mesh),
