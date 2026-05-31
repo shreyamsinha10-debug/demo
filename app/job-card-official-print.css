@@ -541,6 +541,22 @@
     margin: 0 !important;
     padding: 0 !important;
     background: #fff !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+  }
+
+  #job-official-print-only,
+  #job-official-print-only * {
+    box-sizing: border-box !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  #job-official-print-only *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
   }
 
   aside,
@@ -555,20 +571,40 @@
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    height: auto !important;
   }
 
   #job-official-print-only .official-jc-root {
     display: block !important;
     visibility: visible !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+  }
+
+  #job-official-print-only table {
+    max-width: 100% !important;
+    table-layout: fixed;
+  }
+
+  #job-official-print-only .official-jc-workshop-table,
+  #job-official-print-only .official-jc-p2-pack-grid,
+  #job-official-print-only .official-jc-header-table,
+  #job-official-print-only .official-jc-p2-header {
+    width: 100% !important;
+    max-width: 100% !important;
   }
 
   main,
   main > div {
     margin: 0 !important;
     padding: 0 !important;
-    max-width: none !important;
+    max-width: 100% !important;
+    width: 100% !important;
     min-height: 0 !important;
-    overflow: visible !important;
+    overflow: hidden !important;
   }
 
   .no-print,
@@ -606,14 +642,58 @@
   }
 
   .official-jc-logo-cell {
-    width: 24% !important;
-    min-width: 108px !important;
+    width: 22% !important;
+    min-width: 0 !important;
+    max-width: 22% !important;
     overflow: visible !important;
+  }
+
+  #job-official-print-only th,
+  #job-official-print-only td {
+    overflow: hidden !important;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+    hyphens: auto;
+  }
+
+  #job-official-print-only .official-jc-top-row th,
+  #job-official-print-only .official-jc-p2-header th,
+  #job-official-print-only .official-jc-workshop-table th {
+    white-space: normal !important;
+    line-height: 1.1 !important;
+  }
+
+  #job-official-print-only .official-jc-top-row td {
+    min-width: 0 !important;
+  }
+
+  #job-official-print-only .official-jc-check-item {
+    white-space: normal !important;
+    max-width: 100%;
+  }
+
+  #job-official-print-only .official-jc-p2-checklist {
+    flex-wrap: wrap !important;
+  }
+
+  #job-official-print-only .official-jc-block {
+    width: 33% !important;
+    max-width: 33% !important;
+  }
+
+  #job-official-print-only .official-jc-workshop-table {
+    font-size: 5.5pt !important;
+  }
+
+  #job-official-print-only .official-jc-workshop-table th,
+  #job-official-print-only .official-jc-workshop-table td {
+    padding: 1px 1px !important;
+    font-size: 5.5pt !important;
   }
 
   #job-official-print-only .official-jc-root {
     max-width: 100%;
-    overflow: visible !important;
+    overflow: hidden !important;
   }
 
   /* Fixed A4 sheet — same height whether fields are empty or filled */
@@ -627,9 +707,8 @@
     max-height: 281mm;
     display: flex;
     flex-direction: column;
-    overflow-x: hidden;
-    overflow-y: hidden;
-    padding: 0 4mm 3mm;
+    overflow: clip !important;
+    padding: 0 5mm 4mm;
     page-break-inside: avoid;
     break-inside: avoid-page;
   }
@@ -653,14 +732,14 @@
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
-    overflow: visible !important;
+    overflow: clip !important;
     font-size: 6.5pt;
     page-break-inside: avoid;
     break-inside: avoid-page;
     transform: none !important;
     width: 100% !important;
     max-width: 100% !important;
-    padding: 0 4mm 4mm !important;
+    padding: 0 5mm 5mm !important;
   }
 
   .official-jc-page--2 .official-jc-footer {
@@ -826,7 +905,11 @@
     display: flex;
     flex-direction: column;
     min-height: 0;
-    overflow: hidden;
+    overflow: visible !important;
+  }
+
+  .official-jc-page--1 .official-jc-page-inner {
+    overflow: visible !important;
   }
 
   .official-jc-page--2 .official-jc-page-inner {
