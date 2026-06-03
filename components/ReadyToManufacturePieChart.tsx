@@ -11,11 +11,12 @@ import {
 } from "recharts";
 import type { PieSectorDataItem } from "recharts/types/polar/Pie";
 import { getReadyToManufactureChartData } from "@/lib/mockData";
+import { STATUS_THEME } from "@/lib/statusColors";
 import type { Job } from "@/lib/types";
 
 const CHART_COLORS = {
-  Yes: "#2563eb",
-  No: "#cbd5e1",
+  Yes: STATUS_THEME.manufacturing.strong,
+  No: STATUS_THEME.notStarted.soft,
 };
 
 interface ReadyToManufacturePieChartProps {
@@ -135,7 +136,7 @@ export function ReadyToManufacturePieChart({
                   onBlur={() => setActiveIndex(undefined)}
                   className={`flex w-full items-center justify-between rounded-md border px-1.5 py-1 text-left transition-colors ${
                     activeIndex === index
-                      ? "border-blue-300 bg-blue-50"
+                      ? "border-amber-300 bg-amber-50"
                       : "border-slate-200 bg-slate-50 hover:border-slate-300"
                   }`}
                 >

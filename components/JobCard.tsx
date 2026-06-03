@@ -21,7 +21,7 @@ import {
 import { AiButton } from "@/components/ai/AiButton";
 import { InlineSmartHint } from "@/components/InlineSmartHint";
 import { AiFieldBadge } from "@/components/ai/AiFieldBadge";
-import { JobDetailsView } from "@/components/JobDetailsView";
+import { JobWorkflowDashboard } from "@/components/JobWorkflowDashboard";
 import { JobQrCode } from "@/components/JobQrCode";
 import { PriorityAlertsCell } from "@/components/PriorityAlertsCell";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
@@ -299,8 +299,29 @@ export function JobCard({ jobId }: JobCardProps) {
   const inputClass =
     "mt-1.5 w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 text-base font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
 
-  const handlePostNote = () => {
-    void handleSave();
+  const handleSavePatch = async (patch: Partial<Job>) => {
+    setSaveError(null);
+    setSaveSuccess(false);
+    setIsSaving(true);
+    try {
+      const next = {
+        ...job,
+        ...patch,
+        printDetails: ensurePrintDetails({
+          ...job,
+          ...patch,
+        }),
+      };
+      const saved = await updateJob(next, "job_card_saved");
+      setJob(saved);
+      setDraft(saved);
+      setSaveSuccess(true);
+      setAuditRefreshKey((k) => k + 1);
+    } catch (e) {
+      setSaveError(e instanceof Error ? e.message : "Could not save changes");
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -340,19 +361,15 @@ export function JobCard({ jobId }: JobCardProps) {
       )}
 
       {!isEditing && (
-        <JobDetailsView
+        <JobWorkflowDashboard
           job={display}
-          isManager={isManager}
-          isEditing={isEditing}
           isSaving={isSaving}
           saveError={saveError}
           saveSuccess={saveSuccess}
-          noteDraft={draft.manualInstructions}
-          onNoteDraftChange={(value) => patchDraft({ manualInstructions: value })}
-          onPostNote={handlePostNote}
-          onEdit={startEditing}
-          onUpdateStatus={startEditing}
+          auditRefreshKey={auditRefreshKey}
           onPrint={handlePrint}
+          onSavePatch={handleSavePatch}
+          onOpenFullEditor={isManager ? startEditing : undefined}
         />
       )}
 

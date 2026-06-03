@@ -7,8 +7,8 @@ interface JobDetailPageProps {
 
 function JobCardLoading() {
   return (
-    <main className="flex min-h-[40vh] items-center justify-center bg-slate-50">
-      <p className="text-base text-slate-600">Loading job…</p>
+    <main className="flex min-h-[40vh] items-center justify-center bg-[#121212]">
+      <p className="text-base text-orange-200">Loading job dashboard...</p>
     </main>
   );
 }

@@ -27,6 +27,35 @@ export interface JobCardPack {
   weightKg: string;
 }
 
+export interface JobMaterialRow {
+  material: string;
+  qty: string;
+  availability: string;
+}
+
+/** Extended job-card fields (serialized in pack_dimensions JSON). */
+export interface JobWorkflowExtras {
+  documentsRequired?: boolean;
+  sampleRequired?: boolean;
+  coiRequired?: boolean;
+  jobType?: string;
+  projectedStartDate?: string;
+  productionStatus?: string;
+  responsibleParty?: string;
+  accountable?: string;
+  shipmentMethod?: string;
+  carrierAccount?: string;
+  billingAddress?: string;
+  deliveryAddress?: string;
+  materialsList?: string;
+  materialRows?: JobMaterialRow[];
+  customFields?: string[];
+  programHistory?: string[];
+  additionalNotes?: string;
+  resinMatQty?: string;
+  fiberRollQty?: string;
+}
+
 export interface JobCardPrintDetails {
   purchaseOrderNo?: string;
   contactPhone?: string;
@@ -48,6 +77,7 @@ export interface JobCardPrintDetails {
   deliveryInstructions?: string;
   packs?: [JobCardPack, JobCardPack, JobCardPack];
   scopeLines?: string[];
+  workflowExtras?: JobWorkflowExtras;
 }
 
 export interface Job {

@@ -3,7 +3,15 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ChevronDown, Download, MoreHorizontal, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  ChevronDown,
+  Clock3,
+  MoreHorizontal,
+  Plus,
+  Workflow,
+} from "lucide-react";
 import { CreateNewJobDrawer } from "@/components/CreateNewJobDrawer";
 import { JobsPagination } from "@/components/JobsPagination";
 import { PriorityAlertsCell } from "@/components/PriorityAlertsCell";
@@ -31,19 +39,19 @@ interface JobsListProps {
 
 function getJobRowClass(job: Job, striped: "white" | "slate"): string {
   if (hasSchedulingBlockAlert(job)) {
-    return "border-l-4 border-l-blue-400 bg-[#EFF6FF]";
+    return "border-l-4 border-l-orange-300 bg-orange-50";
   }
-  return striped === "white" ? "bg-white" : "bg-slate-50";
+  return striped === "white" ? "bg-white" : "bg-[#FAFBFC]";
 }
 
 function getStageBadgeClass(status: Job["status"]): string {
   if (status === "Complete") {
-    return "border-[#86EFAC] bg-[#DCFCE7] text-[#166534]";
+    return "status-pill status-pill--delivered";
   }
   if (status === "In Fabrication") {
-    return "border-[#93C5FD] bg-[#DBEAFE] text-[#1D4ED8]";
+    return "status-pill status-pill--manufacturing";
   }
-  return "border-[#BFDBFE] bg-[#EFF6FF] text-[#2563EB]";
+  return "status-pill status-pill--not-started";
 }
 
 export function JobsList({ jobs }: JobsListProps) {
@@ -87,6 +95,53 @@ export function JobsList({ jobs }: JobsListProps) {
     });
   }, [jobs, searchQuery, resinFilter, statusFilter]);
 
+  const stageCards = useMemo(() => {
+    const delivered = jobs.filter((j) => j.status === "Complete").length;
+    const manufacturing = jobs.filter(
+      (j) => j.status === "In Fabrication" || j.status === "Ready to Manufacture"
+    ).length;
+    const notStarted = jobs.filter(
+      (j) =>
+        j.status === "Pending" ||
+        j.status === "Awaiting Manager Approval" ||
+        j.status === "On Hold"
+    ).length;
+    const total = Math.max(1, delivered + manufacturing + notStarted);
+
+    return [
+      {
+        key: "delivered",
+        label: "Delivered",
+        value: delivered,
+        pct: Math.round((delivered / total) * 100),
+        icon: CheckCircle2,
+        accent: "#10B981",
+        tint: "from-emerald-50 to-white",
+        line: [4, 6, 8, 10, 12, 14],
+      },
+      {
+        key: "manufacturing",
+        label: "Manufacturing",
+        value: manufacturing,
+        pct: Math.round((manufacturing / total) * 100),
+        icon: Workflow,
+        accent: "#F59E0B",
+        tint: "from-amber-50 to-white",
+        line: [6, 7, 6, 8, 9, 10],
+      },
+      {
+        key: "not-started",
+        label: "Not Started",
+        value: notStarted,
+        pct: Math.round((notStarted / total) * 100),
+        icon: Clock3,
+        accent: "#EF4444",
+        tint: "from-red-50 to-white",
+        line: [12, 11, 10, 9, 9, 8],
+      },
+    ];
+  }, [jobs]);
+
   const sortedJobs = useMemo(
     () => sortJobs(filteredJobs, sortBy),
     [filteredJobs, sortBy]
@@ -109,28 +164,64 @@ export function JobsList({ jobs }: JobsListProps) {
   }, [page, pages]);
 
   return (
-    <div className={`space-y-3 ${isWorker ? "worker-ui" : ""}`}>
+    <div className={`space-y-4 ${isWorker ? "worker-ui" : ""}`}>
+      <header className="space-y-1">
+        <h1 className="text-xl font-semibold tracking-tight text-[#111827] sm:text-2xl">Jobs</h1>
+        <p className="text-sm text-slate-500">Fabrication programs and stage tracking</p>
+      </header>
+
       <CreateNewJobDrawer
         open={createJobOpen}
         onClose={() => setCreateJobOpen(false)}
         jobs={jobs}
       />
+
       {!isWorker && (
-        <section className="rounded-2xl border border-[#E2E8F0] bg-white p-2.5 shadow-sm sm:p-3">
-          <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto_auto] lg:items-center">
+        <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          {stageCards.map((card) => (
+            <article
+              key={card.key}
+              className={`rounded-2xl border border-[#E5E7EB] bg-linear-to-r ${card.tint} p-4 shadow-[0_8px_20px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(15,23,42,0.09)]`}
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    {card.label}
+                  </p>
+                  <p className="mt-1 text-3xl font-semibold leading-none text-[#111827]">
+                    {card.value}
+                  </p>
+                  <p className="mt-1 text-sm font-medium text-slate-500">{card.pct}% of jobs</p>
+                </div>
+                <span
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: `${card.accent}20`, color: card.accent }}
+                >
+                  <card.icon className="h-5 w-5" />
+                </span>
+              </div>
+              <Sparkline points={card.line} color={card.accent} />
+            </article>
+          ))}
+        </section>
+      )}
+
+      {!isWorker && (
+        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-[0_8px_20px_rgba(15,23,42,0.06)] sm:p-4">
+          <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
             <input
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by job, customer, or contact..."
-              className="h-[42px] min-w-0 rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-4 text-sm text-[#0F172A] outline-none placeholder:text-slate-400 focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 min-[480px]:col-span-2 lg:col-span-1"
+              className="h-[46px] min-w-0 rounded-full border border-[#E5E7EB] bg-[#F8FAFC] px-4 text-sm text-[#111827] outline-none placeholder:text-slate-400 focus:border-orange-300/45 focus:ring-2 focus:ring-orange-200/40 min-[480px]:col-span-2 lg:col-span-1"
             />
-            <label className="inline-flex h-[42px] min-w-0 items-center justify-between rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold tracking-wide text-[#0F172A] focus-within:border-[#2563EB] focus-within:ring-2 focus-within:ring-[#2563EB]/20">
+            <label className="inline-flex h-[46px] min-w-0 items-center justify-between rounded-full border border-[#E5E7EB] bg-white px-3 text-[11px] font-semibold tracking-wide text-[#111827] focus-within:border-orange-300/45 focus-within:ring-2 focus-within:ring-orange-200/40">
               <span className="shrink-0">ALL STAGES</span>
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value as JobStatus | "All")}
-                className="ml-2 min-w-0 max-w-[9rem] truncate bg-transparent text-[11px] outline-none hover:text-[#2563EB]"
+                className="ml-2 min-w-0 max-w-36 truncate bg-transparent text-[11px] outline-none hover:text-[#EA580C]"
                 aria-label="Filter stage"
               >
                 <option value="All">All</option>
@@ -143,15 +234,8 @@ export function JobsList({ jobs }: JobsListProps) {
             </label>
             <button
               type="button"
-              className="inline-flex h-[42px] w-full items-center justify-center gap-1.5 rounded-full border border-[#E2E8F0] bg-white px-3 text-[11px] font-semibold text-[#0F172A] transition-colors hover:bg-[#F8FAFC] lg:w-auto"
-            >
-              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              <span className="truncate">EXPORT PDF</span>
-            </button>
-            <button
-              type="button"
               onClick={() => setCreateJobOpen(true)}
-              className="inline-flex h-[42px] w-full items-center justify-center gap-1.5 rounded-full bg-[#2563EB] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] lg:w-auto"
+              className="inline-flex h-[46px] w-full items-center justify-center gap-1.5 rounded-full bg-[#F97316] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#EA580C] lg:w-auto"
             >
               <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
               NEW JOB
@@ -218,8 +302,8 @@ export function JobsList({ jobs }: JobsListProps) {
 }
 
 const TH =
-  "whitespace-nowrap px-3 py-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500 align-middle";
-const TD = "px-3 py-2.5 align-middle text-xs text-slate-700";
+  "whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wide text-slate-500 align-middle";
+const TD = "px-3 py-3.5 align-middle text-xs text-slate-700";
 
 function JobRowActionsMenu({
   jobId,
@@ -266,7 +350,7 @@ function JobRowActionsMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-30 mt-1 min-w-[9.5rem] overflow-hidden rounded-xl border border-[#E2E8F0] bg-white py-1 shadow-lg"
+          className="absolute right-0 z-30 mt-1 min-w-38 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white py-1 shadow-lg"
         >
           <button
             type="button"
@@ -312,8 +396,8 @@ function JobsTable({
   onToggleExpanded: (id: string) => void;
 }) {
   return (
-    <div className="hidden min-w-0 overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-sm lg:block">
-      <div className="max-h-[min(18rem,50vh)] overflow-auto">
+    <div className="hidden min-w-0 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_8px_20px_rgba(15,23,42,0.06)] lg:block">
+      <div className="max-h-[min(28rem,65vh)] overflow-auto">
       <table
         className={`w-full table-fixed border-collapse ${workerMode ? "min-w-lg" : "min-w-[940px]"}`}
       >
@@ -335,13 +419,13 @@ function JobsTable({
           </colgroup>
         )}
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50/90">
-            <th className={`sticky top-0 z-10 bg-slate-50 ${TH} text-left`}>JOB #</th>
-            <th className={`sticky top-0 z-10 bg-slate-50 ${TH} text-left`}>CUSTOMER</th>
-            {!workerMode && <th className={`sticky top-0 z-10 bg-slate-50 ${TH} text-left`}>CONTACT</th>}
-            {!workerMode && <th className={`sticky top-0 z-10 bg-slate-50 ${TH} text-left`}>DUE DATE</th>}
-            {!workerMode && <th className={`sticky top-0 z-10 bg-slate-50 ${TH} text-left`}>STAGE</th>}
-            <th className={`sticky top-0 z-10 bg-slate-50 ${TH} text-center`}>ACTIONS</th>
+          <tr className="border-b border-[#E5E7EB] bg-[#F8FAFC]">
+            <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>JOB #</th>
+            <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>CUSTOMER</th>
+            {!workerMode && <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>CONTACT</th>}
+            {!workerMode && <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>DUE DATE</th>}
+            {!workerMode && <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>STAGE</th>}
+            <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-center`}>ACTIONS</th>
           </tr>
         </thead>
         <tbody>
@@ -350,7 +434,7 @@ function JobsTable({
             return (
               <Fragment key={job.id}>
                 <tr
-                  className={`border-b border-[#E2E8F0] transition-colors duration-150 ease-in-out hover:bg-[#F8FAFC] ${getJobRowClass(job, index % 2 === 0 ? "white" : "slate")}`}
+                  className={`border-b border-[#E5E7EB] transition-colors duration-200 ease-in-out hover:bg-orange-50/35 ${getJobRowClass(job, index % 2 === 0 ? "white" : "slate")}`}
                 >
                   <td className={`${TD} text-left`}>
                     {workerMode ? (
@@ -579,5 +663,37 @@ function ViewDetailsLink({
       Open
       <ArrowRight className={workerMode ? "h-7 w-7" : "h-3.5 w-3.5"} aria-hidden />
     </Link>
+  );
+}
+
+function Sparkline({ points, color }: { points: number[]; color: string }) {
+  const width = 140;
+  const height = 36;
+  const max = Math.max(...points, 1);
+  const min = Math.min(...points, 0);
+  const span = Math.max(1, max - min);
+  const polyline = points
+    .map((value, idx) => {
+      const x = (idx / Math.max(points.length - 1, 1)) * width;
+      const y = height - ((value - min) / span) * (height - 6) - 3;
+      return `${x},${y}`;
+    })
+    .join(" ");
+  const area = `0,${height} ${polyline} ${width},${height}`;
+
+  return (
+    <div className="mt-3">
+      <svg viewBox={`0 0 ${width} ${height}`} className="h-9 w-full" aria-hidden>
+        <polygon points={area} fill={color} fillOpacity={0.1} />
+        <polyline
+          points={polyline}
+          fill="none"
+          stroke={color}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
   );
 }

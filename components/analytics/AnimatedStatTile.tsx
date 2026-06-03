@@ -50,13 +50,12 @@ function Sparkline({
   );
 }
 
-export type StatAccent = "slate" | "blue" | "amber" | "emerald" | "red";
+export type StatAccent = "slate" | "amber" | "delivered" | "red";
 
 const accentMap: Record<StatAccent, { value: string; spark: string; dot: string }> = {
   slate: { value: "text-slate-900", spark: "#64748b", dot: "bg-slate-500" },
-  blue: { value: "text-blue-600", spark: "#2563eb", dot: "bg-blue-500" },
-  amber: { value: "text-amber-600", spark: "#d97706", dot: "bg-amber-500" },
-  emerald: { value: "text-emerald-600", spark: "#059669", dot: "bg-emerald-500" },
+  amber: { value: "text-amber-600", spark: "#F59E0B", dot: "bg-amber-500" },
+  delivered: { value: "text-emerald-600", spark: "#10B981", dot: "bg-emerald-500" },
   red: { value: "text-red-600", spark: "#dc2626", dot: "bg-red-500" },
 };
 
@@ -152,10 +151,8 @@ export function AnimatedStatTile({
         </p>
         {delta != null && delta !== 0 && (
           <span
-            className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold ${
-              delta > 0
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-red-50 text-red-700"
+          className={`inline-flex items-center gap-0.5 rounded-md px-1.5 py-0.5 text-xs font-semibold ${
+              delta > 0 ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-700"
             }`}
           >
             {delta > 0 ? (

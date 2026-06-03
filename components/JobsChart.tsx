@@ -14,6 +14,7 @@ import {
   YAxis,
 } from "recharts";
 import { ArrowRight, Layers } from "lucide-react";
+import { STATUS_THEME } from "@/lib/statusColors";
 import type { Job, JobStatus } from "@/lib/types";
 
 const PIPELINE: {
@@ -29,37 +30,37 @@ const PIPELINE: {
     status: "Pending",
     shortLabel: "Pending intake",
     hint: "New or quoted — not yet approved",
-    fill: "#64748b",
+    fill: STATUS_THEME.notStarted.strong,
     gradientId: "barPending",
-    gradientFrom: "#94a3b8",
-    gradientTo: "#475569",
+    gradientFrom: STATUS_THEME.notStarted.soft,
+    gradientTo: STATUS_THEME.notStarted.strong,
   },
   {
     status: "Awaiting Manager Approval",
     shortLabel: "Awaiting approval",
     hint: "Needs manager sign-off",
-    fill: "#7c3aed",
+    fill: STATUS_THEME.notStarted.strong,
     gradientId: "barAwaiting",
-    gradientFrom: "#a78bfa",
-    gradientTo: "#6d28d9",
+    gradientFrom: STATUS_THEME.notStarted.soft,
+    gradientTo: STATUS_THEME.notStarted.strong,
   },
   {
     status: "Ready to Manufacture",
     shortLabel: "Ready to build",
     hint: "Cleared for the floor",
-    fill: "#2563eb",
+    fill: STATUS_THEME.manufacturing.strong,
     gradientId: "barReady",
-    gradientFrom: "#60a5fa",
-    gradientTo: "#1d4ed8",
+    gradientFrom: STATUS_THEME.manufacturing.soft,
+    gradientTo: STATUS_THEME.manufacturing.strong,
   },
   {
     status: "In Fabrication",
     shortLabel: "On the bay",
     hint: "Actively in production",
-    fill: "#0891b2",
+    fill: STATUS_THEME.manufacturing.strong,
     gradientId: "barFabrication",
-    gradientFrom: "#22d3ee",
-    gradientTo: "#0e7490",
+    gradientFrom: STATUS_THEME.manufacturing.soft,
+    gradientTo: STATUS_THEME.manufacturing.strong,
   },
 ];
 
@@ -128,7 +129,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-600/10 text-blue-600">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
                 <Layers className="h-4 w-4" aria-hidden />
               </span>
               <h2 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
@@ -152,17 +153,11 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
         </div>
 
         <div className="mt-3 flex flex-wrap items-center gap-1 text-xs font-medium text-slate-500 sm:text-sm">
-          <span className="rounded-md bg-violet-100 px-2 py-0.5 text-violet-800">
-            Sign-off
-          </span>
+          <span className="rounded-md bg-red-50 px-2 py-0.5 text-red-700">Sign-off</span>
           <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
-          <span className="rounded-md bg-blue-100 px-2 py-0.5 text-blue-800">
-            Floor ready
-          </span>
+          <span className="rounded-md bg-amber-50 px-2 py-0.5 text-amber-700">Floor ready</span>
           <ArrowRight className="h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden />
-          <span className="rounded-md bg-cyan-100 px-2 py-0.5 text-cyan-900">
-            On the bay
-          </span>
+          <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-emerald-700">Delivered</span>
         </div>
       </div>
 
@@ -177,7 +172,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
             onBlur={() => setActiveIndex(undefined)}
             className={`rounded-lg border px-2 py-2 text-left transition-all ${
               activeIndex === index
-                ? "border-blue-300 bg-blue-50/80 shadow-sm"
+                ? "border-amber-300 bg-amber-50/80 shadow-sm"
                 : "border-slate-200 bg-slate-50/80 hover:border-slate-300"
             }`}
           >
@@ -264,7 +259,7 @@ export function JobsChart({ jobs }: { jobs: Job[] }) {
               </YAxis>
               <Tooltip
                 content={<PipelineTooltip />}
-                cursor={{ fill: "rgba(37, 99, 235, 0.08)", radius: 6 }}
+                cursor={{ fill: "rgba(245, 158, 11, 0.1)", radius: 6 }}
               />
               <Bar
                 dataKey="count"

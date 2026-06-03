@@ -2,8 +2,8 @@ import {
   STANDARD_CLIP_ROWS,
   type JobCardPrintDetails,
 } from "@/lib/jobCardPrint";
+import { ensureWorkflowExtras } from "@/lib/jobWorkflowExtras";
 import type { Job, JobCardClipRow, JobCardPack } from "@/lib/types";
-import { getWorkerDisplayName } from "@/lib/workers";
 
 const EMPTY_PACK: JobCardPack = {
   length: "",
@@ -106,11 +106,7 @@ export function ensurePrintDetails(job: Job): JobCardPrintDetails {
     contactPhone: p.contactPhone ?? "",
     contactEmail: p.contactEmail ?? "",
     accountYesNo: p.accountYesNo ?? true,
-    raisedBy:
-      p.raisedBy ??
-      (job.assignedWorkerId
-        ? getWorkerDisplayName(job.assignedWorkerId)
-        : ""),
+    raisedBy: p.raisedBy ?? "",
     transport: p.transport ?? "FRP Engineering",
     transportCompany: p.transportCompany ?? "",
     freightAccount: p.freightAccount ?? "",
@@ -129,6 +125,7 @@ export function ensurePrintDetails(job: Job): JobCardPrintDetails {
     clipRows,
     deliveryInstructions: p.deliveryInstructions ?? "",
     packs,
+    workflowExtras: ensureWorkflowExtras(p.workflowExtras, job),
   };
 }
 

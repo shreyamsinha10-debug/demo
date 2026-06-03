@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
+import { FrpLogo } from "@/components/FrpLogo";
 import { AppNav } from "@/components/AppNav";
 import { JobsProvider } from "@/context/JobsContext";
 import { PersonaProvider } from "@/context/PersonaContext";
@@ -17,11 +18,14 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-dvh min-w-0 overflow-x-hidden bg-slate-50 print:min-h-0 print:overflow-visible">
           <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white print:hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col">
             <div className="border-b border-slate-100 px-4 py-4">
-              <Link href="/" className="block">
-                <p className="text-sm font-semibold tracking-tight text-slate-900">
-                  FRP Engineering
-                </p>
-                <p className="text-xs text-slate-500">Fabrication OS</p>
+              <Link href="/" className="flex items-center gap-2.5">
+                <FrpLogo className="h-10 w-10" />
+                <div>
+                  <p className="text-sm font-semibold tracking-tight text-slate-900">
+                    FRP Engineering
+                  </p>
+                  <p className="text-xs text-slate-500">Fabrication OS</p>
+                </div>
               </Link>
             </div>
             <div className="flex-1 overflow-y-auto px-3 py-3">
@@ -39,11 +43,18 @@ export function Providers({ children }: { children: React.ReactNode }) {
               />
               <div className="relative h-full w-[min(100%,18rem)] max-w-[85vw] border-r border-slate-200 bg-white shadow-xl">
                 <div className="flex items-center justify-between border-b border-slate-100 px-4 py-4">
-                  <Link href="/" className="block" onClick={() => setMobileSidebarOpen(false)}>
-                    <p className="text-sm font-semibold tracking-tight text-slate-900">
-                      FRP Engineering
-                    </p>
-                    <p className="text-xs text-slate-500">Fabrication OS</p>
+                  <Link
+                    href="/"
+                    className="flex items-center gap-2.5"
+                    onClick={() => setMobileSidebarOpen(false)}
+                  >
+                    <FrpLogo className="h-10 w-10" />
+                    <div>
+                      <p className="text-sm font-semibold tracking-tight text-slate-900">
+                        FRP Engineering
+                      </p>
+                      <p className="text-xs text-slate-500">Fabrication OS</p>
+                    </div>
                   </Link>
                   <button
                     type="button"

@@ -1,4 +1,5 @@
-import type { Job, JobCardClipRow, JobCardPack, JobCardPrintDetails, JobPriority, JobStatus } from "@/lib/types";
+import { ensurePrintDetails } from "@/lib/jobCardFormDefaults";
+import type { Job, JobCardClipRow, JobCardPrintDetails, JobPriority, JobStatus } from "@/lib/types";
 import { resolveWorkerIdFromName } from "@/lib/workers";
 import {
   normalizeColour,
@@ -65,24 +66,14 @@ function normalizeStatus(status: string): JobStatus {
   return "Pending";
 }
 
-function parsePacks(raw: string | null): [JobCardPack, JobCardPack, JobCardPack] {
-  const empty: JobCardPack = { length: "", width: "", height: "", weightKg: "" };
-  if (!raw) return [empty, empty, empty];
-  try {
-    const arr = JSON.parse(raw) as JobCardPack[];
-    return [
-      { ...empty, ...(arr[0] ?? {}) },
-      { ...empty, ...(arr[1] ?? {}) },
-      { ...empty, ...(arr[2] ?? {}) },
-    ];
-  } catch {
-    return [empty, empty, empty];
-  }
-}
-
 export function dbRowToJob(row: DbJobRow): Job {
+  const parsed = parsePackDimensionsJson(row.pack_dimensions);
   const printDetails: JobCardPrintDetails = {
     raisedBy: row.raised_by,
+    purchaseOrderNo: parsed.purchaseOrderNo ?? "",
+    contactPhone: parsed.contactPhone ?? "",
+    contactEmail: parsed.contactEmail ?? "",
+    transport: parsed.transport ?? "FRP Engineering",
     transportCompany: row.transport_company ?? "",
     freightAccount: row.freight_account_number ?? "",
     consignmentNote: row.consignment_note_number ?? "",
@@ -94,12 +85,13 @@ export function dbRowToJob(row: DbJobRow): Job {
     mesh: row.mesh_size ?? "",
     colour: row.colour ?? "",
     finish: row.finish_type ?? "",
-    scopeLines: [row.project_name],
-    clipRows: [] as JobCardClipRow[],
-    packs: parsePacks(row.pack_dimensions),
+    scopeLines: parsed.scopeLines?.length ? parsed.scopeLines : [row.project_name],
+    clipRows: parsed.clipRows ?? ([] as JobCardClipRow[]),
+    packs: parsed.packs,
+    workflowExtras: parsed.workflowExtras,
   };
 
-  return {
+  const baseJob: Job = {
     id: row.id,
     clientName: row.customer_name,
     projectName: row.project_name,
@@ -120,6 +112,11 @@ export function dbRowToJob(row: DbJobRow): Job {
     manualInstructions: row.manual_instructions ?? "",
     printDetails,
     createdAt: row.created_at,
+  };
+
+  return {
+    ...baseJob,
+    printDetails: ensurePrintDetails(baseJob),
   };
 }
 

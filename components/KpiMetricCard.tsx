@@ -3,31 +3,31 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
-export type KpiAccent = "slate" | "blue" | "amber" | "emerald";
+export type KpiAccent = "notStarted" | "manufacturing" | "delivered" | "neutral";
 
 const accentStyles: Record<
   KpiAccent,
   { dot: string; value: string; spark: string }
 > = {
-  slate: {
+  neutral: {
     dot: "bg-slate-500",
     value: "text-slate-900",
     spark: "#64748b",
   },
-  blue: {
-    dot: "bg-blue-600",
-    value: "text-blue-600",
-    spark: "#2563eb",
+  notStarted: {
+    dot: "bg-red-500",
+    value: "text-red-600",
+    spark: "#EF4444",
   },
-  amber: {
+  manufacturing: {
     dot: "bg-amber-500",
     value: "text-amber-600",
-    spark: "#d97706",
+    spark: "#F59E0B",
   },
-  emerald: {
+  delivered: {
     dot: "bg-emerald-500",
     value: "text-emerald-600",
-    spark: "#059669",
+    spark: "#10B981",
   },
 };
 

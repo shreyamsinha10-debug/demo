@@ -28,18 +28,19 @@ import {
   readyManufactureTrend,
 } from "@/lib/analytics/jobMetrics";
 import { formatCreatedDate } from "@/lib/jobData";
+import { STATUS_THEME } from "@/lib/statusColors";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import type { AnalyticsSnapshot } from "@/lib/supabase/analytics-repository";
 import { journeyOutcomeLabel } from "@/lib/supabase/quotes-repository";
 
 const STATUS_COLORS: Record<string, string> = {
-  Pending: "#64748b",
-  "Awaiting Manager Approval": "#d97706",
-  "Ready to Manufacture": "#2563eb",
-  "In Fabrication": "#0891b2",
-  "On Hold": "#ea580c",
-  Complete: "#059669",
-  Cancelled: "#dc2626",
+  Pending: STATUS_THEME.notStarted.strong,
+  "Awaiting Manager Approval": STATUS_THEME.notStarted.strong,
+  "Ready to Manufacture": STATUS_THEME.notStarted.soft,
+  "In Fabrication": STATUS_THEME.manufacturing.strong,
+  "On Hold": STATUS_THEME.notStarted.soft,
+  Complete: STATUS_THEME.delivered.strong,
+  Cancelled: STATUS_THEME.notStarted.strong,
 };
 
 const STATUS_SHORT: Record<string, string> = {
@@ -62,12 +63,12 @@ const QUOTIENT_LABELS: Record<string, string> = {
 };
 
 const QUOTIENT_COLORS: Record<string, string> = {
-  quote_sent: "#64748b",
-  customer_viewed: "#6366f1",
-  customer_question: "#7c3aed",
-  quote_accepted: "#2563eb",
-  quote_declined: "#dc2626",
-  quote_completed: "#059669",
+  quote_sent: STATUS_THEME.notStarted.soft,
+  customer_viewed: STATUS_THEME.notStarted.strong,
+  customer_question: STATUS_THEME.notStarted.soft,
+  quote_accepted: STATUS_THEME.manufacturing.strong,
+  quote_declined: STATUS_THEME.notStarted.strong,
+  quote_completed: STATUS_THEME.delivered.strong,
 };
 
 type JobDeltas = {
@@ -243,16 +244,21 @@ export function AnalyticsPage() {
       Object.entries(jobStats.byStatus).map(([status, count]) => ({
         status: STATUS_SHORT[status] ?? status,
         count,
-        fill: STATUS_COLORS[status] ?? "#94a3b8",
+        fill: STATUS_COLORS[status] ?? STATUS_THEME.notStarted.soft,
       })),
     [jobStats.byStatus]
   );
 
   const resinChartData = useMemo(
     () =>
-      Object.entries(jobStats.resinMix).map(([resin, count]) => ({
+      Object.entries(jobStats.resinMix).map(([resin, count], index) => ({
         resin: resin.split(" ")[0],
         count,
+        fill: [
+          STATUS_THEME.notStarted.strong,
+          STATUS_THEME.manufacturing.strong,
+          STATUS_THEME.delivered.strong,
+        ][index % 3],
       })),
     [jobStats.resinMix]
   );
@@ -262,7 +268,7 @@ export function AnalyticsPage() {
       (snapshot?.quotientEvents ?? []).map((e) => ({
         name: QUOTIENT_LABELS[e.event_name] ?? e.event_name,
         count: e.count,
-        fill: QUOTIENT_COLORS[e.event_name] ?? "#94a3b8",
+        fill: QUOTIENT_COLORS[e.event_name] ?? STATUS_THEME.notStarted.soft,
       })),
     [snapshot?.quotientEvents]
   );
@@ -297,7 +303,7 @@ export function AnalyticsPage() {
               Command
             </Link>
             <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-widest text-blue-600">
+              <p className="text-[10px] font-medium uppercase tracking-widest text-[#F59E0B]">
                 Operations Command
               </p>
               <h1 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
@@ -343,7 +349,7 @@ export function AnalyticsPage() {
               label="Ready to build"
               value={jobStats.ready}
               hint={`${jobStats.readyPct}% of queue cleared`}
-              accent="blue"
+              accent="amber"
               trend={readyTrend}
               delta={jobDeltas.ready}
               live={live}
@@ -394,7 +400,7 @@ export function AnalyticsPage() {
               hint={
                 trendToday(fabTrend) ?? "In fabrication now"
               }
-              accent="emerald"
+              accent="amber"
               trend={fabTrend}
               delta={jobDeltas.inFab}
               live={live}
@@ -503,11 +509,14 @@ export function AnalyticsPage() {
                     />
                     <Bar
                       dataKey="count"
-                      fill="#2563eb"
                       radius={[0, 4, 4, 0]}
                       isAnimationActive
                       animationDuration={700}
-                    />
+                    >
+                      {resinChartData.map((row) => (
+                        <Cell key={row.resin} fill={row.fill} />
+                      ))}
+                    </Bar>
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -536,14 +545,14 @@ export function AnalyticsPage() {
               label="Quotes accepted"
               value={accepted}
               hint="Operational jobs triggered"
-              accent="blue"
+              accent="amber"
               live={live}
             />
             <AnimatedStatTile
               label="Acceptance rate"
               value={conversionPct != null ? `${conversionPct}%` : "—"}
               hint={sent > 0 ? `From ${sent} quotes sent` : "No quote_sent events yet"}
-              accent="emerald"
+              accent="delivered"
               live={live}
             />
           </div>
@@ -599,7 +608,7 @@ export function AnalyticsPage() {
                     <tr
                       key={ev.id}
                       className={`border-b border-slate-100 transition-colors duration-500 ${
-                        i === 0 && live ? "bg-blue-50/80" : ""
+                        i === 0 && live ? "bg-amber-50/80" : ""
                       }`}
                     >
                       <td className="px-4 py-3 text-slate-600">
@@ -608,7 +617,7 @@ export function AnalyticsPage() {
                       <td className="px-4 py-3 font-semibold text-slate-900">
                         <Link
                           href={`/quotes/${encodeURIComponent(ev.quotient_id)}`}
-                          className="text-blue-700 hover:underline"
+                          className="text-[#F59E0B] hover:underline"
                         >
                           #{ev.quotient_id}
                         </Link>
@@ -631,8 +640,8 @@ export function AnalyticsPage() {
                               : journey === "declined"
                                 ? "bg-red-100 text-red-800"
                                 : journey === "accepted"
-                                  ? "bg-blue-100 text-blue-800"
-                                  : "bg-slate-100 text-slate-700"
+                                  ? "bg-amber-50 text-amber-700"
+                                  : "bg-red-50 text-red-700"
                           }`}
                         >
                           {journeyOutcomeLabel(journey)}
@@ -642,8 +651,8 @@ export function AnalyticsPage() {
                         <span
                           className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
                             systemLogged
-                              ? "bg-blue-100 text-blue-800"
-                              : "bg-slate-100 text-slate-600"
+                              ? "bg-amber-50 text-amber-700"
+                              : "bg-red-50 text-red-700"
                           }`}
                           title={
                             systemLogged
@@ -697,7 +706,7 @@ export function AnalyticsPage() {
                   style={{ transitionDelay: `${i * 40}ms` }}
                 >
                   <span className="font-medium text-slate-900">{name}</span>
-                  <span className="font-semibold tabular-nums text-blue-600">{count}</span>
+                  <span className="font-semibold tabular-nums text-[#F59E0B]">{count}</span>
                 </li>
               ))}
             </ul>
@@ -708,7 +717,7 @@ export function AnalyticsPage() {
             <p className="mt-1 text-base text-slate-600">
               SKUs at or below reorder level
               {snapshot != null && (
-                <span className="font-semibold text-amber-600">
+                <span className="font-semibold text-[#F59E0B]">
                   {" "}
                   · {snapshot.inventoryReorderCount} items
                 </span>

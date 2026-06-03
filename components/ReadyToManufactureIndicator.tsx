@@ -8,13 +8,13 @@ export function ReadyToManufactureIndicator({ job }: { job: Job }) {
     <div className="flex items-center gap-3">
       <span
         className={`inline-flex h-2.5 w-2.5 shrink-0 rounded-full ${
-          ready ? "bg-blue-600" : "bg-slate-300"
+          ready ? "bg-amber-500" : "bg-red-300"
         }`}
         aria-hidden
       />
       <span
         className={`text-base font-semibold ${
-          ready ? "text-blue-700" : "text-slate-600"
+          ready ? "text-amber-700" : "text-red-700"
         }`}
       >
         {ready ? "Yes" : "No"}

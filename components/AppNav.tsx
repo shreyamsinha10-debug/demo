@@ -38,7 +38,7 @@ export function AppNav({ compact = false }: { compact?: boolean }) {
             href={href}
             className={`inline-flex min-h-[40px] items-center gap-2 rounded-lg px-3 text-sm font-semibold transition-colors ${
               active
-                ? "bg-blue-50 text-blue-700"
+                ? "bg-orange-50 text-orange-700"
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             }`}
             aria-current={active ? "page" : undefined}

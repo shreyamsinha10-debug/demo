@@ -123,9 +123,9 @@ export function Dashboard() {
     deliveredCount + manufacturingNowCount + notStartedCount
   );
   const breakdownSegments = [
-    { label: "DELIVERED", value: deliveredCount, color: "#0f766e" },
-    { label: "MANUFACTURING", value: manufacturingNowCount, color: "#2563eb" },
-    { label: "NOT STARTED", value: notStartedCount, color: "#475569" },
+    { label: "DELIVERED", value: deliveredCount, color: "#10B981" },
+    { label: "MANUFACTURING", value: manufacturingNowCount, color: "#F59E0B" },
+    { label: "NOT STARTED", value: notStartedCount, color: "#EF4444" },
   ];
   const donutRadius = 34;
   const donutCircumference = 2 * Math.PI * donutRadius;
@@ -229,9 +229,9 @@ export function Dashboard() {
                       <p className="font-semibold text-slate-500">Awaiting</p>
                       <p className="font-semibold text-slate-900">{awaitingCount}</p>
                     </div>
-                    <div className="rounded-md border border-blue-200 bg-blue-50 px-2 py-1 text-[10px]">
-                      <p className="font-semibold text-blue-700">Ready</p>
-                      <p className="font-semibold text-blue-900">{readyCount}</p>
+                    <div className="rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-[10px]">
+                      <p className="font-semibold text-amber-700">Ready</p>
+                      <p className="font-semibold text-amber-900">{readyCount}</p>
                     </div>
                     <div className="rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10px]">
                       <p className="font-semibold text-emerald-700">Fabrication</p>
@@ -240,9 +240,9 @@ export function Dashboard() {
                   </div>
                   <div className="mt-1.5 space-y-1">
                     {[
-                      { label: "Awaiting", value: awaitingCount, color: "bg-violet-500" },
-                      { label: "Ready", value: readyCount, color: "bg-blue-600" },
-                      { label: "Fabrication", value: fabricationCount, color: "bg-emerald-500" },
+                      { label: "Awaiting", value: awaitingCount, color: "bg-red-500" },
+                      { label: "Ready", value: readyCount, color: "bg-amber-500" },
+                      { label: "Fabrication", value: fabricationCount, color: "bg-amber-500" },
                     ].map((row) => (
                       <div key={row.label}>
                         <div className="mb-0.5 flex items-center justify-between text-[10px]">
@@ -340,7 +340,7 @@ export function Dashboard() {
                   </div>
                   <Link
                     href="/jobs"
-                    className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500 transition-colors hover:text-blue-700"
+                    className="shrink-0 text-[11px] font-semibold uppercase tracking-wide text-slate-500 transition-colors hover:text-amber-700"
                   >
                     View All →
                   </Link>
@@ -379,7 +379,7 @@ export function Dashboard() {
                     {recentJobs.map((job) => (
                       <tr key={job.id} className="hover:bg-slate-50/70">
                         <td className="px-3 py-1.5 font-medium text-slate-900">
-                          <Link href={`/jobs/${job.id}`} className="hover:text-blue-700">
+                          <Link href={`/jobs/${job.id}`} className="hover:text-amber-700">
                             {job.id}
                           </Link>
                         </td>
@@ -406,7 +406,7 @@ export function Dashboard() {
             <div className="grid gap-1.5 border-t border-slate-100 px-3 py-2 sm:grid-cols-3">
               <Link
                 href="/jobs"
-                className="inline-flex min-h-[30px] items-center justify-center gap-1.5 rounded-md bg-blue-600 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700"
+                className="inline-flex min-h-[30px] items-center justify-center gap-1.5 rounded-md bg-amber-500 px-2.5 text-xs font-semibold text-white transition-colors hover:bg-amber-600"
               >
                 <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 {isManager ? "View Fabrication Jobs" : "My Assigned Work"}

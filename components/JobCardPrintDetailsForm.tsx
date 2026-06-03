@@ -16,6 +16,7 @@ import {
   updateClipRow,
 } from "@/lib/jobCardFormDefaults";
 import type { Job, JobCardPack, JobCardPrintDetails } from "@/lib/types";
+import { RaisedBySelect } from "@/components/RaisedBySelect";
 import { getAssignableWorkers } from "@/lib/workers";
 
 const fieldClass =
@@ -98,39 +99,11 @@ export function JobCardPrintDetailsForm({
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Raised by" disabled={disabled}>
-          {disabled ? (
-            <ReadValue value={pd.raisedBy} />
-          ) : (
-            <>
-              <select
-                value={
-                  workers.some((w) => w.display_name === pd.raisedBy)
-                    ? pd.raisedBy
-                    : "__custom__"
-                }
-                onChange={(e) => {
-                  if (e.target.value !== "__custom__") {
-                    patch({ raisedBy: e.target.value });
-                  }
-                }}
-                className={fieldClass}
-              >
-                <option value="__custom__">Type manually…</option>
-                {workers.map((w) => (
-                  <option key={w.id} value={w.display_name}>
-                    {w.display_name}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                value={pd.raisedBy}
-                onChange={(e) => patch({ raisedBy: e.target.value })}
-                placeholder="Name on job card header"
-                className={`${fieldClass} mt-2`}
-              />
-            </>
-          )}
+          <RaisedBySelect
+            value={pd.raisedBy ?? ""}
+            onChange={(name) => patch({ raisedBy: name })}
+            disabled={disabled}
+          />
         </Field>
 
         <Field label="Purchase order no." disabled={disabled}>

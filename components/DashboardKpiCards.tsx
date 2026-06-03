@@ -36,7 +36,7 @@ export function DashboardKpiCards() {
     <div className="grid w-full min-w-0 grid-cols-2 gap-2 lg:grid-cols-4">
       <article className={cardBase}>
         <div className="flex items-start justify-between gap-2">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-blue-50 text-blue-600">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-red-50 text-red-600">
             <BriefcaseBusiness className="h-3.5 w-3.5" aria-hidden />
           </span>
           <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">
@@ -51,7 +51,7 @@ export function DashboardKpiCards() {
 
       <article className={cardBase}>
         <div className="flex items-start justify-between gap-2">
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-cyan-50 text-cyan-700">
+          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-amber-50 text-amber-700">
             <Cog className="h-3.5 w-3.5" aria-hidden />
           </span>
           <span className="text-[10px] font-semibold uppercase tracking-wide text-slate-400">

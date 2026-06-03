@@ -1,4 +1,9 @@
-import type { JobCardClipRow, JobCardPack, JobCardPrintDetails } from "@/lib/types";
+import type {
+  JobCardClipRow,
+  JobCardPack,
+  JobCardPrintDetails,
+  JobWorkflowExtras,
+} from "@/lib/types";
 
 const EMPTY_PACK: JobCardPack = {
   length: "",
@@ -16,6 +21,7 @@ export type ParsedPackDimensions = {
   contactEmail?: string;
   transport?: string;
   accountYesNo?: boolean;
+  workflowExtras?: JobWorkflowExtras;
 };
 
 type PackDimensionsPayloadV2 = {
@@ -28,6 +34,7 @@ type PackDimensionsPayloadV2 = {
   contactEmail?: string;
   transport?: string;
   accountYesNo?: boolean;
+  workflowExtras?: JobWorkflowExtras;
 };
 
 function emptyPacks(): [JobCardPack, JobCardPack, JobCardPack] {
@@ -46,6 +53,29 @@ function normalizePacks(arr: JobCardPack[] | undefined): [JobCardPack, JobCardPa
   ];
 }
 
+function hasWorkflowExtras(extras: JobWorkflowExtras | undefined): boolean {
+  if (!extras) return false;
+  return Boolean(
+    extras.documentsRequired ||
+      extras.sampleRequired ||
+      extras.coiRequired ||
+      extras.jobType?.trim() ||
+      extras.projectedStartDate?.trim() ||
+      extras.productionStatus?.trim() ||
+      extras.responsibleParty?.trim() ||
+      extras.accountable?.trim() ||
+      extras.shipmentMethod?.trim() ||
+      extras.carrierAccount?.trim() ||
+      extras.billingAddress?.trim() ||
+      extras.deliveryAddress?.trim() ||
+      extras.materialsList?.trim() ||
+      extras.additionalNotes?.trim() ||
+      (extras.materialRows && extras.materialRows.some((r) => r.qty?.trim())) ||
+      (extras.customFields && extras.customFields.some((f) => f.trim())) ||
+      (extras.programHistory && extras.programHistory.length > 0)
+  );
+}
+
 function hasPrintExtras(p: JobCardPrintDetails): boolean {
   return Boolean(
     (p.clipRows && p.clipRows.some((r) => r.qty?.trim() || r.packedBy?.trim())) ||
@@ -54,7 +84,8 @@ function hasPrintExtras(p: JobCardPrintDetails): boolean {
       p.contactPhone?.trim() ||
       p.contactEmail?.trim() ||
       (p.transport && p.transport !== "FRP Engineering") ||
-      p.accountYesNo === false
+      p.accountYesNo === false ||
+      hasWorkflowExtras(p.workflowExtras)
   );
 }
 
@@ -81,6 +112,7 @@ export function parsePackDimensionsJson(
         contactEmail: o.contactEmail,
         transport: o.transport,
         accountYesNo: o.accountYesNo,
+        workflowExtras: o.workflowExtras,
       };
     }
   } catch {
@@ -117,6 +149,7 @@ export function serializePackDimensionsJson(
     contactEmail: p.contactEmail || undefined,
     transport: p.transport || undefined,
     accountYesNo: p.accountYesNo,
+    workflowExtras: p.workflowExtras,
   };
   return JSON.stringify(payload);
 }

@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import type { DbStaffRow } from "@/lib/floorOps";
+import type { DirectorRow } from "@/lib/supabase/directors-repository";
 import { setStaffRoster } from "@/lib/workers";
 import type { JobUpdateAuditAction } from "@/lib/supabase/jobs-repository";
 import type { Job } from "@/lib/types";
@@ -16,6 +17,8 @@ import type { Job } from "@/lib/types";
 interface JobsContextValue {
   jobs: Job[];
   staff: DbStaffRow[];
+  directors: DirectorRow[];
+  directorsLoading: boolean;
   hydrated: boolean;
   loading: boolean;
   error: string | null;
@@ -34,19 +37,30 @@ const JobsContext = createContext<JobsContextValue | null>(null);
 async function fetchJobsFromApi(): Promise<{
   jobs: Job[];
   staff: DbStaffRow[];
+  directors: DirectorRow[];
 }> {
   const res = await fetch("/api/jobs", { cache: "no-store" });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.error ?? `Failed to load jobs (${res.status})`);
   }
-  const data = (await res.json()) as { jobs: Job[]; staff?: DbStaffRow[] };
-  return { jobs: data.jobs, staff: data.staff ?? [] };
+  const data = (await res.json()) as {
+    jobs: Job[];
+    staff?: DbStaffRow[];
+    directors?: DirectorRow[];
+  };
+  return {
+    jobs: data.jobs,
+    staff: data.staff ?? [],
+    directors: data.directors ?? [],
+  };
 }
 
 export function JobsProvider({ children }: { children: React.ReactNode }) {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [staff, setStaff] = useState<DbStaffRow[]>([]);
+  const [directors, setDirectors] = useState<DirectorRow[]>([]);
+  const [directorsLoading, setDirectorsLoading] = useState(true);
   const [hydrated, setHydrated] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -54,11 +68,14 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
   const refreshJobs = useCallback(async (options?: { silent?: boolean }) => {
     const silent = options?.silent ?? false;
     if (!silent) setLoading(true);
+    setDirectorsLoading(true);
     setError(null);
     try {
-      const { jobs: list, staff: roster } = await fetchJobsFromApi();
+      const { jobs: list, staff: roster, directors: directorList } =
+        await fetchJobsFromApi();
       setJobs(list);
       setStaff(roster);
+      setDirectors(directorList);
       setStaffRoster(roster);
       return list;
     } catch (e) {
@@ -66,6 +83,7 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
       return [];
     } finally {
       if (!silent) setLoading(false);
+      setDirectorsLoading(false);
       setHydrated(true);
     }
   }, []);
@@ -125,6 +143,8 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
     () => ({
       jobs,
       staff,
+      directors,
+      directorsLoading,
       hydrated,
       loading,
       error,
@@ -136,6 +156,8 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
     [
       jobs,
       staff,
+      directors,
+      directorsLoading,
       hydrated,
       loading,
       error,
