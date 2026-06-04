@@ -18,14 +18,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-dvh min-w-0 overflow-x-hidden bg-slate-50 print:min-h-0 print:overflow-visible">
           <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white print:hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col">
             <div className="border-b border-slate-100 px-4 py-4">
-              <Link href="/" className="flex items-center gap-2.5">
-                <FrpLogo className="h-10 w-10" />
-                <div>
-                  <p className="text-sm font-semibold tracking-tight text-slate-900">
-                    FRP Engineering
-                  </p>
-                  <p className="text-xs text-slate-500">Fabrication OS</p>
-                </div>
+              <Link href="/" className="block">
+                <FrpLogo variant="lockup" animated />
+                <p className="mt-2 text-xs text-slate-500">Fabrication OS</p>
               </Link>
             </div>
             <div className="flex-1 overflow-y-auto px-3 py-3">
@@ -48,12 +43,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     className="flex items-center gap-2.5"
                     onClick={() => setMobileSidebarOpen(false)}
                   >
-                    <FrpLogo className="h-10 w-10" />
                     <div>
-                      <p className="text-sm font-semibold tracking-tight text-slate-900">
-                        FRP Engineering
-                      </p>
-                      <p className="text-xs text-slate-500">Fabrication OS</p>
+                      <FrpLogo variant="lockup" animated />
+                      <p className="mt-2 text-xs text-slate-500">Fabrication OS</p>
                     </div>
                   </Link>
                   <button
@@ -72,9 +64,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
             </div>
           )}
 
-          <div className="flex min-h-dvh min-w-0 flex-1 flex-col print:min-h-0 print:overflow-visible lg:ml-56">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col print:min-h-0 print:overflow-visible lg:ml-56">
             <AppHeader onOpenSidebar={() => setMobileSidebarOpen(true)} />
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col">{children}</div>
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col justify-start">{children}</div>
           </div>
         </div>
       </PersonaProvider>

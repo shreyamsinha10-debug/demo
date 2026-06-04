@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
@@ -11,6 +11,7 @@ import {
   MoreHorizontal,
   Plus,
   Workflow,
+  X,
 } from "lucide-react";
 import { CreateNewJobDrawer } from "@/components/CreateNewJobDrawer";
 import { JobsPagination } from "@/components/JobsPagination";
@@ -31,6 +32,13 @@ import {
   type JobSortOption,
 } from "@/lib/jobListUtils";
 import { usePersona } from "@/context/PersonaContext";
+import {
+  filterJobsByStageGroup,
+  jobMatchesStageGroup,
+  STAGE_GROUP_INFO,
+  type JobStageGroup,
+  parseStageGroupParam,
+} from "@/lib/jobStageGroups";
 import type { Job, JobStatus, ResinType } from "@/lib/types";
 
 interface JobsListProps {
@@ -56,13 +64,23 @@ function getStageBadgeClass(status: Job["status"]): string {
 
 export function JobsList({ jobs }: JobsListProps) {
   const { isManager, isWorker } = usePersona();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<JobStatus | "All">("All");
+  const [stageGroupFilter, setStageGroupFilter] = useState<JobStageGroup | null>(
+    () => parseStageGroupParam(searchParams.get("group"))
+  );
   const [resinFilter] = useState<ResinType | "All">("All");
   const [sortBy, setSortBy] = useState<JobSortOption>("created_desc");
   const [page, setPage] = useState(1);
   const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
   const [createJobOpen, setCreateJobOpen] = useState(false);
+
+  useEffect(() => {
+    const fromUrl = parseStageGroupParam(searchParams.get("group"));
+    setStageGroupFilter(fromUrl);
+  }, [searchParams]);
 
   const filteredJobs = useMemo(() => {
     const parsed = parseNaturalLanguageQuery(searchQuery);
@@ -71,6 +89,8 @@ export function JobsList({ jobs }: JobsListProps) {
     return jobs.filter((job) => {
       const matchesResin =
         resinFilter === "All" || job.resinType === resinFilter;
+      const matchesStageGroup =
+        !stageGroupFilter || jobMatchesStageGroup(job, stageGroupFilter);
       const matchesStage = statusFilter === "All" || job.status === statusFilter;
       const matchesStatus =
         !parsed.statusFilter || job.status === parsed.statusFilter;
@@ -86,6 +106,7 @@ export function JobsList({ jobs }: JobsListProps) {
         job.id.toLowerCase().includes(textQuery);
       return (
         matchesResin &&
+        matchesStageGroup &&
         matchesStage &&
         matchesStatus &&
         matchesPriority &&
@@ -93,7 +114,29 @@ export function JobsList({ jobs }: JobsListProps) {
         matchesSearch
       );
     });
-  }, [jobs, searchQuery, resinFilter, statusFilter]);
+  }, [jobs, searchQuery, resinFilter, statusFilter, stageGroupFilter]);
+
+  const stageGroupJobs = useMemo(
+    () =>
+      stageGroupFilter ? filterJobsByStageGroup(jobs, stageGroupFilter) : [],
+    [jobs, stageGroupFilter]
+  );
+
+  const handleStageCardClick = (group: JobStageGroup) => {
+    const next = stageGroupFilter === group ? null : group;
+    setStageGroupFilter(next);
+    if (next) {
+      setStatusFilter("All");
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("group", next);
+      router.replace(`/jobs?${params.toString()}`, { scroll: false });
+    } else {
+      const params = new URLSearchParams(searchParams.toString());
+      params.delete("group");
+      const qs = params.toString();
+      router.replace(qs ? `/jobs?${qs}` : "/jobs", { scroll: false });
+    }
+  };
 
   const stageCards = useMemo(() => {
     const delivered = jobs.filter((j) => j.status === "Complete").length;
@@ -110,7 +153,7 @@ export function JobsList({ jobs }: JobsListProps) {
 
     return [
       {
-        key: "delivered",
+        key: "delivered" as const,
         label: "Delivered",
         value: delivered,
         pct: Math.round((delivered / total) * 100),
@@ -120,7 +163,7 @@ export function JobsList({ jobs }: JobsListProps) {
         line: [4, 6, 8, 10, 12, 14],
       },
       {
-        key: "manufacturing",
+        key: "manufacturing" as const,
         label: "Manufacturing",
         value: manufacturing,
         pct: Math.round((manufacturing / total) * 100),
@@ -130,7 +173,7 @@ export function JobsList({ jobs }: JobsListProps) {
         line: [6, 7, 6, 8, 9, 10],
       },
       {
-        key: "not-started",
+        key: "not-started" as const,
         label: "Not Started",
         value: notStarted,
         pct: Math.round((notStarted / total) * 100),
@@ -157,7 +200,15 @@ export function JobsList({ jobs }: JobsListProps) {
 
   useEffect(() => {
     setPage(1);
-  }, [searchQuery, resinFilter, statusFilter, sortBy, jobs.length]);
+  }, [searchQuery, resinFilter, statusFilter, stageGroupFilter, sortBy, jobs.length]);
+
+  const clearStageGroupFilter = () => {
+    setStageGroupFilter(null);
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("group");
+    const qs = params.toString();
+    router.replace(qs ? `/jobs?${qs}` : "/jobs", { scroll: false });
+  };
 
   useEffect(() => {
     if (page > pages) setPage(pages);
@@ -177,32 +228,119 @@ export function JobsList({ jobs }: JobsListProps) {
       />
 
       {!isWorker && (
-        <section className="grid grid-cols-1 gap-3 lg:grid-cols-3">
-          {stageCards.map((card) => (
-            <article
-              key={card.key}
-              className={`rounded-2xl border border-[#E5E7EB] bg-linear-to-r ${card.tint} p-4 shadow-[0_8px_20px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(15,23,42,0.09)]`}
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    {card.label}
-                  </p>
-                  <p className="mt-1 text-3xl font-semibold leading-none text-[#111827]">
-                    {card.value}
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-slate-500">{card.pct}% of jobs</p>
+        <section className="grid grid-cols-1 gap-3 lg:grid-cols-3" aria-label="Jobs by stage">
+          {stageCards.map((card) => {
+            const active = stageGroupFilter === card.key;
+            return (
+              <button
+                key={card.key}
+                type="button"
+                onClick={() => handleStageCardClick(card.key)}
+                aria-pressed={active}
+                className={`w-full rounded-2xl border bg-linear-to-r ${card.tint} p-4 text-left shadow-[0_8px_20px_rgba(15,23,42,0.06)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_rgba(15,23,42,0.09)] focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-400/60 ${
+                  active
+                    ? "border-orange-300 ring-2 ring-orange-200"
+                    : "border-[#E5E7EB]"
+                }`}
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                      {card.label}
+                    </p>
+                    <p className="mt-1 text-3xl font-semibold leading-none text-[#111827]">
+                      {card.value}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-slate-500">
+                      {card.pct}% of jobs
+                    </p>
+                  </div>
+                  <span
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-xl"
+                    style={{ backgroundColor: `${card.accent}20`, color: card.accent }}
+                  >
+                    <card.icon className="h-5 w-5" aria-hidden />
+                  </span>
                 </div>
-                <span
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: `${card.accent}20`, color: card.accent }}
-                >
-                  <card.icon className="h-5 w-5" />
-                </span>
-              </div>
-              <Sparkline points={card.line} color={card.accent} />
-            </article>
-          ))}
+                <Sparkline points={card.line} color={card.accent} />
+                <p className="mt-2 text-[11px] font-medium text-slate-500">
+                  {active ? "Showing details below · click again to clear" : "Click to view jobs in this stage"}
+                </p>
+              </button>
+            );
+          })}
+        </section>
+      )}
+
+      {!isWorker && stageGroupFilter && (
+        <section
+          className="rounded-2xl border border-orange-200/80 bg-white p-4 shadow-[0_8px_20px_rgba(15,23,42,0.06)]"
+          aria-live="polite"
+        >
+          {(() => {
+            const info = STAGE_GROUP_INFO[stageGroupFilter];
+            const preview = stageGroupJobs.slice(0, 8);
+            return (
+              <>
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-semibold uppercase tracking-widest text-orange-600">
+                      {info.label}
+                    </p>
+                    <h2 className="mt-0.5 text-base font-semibold text-slate-900">
+                      {info.headline}
+                    </h2>
+                    <p className="mt-1 max-w-2xl text-sm text-slate-600">{info.description}</p>
+                    <p className="mt-2 text-xs text-slate-500">
+                      Includes:{" "}
+                      <span className="font-medium text-slate-700">
+                        {info.statuses.join(" · ")}
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearStageGroupFilter}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden />
+                    Clear filter
+                  </button>
+                </div>
+                <p className="mt-3 text-sm font-semibold text-slate-900">
+                  {stageGroupJobs.length} job{stageGroupJobs.length === 1 ? "" : "s"} in this stage
+                </p>
+                {preview.length > 0 ? (
+                  <ul className="mt-2 divide-y divide-slate-100 rounded-lg border border-slate-200">
+                    {preview.map((job) => (
+                      <li key={job.id}>
+                        <Link
+                          href={`/jobs/${job.id}`}
+                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 text-sm transition-colors hover:bg-orange-50/50"
+                        >
+                          <span className="font-semibold text-slate-900">{job.id}</span>
+                          <span className="min-w-0 truncate text-slate-600">{job.clientName}</span>
+                          <span
+                            className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide ${getStageBadgeClass(job.status)}`}
+                          >
+                            {job.status}
+                          </span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-2 text-sm text-slate-600">No jobs in this stage right now.</p>
+                )}
+                {stageGroupJobs.length > preview.length && (
+                  <p className="mt-2 text-xs text-slate-500">
+                    Showing {preview.length} of {stageGroupJobs.length} — full list in the table
+                    below.
+                  </p>
+                )}
+              </>
+            );
+          })()}
         </section>
       )}
 
@@ -220,7 +358,10 @@ export function JobsList({ jobs }: JobsListProps) {
               <span className="shrink-0">ALL STAGES</span>
               <select
                 value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as JobStatus | "All")}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value as JobStatus | "All");
+                  if (stageGroupFilter) clearStageGroupFilter();
+                }}
                 className="ml-2 min-w-0 max-w-36 truncate bg-transparent text-[11px] outline-none hover:text-[#EA580C]"
                 aria-label="Filter stage"
               >
@@ -266,7 +407,9 @@ export function JobsList({ jobs }: JobsListProps) {
         <p className="app-card text-center text-base font-medium text-slate-600">
           {isWorker
             ? "No assigned jobs on the floor right now. Check back later."
-            : "No jobs match your filters. Try clearing search or selecting another resin type."}
+            : stageGroupFilter
+              ? `No jobs in ${STAGE_GROUP_INFO[stageGroupFilter].label} match your search. Clear filters or try another stage.`
+              : "No jobs match your filters. Try clearing search or selecting another stage."}
         </p>
       ) : (
         <>

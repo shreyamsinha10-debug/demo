@@ -145,7 +145,7 @@ export function Dashboard() {
 
   return (
     <>
-      <main className="app-mesh-bg relative flex flex-1 flex-col overflow-x-hidden">
+      <main className="app-mesh-bg relative flex w-full shrink-0 grow-0 flex-col overflow-x-hidden">
         <div
           className="app-mesh-pattern pointer-events-none absolute inset-0 opacity-[0.4]"
           aria-hidden

@@ -8,11 +8,9 @@ import {
   CircleCheckBig,
   ClipboardList,
   Download,
-  FileText,
   History,
   Mail,
   MapPin,
-  MessageSquare,
   Package,
   Pencil,
   Phone,
@@ -20,6 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
+import { JobNotesChatSidebar } from "@/components/JobNotesChatSidebar";
 import { RaisedBySelect } from "@/components/RaisedBySelect";
 import { JobTimelineAnalytics } from "@/components/JobTimelineAnalytics";
 import { JobWorkflowExtrasSection } from "@/components/JobWorkflowExtrasSection";
@@ -28,6 +27,12 @@ import {
   ensureWorkflowExtras,
   JOB_TYPE_OPTIONS,
 } from "@/lib/jobWorkflowExtras";
+import {
+  normalizeJobFiles,
+  sortJobFiles,
+  type JobFileRecord,
+  type JobFileSortMode,
+} from "@/lib/jobFilesSort";
 import { formatCreatedDate, formatShortDate, jobPriorities } from "@/lib/mockData";
 import type { Job, JobPriority } from "@/lib/types";
 import {
@@ -67,7 +72,7 @@ const DEFAULT_DRAWING: DrawingCheckState = {
   revAIssued: false,
 };
 
-type JobFile = { name: string; category: string; time: string };
+type JobFile = JobFileRecord;
 
 function formatDueLine(job: Job): string {
   const raw = job.dueDate ?? job.date;
@@ -100,21 +105,28 @@ function loadFiles(job: Job): JobFile[] {
       name: `PO-${pd.purchaseOrderNo}.pdf`,
       category: "Purchase Order",
       time: "Attached",
+      uploadedAt: Date.now() - 3 * 86_400_000,
     });
   } else if (pd.scopeLines?.length) {
     seed.push({
       name: "Job specification.pdf",
       category: "Specification",
       time: "Attached",
+      uploadedAt: Date.now() - 2 * 86_400_000,
     });
   }
   const raw = window.localStorage.getItem(`frp-files-${job.id}`);
-  if (!raw) return seed.length ? seed : [{ name: "recent_specification.pdf", category: "Specification", time: "2h ago" }];
+  const fallback = seed.length
+    ? seed
+    : [{ name: "recent_specification.pdf", category: "Specification", time: "2h ago" }];
+  if (!raw) return normalizeJobFiles(fallback);
   try {
     const parsed = JSON.parse(raw) as JobFile[];
-    return Array.isArray(parsed) && parsed.length ? parsed : seed;
+    return normalizeJobFiles(
+      Array.isArray(parsed) && parsed.length ? parsed : fallback
+    );
   } catch {
-    return seed;
+    return normalizeJobFiles(fallback);
   }
 }
 
@@ -149,6 +161,7 @@ export function JobWorkflowDashboard({
   const [notes, setNotes] = useState<string[]>([]);
   const [noteDraft, setNoteDraft] = useState("");
   const [files, setFiles] = useState<JobFile[]>([]);
+  const [fileSort, setFileSort] = useState<JobFileSortMode>("recents");
   const [drawingChecklist, setDrawingChecklist] = useState<DrawingCheckState>(DEFAULT_DRAWING);
   const [fileUploadDraft, setFileUploadDraft] = useState({
     fileName: "",
@@ -185,6 +198,15 @@ export function JobWorkflowDashboard({
   useEffect(() => {
     setFiles(loadFiles(job));
     setDrawingChecklist(loadDrawingChecklist(job.id));
+    const savedSort = window.localStorage.getItem(`frp-files-sort-${job.id}`);
+    if (
+      savedSort === "recents" ||
+      savedSort === "newest" ||
+      savedSort === "name" ||
+      savedSort === "category"
+    ) {
+      setFileSort(savedSort);
+    }
     const raw = window.localStorage.getItem(`frp-notes-${job.id}`);
     if (raw) {
       try {
@@ -203,6 +225,10 @@ export function JobWorkflowDashboard({
   useEffect(() => {
     window.localStorage.setItem(`frp-files-${job.id}`, JSON.stringify(files));
   }, [job.id, files]);
+
+  useEffect(() => {
+    window.localStorage.setItem(`frp-files-sort-${job.id}`, fileSort);
+  }, [job.id, fileSort]);
 
   useEffect(() => {
     window.localStorage.setItem(
@@ -246,6 +272,11 @@ export function JobWorkflowDashboard({
     [drawingChecklist]
   );
 
+  const sortedFiles = useMemo(
+    () => sortJobFiles(files, fileSort),
+    [files, fileSort]
+  );
+
   const statusClass =
     job.status === "Complete"
       ? "status-pill status-pill--delivered"
@@ -274,26 +305,45 @@ export function JobWorkflowDashboard({
   const assignedLabel =
     job.assignedWorkerName || getWorkerDisplayName(job.assignedWorkerId);
 
+  const postNote = () => {
+    if (!noteDraft.trim()) return;
+    setNotes((prev) =>
+      [`${new Date().toLocaleTimeString()} ${noteDraft.trim()}`, ...prev].slice(0, 24)
+    );
+    setNoteDraft("");
+  };
+
   return (
-    <div className="no-print mx-auto w-full max-w-7xl px-4 py-5 sm:px-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link href="/jobs" className="btn-ghost">
-          <ArrowLeft className="h-4 w-4" />
+    <div className="no-print mx-auto w-full max-w-[88rem] px-4 py-5 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Link
+          href="/jobs"
+          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#374151] shadow-sm transition-colors hover:border-orange-200 hover:bg-orange-50/50 hover:text-[#111827]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden />
           Back to Jobs
         </Link>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {onOpenFullEditor && (
-            <button type="button" onClick={onOpenFullEditor} className="btn-secondary">
+            <button
+              type="button"
+              onClick={onOpenFullEditor}
+              className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111827] shadow-sm transition-colors hover:border-orange-200 hover:bg-orange-50/50"
+            >
               Full editor
             </button>
           )}
-          <button type="button" onClick={onPrint} className="btn-primary">
-            <Download className="h-4 w-4" />
+          <button
+            type="button"
+            onClick={onPrint}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F97316] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C]"
+          >
+            <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
             Export PDF
           </button>
           <button
             type="button"
-            className="rounded-lg border border-red-200 bg-white px-3 py-2 text-sm font-semibold text-red-700 hover:bg-red-50"
+            className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-red-700 transition-colors hover:bg-red-50"
             onClick={() => {
               if (
                 !window.confirm(
@@ -340,9 +390,16 @@ export function JobWorkflowDashboard({
         onSavePatch={onSavePatch}
         onPrint={onPrint}
         onOpenFullEditor={onOpenFullEditor}
+        files={sortedFiles}
+        fileSort={fileSort}
+        onFileSortChange={setFileSort}
+        onUploadFile={() => setShowFileModal(true)}
+        onDownloadFile={downloadDemoFile}
       />
 
-      <section className="mt-4 grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 flex flex-col gap-4 xl:flex-row xl:items-start">
+        <div className="min-w-0 flex-1 space-y-4">
+      <section className="grid gap-4 lg:grid-cols-3">
         <WidgetCard title="Customer Details" icon={User} onEdit={() => setShowCustomerModal(true)}>
           <CustomerRow icon={User} label="Contact" value={job.clientContactName || "—"} />
           <CustomerRow icon={Phone} label="Phone" value={pd.contactPhone?.trim() || "—"} />
@@ -379,39 +436,6 @@ export function JobWorkflowDashboard({
               : ""}
           </p>
           <p className="text-sm text-slate-500">Raised by: {pd.raisedBy ?? "—"}</p>
-        </WidgetCard>
-
-        <WidgetCard title="Files" icon={FileText}>
-          <div className="space-y-2">
-            {files.slice(0, 2).map((file) => (
-              <div
-                key={`${file.name}-${file.time}`}
-                className="flex items-center justify-between gap-2 rounded-lg border border-[#E5E7EB] bg-white px-3 py-2"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-slate-700">{file.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {file.category} · {file.time}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => downloadDemoFile(file.name)}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E5E7EB] text-slate-500 transition-colors hover:border-orange-200 hover:text-orange-600"
-                  aria-label={`Download ${file.name}`}
-                >
-                  <Download className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
-          <button
-            type="button"
-            className="mt-2 w-full rounded-lg border border-orange-200 bg-orange-50 px-3 py-2 text-sm font-semibold text-orange-700 transition-colors hover:bg-orange-100"
-            onClick={() => setShowFileModal(true)}
-          >
-            Upload File
-          </button>
         </WidgetCard>
 
         <WidgetCard title="Drawing" icon={ClipboardList}>
@@ -456,50 +480,9 @@ export function JobWorkflowDashboard({
           </p>
         </WidgetCard>
 
-        <WidgetCard title="Notes / Chat" icon={MessageSquare}>
-          <article className="rounded-lg border border-[#E5E7EB] bg-slate-50 px-3 py-2 text-sm text-slate-700">
-            <p className="font-semibold text-slate-800">System</p>
-            <p className="mt-0.5">{systemNote}</p>
-          </article>
-          <div className="max-h-28 space-y-2 overflow-auto">
-            {notes.length === 0 ? (
-              <p className="text-sm text-slate-500">No team notes yet.</p>
-            ) : (
-              notes.map((n) => (
-                <p
-                  key={n}
-                  className="rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-slate-700"
-                >
-                  {n}
-                </p>
-              ))
-            )}
-          </div>
-          <div className="mt-2 flex gap-2">
-            <input
-              value={noteDraft}
-              onChange={(e) => setNoteDraft(e.target.value)}
-              placeholder="Add a note for the team..."
-              className="w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] outline-none focus:border-orange-300/55"
-            />
-            <button
-              type="button"
-              className="btn-secondary px-4 py-2"
-              onClick={() => {
-                if (!noteDraft.trim()) return;
-                setNotes((prev) =>
-                  [`${new Date().toLocaleTimeString()} ${noteDraft.trim()}`, ...prev].slice(0, 24)
-                );
-                setNoteDraft("");
-              }}
-            >
-              Post
-            </button>
-          </div>
-        </WidgetCard>
       </section>
 
-      <section className="mt-4">
+      <section>
         <div className="app-card overflow-hidden p-0">
           <div className="border-b border-[#E5E7EB] px-4 py-3 sm:px-5">
             <p className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
@@ -516,11 +499,23 @@ export function JobWorkflowDashboard({
 
       {(saveError || saveSuccess) && (
         <p
-          className={`mt-4 rounded-xl border px-4 py-3 text-sm ${saveError ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}
+          className={`rounded-xl border px-4 py-3 text-sm ${saveError ? "border-red-200 bg-red-50 text-red-700" : "border-emerald-200 bg-emerald-50 text-emerald-700"}`}
         >
           {saveError || "Saved. PDF export reflects updated fields."}
         </p>
       )}
+        </div>
+
+        <JobNotesChatSidebar
+          jobId={job.id}
+          systemNote={systemNote}
+          notes={notes}
+          noteDraft={noteDraft}
+          onNoteDraftChange={setNoteDraft}
+          onPostNote={postNote}
+          className="xl:sticky xl:top-4 xl:min-h-[calc(100dvh-2rem)] xl:max-h-[calc(100dvh-2rem)] xl:self-start"
+        />
+      </div>
 
       <EditModal
         open={showCustomerModal}
@@ -742,10 +737,17 @@ export function JobWorkflowDashboard({
             className="btn-primary w-full"
             onClick={() => {
               if (!fileUploadDraft.fileName.trim()) return;
-              setFiles((prev) => [
-                { name: fileUploadDraft.fileName, category: fileUploadDraft.category, time: "just now" },
-                ...prev,
-              ]);
+              setFiles((prev) =>
+                normalizeJobFiles([
+                  {
+                    name: fileUploadDraft.fileName,
+                    category: fileUploadDraft.category,
+                    time: "just now",
+                    uploadedAt: Date.now(),
+                  },
+                  ...prev,
+                ])
+              );
               setFileUploadDraft({ fileName: "", category: "Specification" });
               setShowFileModal(false);
             }}
@@ -763,29 +765,34 @@ function WidgetCard({
   icon: Icon,
   children,
   onEdit,
+  headerAction,
 }: {
   title: string;
   icon: React.ComponentType<{ className?: string }>;
   children: React.ReactNode;
   onEdit?: () => void;
+  headerAction?: React.ReactNode;
 }) {
   return (
     <article className="group app-card-interactive p-4 sm:p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
-          <Icon className="h-4 w-4 text-[#F97316]" />
-          {title}
+        <p className="flex min-w-0 items-center gap-2 text-sm font-semibold text-[#111827]">
+          <Icon className="h-4 w-4 shrink-0 text-[#F97316]" />
+          <span className="truncate">{title}</span>
         </p>
-        {onEdit && (
-          <button
-            type="button"
-            className="rounded-lg border border-[#E5E7EB] p-1.5 text-slate-500 opacity-0 pointer-events-none transition-opacity duration-150 hover:border-orange-200 hover:text-[#111827] group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto focus:opacity-100"
-            onClick={onEdit}
-            aria-label={`Edit ${title}`}
-          >
-            <Pencil className="h-3.5 w-3.5" />
-          </button>
-        )}
+        <div className="flex shrink-0 items-center gap-1.5">
+          {headerAction}
+          {onEdit && (
+            <button
+              type="button"
+              className="rounded-lg border border-[#E5E7EB] p-1.5 text-slate-500 opacity-0 pointer-events-none transition-opacity duration-150 hover:border-orange-200 hover:text-[#111827] group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto focus:opacity-100"
+              onClick={onEdit}
+              aria-label={`Edit ${title}`}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+          )}
+        </div>
       </div>
       <div className="space-y-1 text-sm text-slate-700">{children}</div>
     </article>

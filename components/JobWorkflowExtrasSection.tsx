@@ -8,7 +8,8 @@ import {
   Pencil,
   Truck,
 } from "lucide-react";
-import { JobQrCode } from "@/components/JobQrCode";
+import { JobFilesDocumentStrip } from "@/components/JobFilesDocumentStrip";
+import type { JobFileRecord, JobFileSortMode } from "@/lib/jobFilesSort";
 import {
   COLOUR_OPTIONS,
   FINISH_OPTIONS,
@@ -36,6 +37,11 @@ interface JobWorkflowExtrasSectionProps {
   onSavePatch: (patch: Partial<Job>) => Promise<void>;
   onPrint: () => void;
   onOpenFullEditor?: () => void;
+  files: JobFileRecord[];
+  fileSort: JobFileSortMode;
+  onFileSortChange: (mode: JobFileSortMode) => void;
+  onUploadFile: () => void;
+  onDownloadFile: (fileName: string) => void;
 }
 
 function addDaysIso(days: number): string {
@@ -51,6 +57,11 @@ export function JobWorkflowExtrasSection({
   onSavePatch,
   onPrint,
   onOpenFullEditor,
+  files,
+  fileSort,
+  onFileSortChange,
+  onUploadFile,
+  onDownloadFile,
 }: JobWorkflowExtrasSectionProps) {
   const extras = ensureWorkflowExtras(pd.workflowExtras, job);
   const workers = getAssignableWorkers();
@@ -223,12 +234,20 @@ export function JobWorkflowExtrasSection({
             <History className="h-4 w-4 text-[#F97316]" />
             Latest program identity history
           </p>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" className="btn-secondary text-xs" onClick={onPrint}>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111827] shadow-sm transition-colors hover:border-orange-200 hover:bg-orange-50/50"
+              onClick={onPrint}
+            >
               View job card (PDF)
             </button>
             {onOpenFullEditor && (
-              <button type="button" className="btn-primary text-xs" onClick={onOpenFullEditor}>
+              <button
+                type="button"
+                className="inline-flex items-center justify-center rounded-lg bg-[#F97316] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C]"
+                onClick={onOpenFullEditor}
+              >
                 Full editor
               </button>
             )}
@@ -317,31 +336,16 @@ export function JobWorkflowExtrasSection({
           </p>
         </WidgetCard>
 
-        <article className="app-card-interactive p-4 lg:col-span-3">
-          <p className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
-            <FileText className="h-4 w-4 text-[#F97316]" />
-            Project documents
-          </p>
-          <div className="mt-3 flex flex-wrap gap-4">
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-3">
-              <JobQrCode jobId={job.id} size={100} />
-              <p className="mt-2 text-center text-xs font-medium text-slate-600">Job QR</p>
-            </div>
-            <div className="min-w-[200px] flex-1 rounded-xl border border-[#E5E7EB] bg-[#FAFBFC] p-4">
-              <p className="text-sm font-semibold text-slate-800">Factory floor drawing — layout</p>
-              <p className="mt-1 text-xs text-slate-500">
-                Linked from job files · {job.id}
-              </p>
-              <button
-                type="button"
-                className="mt-3 text-sm font-semibold text-orange-700 hover:text-orange-800"
-                onClick={onPrint}
-              >
-                Open printable job card →
-              </button>
-            </div>
-          </div>
-        </article>
+        <JobFilesDocumentStrip
+          variant="full"
+          jobId={job.id}
+          files={files}
+          fileSort={fileSort}
+          onFileSortChange={onFileSortChange}
+          onUpload={onUploadFile}
+          onDownload={onDownloadFile}
+          showJobQr
+        />
       </section>
 
       <EditModal

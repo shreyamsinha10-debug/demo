@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { Suspense, useMemo } from "react";
 import { JobsList } from "@/components/JobsList";
 import { useJobs } from "@/context/JobsContext";
 import { usePersona } from "@/context/PersonaContext";
@@ -29,7 +29,13 @@ export function JobsPageContent() {
 
       <div className="mx-auto w-full min-w-0 max-w-7xl px-3 py-3 sm:px-6 sm:py-4 lg:px-8">
         <section className="min-w-0">
-          <JobsList jobs={displayJobs} />
+          <Suspense
+            fallback={
+              <p className="py-8 text-center text-sm text-slate-500">Loading jobs…</p>
+            }
+          >
+            <JobsList jobs={displayJobs} />
+          </Suspense>
         </section>
       </div>
     </main>
