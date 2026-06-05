@@ -39,7 +39,7 @@ export function AppHeader({
           href="/"
           className="group flex min-w-0 items-center gap-3 rounded-xl border border-transparent px-2 py-1.5 transition-all hover:border-orange-200/70 hover:bg-orange-50/50"
         >
-          <FrpLogo variant="lockup" />
+          <FrpLogo variant="lockup" size="header" />
           <div className="min-w-0 border-l border-[#E5E7EB] pl-3">
             <p className="truncate text-sm font-semibold text-[#111827] sm:text-base">
               {pageTitle}

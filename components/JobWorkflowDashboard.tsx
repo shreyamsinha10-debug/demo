@@ -384,7 +384,13 @@ export function JobWorkflowDashboard({
         </div>
       </section>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)] lg:items-stretch">
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.45fr)] lg:items-stretch">
+        <JobProgramHistoryCard
+          job={job}
+          pd={pd}
+          onPrint={onPrint}
+          onOpenFullEditor={onOpenFullEditor}
+        />
         <JobNotesChatSidebar
           jobId={job.id}
           systemNote={systemNote}
@@ -393,12 +399,6 @@ export function JobWorkflowDashboard({
           onNoteDraftChange={setNoteDraft}
           onPostNote={postNote}
           className="max-h-[380px]"
-        />
-        <JobProgramHistoryCard
-          job={job}
-          pd={pd}
-          onPrint={onPrint}
-          onOpenFullEditor={onOpenFullEditor}
         />
       </div>
 

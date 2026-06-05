@@ -1,61 +1,46 @@
-/** FRP brand mark — static SVG lockup and icon. */
+import Image from "next/image";
 
-const LOGO_BLOCKS = [
-  { x: 2, y: 22, w: 7, h: 7, fill: "#F97316", rx: 1 },
-  { x: 11, y: 22, w: 7, h: 7, fill: "#FB923C", rx: 1 },
-  { x: 20, y: 14, w: 7, h: 7, fill: "#FDBA74", rx: 1 },
-  { x: 11, y: 14, w: 7, h: 7, fill: "#F97316", rx: 1, opacity: 0.92 },
-  { x: 2, y: 14, w: 7, h: 7, fill: "#EA580C", rx: 1, opacity: 0.88 },
-  { x: 20, y: 6, w: 7, h: 7, fill: "#FED7AA", rx: 1 },
-] as const;
+/** FRP brand lockup — official static mark from brand assets. */
 
-function FrpLogoMarkStatic({ className = "h-9 w-9" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 36 36" className={`shrink-0 ${className}`} aria-hidden>
-      {LOGO_BLOCKS.map((block, index) => (
-        <rect
-          key={index}
-          x={block.x}
-          y={block.y}
-          width={block.w}
-          height={block.h}
-          rx={block.rx}
-          fill={block.fill}
-          fillOpacity={"opacity" in block ? block.opacity : 1}
-        />
-      ))}
-    </svg>
-  );
-}
+const LOCKUP_SRC = "/frp-logo-lockup.png";
+
+const LOCKUP_HEIGHT = {
+  default: "h-9 sm:h-10",
+  header: "h-11 sm:h-12",
+} as const;
 
 export function FrpLogo({
   className,
   variant = "icon",
+  size = "default",
 }: {
   className?: string;
-  /** `lockup` = mark + FRP / ENGINEERING. `icon` = mark only. */
+  /** `lockup` = full mark + FRP / ENGINEERING. `icon` = mark only (cropped from lockup). */
   variant?: "icon" | "lockup";
+  /** `header` = slightly larger lockup for the top bar only. */
+  size?: "default" | "header";
 }) {
-  const markClass = "h-9 w-9";
-
   if (variant === "lockup") {
     return (
-      <div
-        className={`flex shrink-0 items-center gap-2.5 ${className ?? ""}`}
-        aria-label="FRP Engineering"
-      >
-        <FrpLogoMarkStatic className={markClass} />
-        <div className="leading-none">
-          <span className="block text-base font-bold tracking-tight text-[#111827]">
-            FRP
-          </span>
-          <span className="mt-0.5 block text-[9px] font-medium uppercase tracking-[0.18em] text-slate-400">
-            Engineering
-          </span>
-        </div>
-      </div>
+      <Image
+        src={LOCKUP_SRC}
+        alt="FRP Engineering"
+        width={200}
+        height={48}
+        className={`w-auto shrink-0 object-contain object-left ${LOCKUP_HEIGHT[size]} ${className ?? ""}`}
+        priority
+      />
     );
   }
 
-  return <FrpLogoMarkStatic className={className ?? markClass} />;
+  return (
+    <Image
+      src={LOCKUP_SRC}
+      alt=""
+      width={40}
+      height={40}
+      className={`h-9 w-9 shrink-0 object-cover object-left ${className ?? ""}`}
+      aria-hidden
+    />
+  );
 }
