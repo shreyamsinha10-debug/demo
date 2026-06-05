@@ -9,7 +9,6 @@ import {
   PenLine,
   Plus,
 } from "lucide-react";
-import { JobQrCode } from "@/components/JobQrCode";
 import {
   JOB_FILE_SORT_OPTIONS,
   type JobFileRecord,
@@ -30,7 +29,6 @@ interface JobFilesDocumentStripProps {
   onDownload: (fileName: string) => void;
   /** Full-width “Project documents” row vs compact Files widget */
   variant?: "full" | "compact";
-  showJobQr?: boolean;
 }
 
 function PreviewIcon({ kind }: { kind: ReturnType<typeof getFilePreviewKind> }) {
@@ -99,7 +97,6 @@ export function JobFilesDocumentStrip({
   onUpload,
   onDownload,
   variant = "full",
-  showJobQr = variant === "full",
 }: JobFilesDocumentStripProps) {
   const [selectedName, setSelectedName] = useState<string | null>(null);
 
@@ -141,12 +138,6 @@ export function JobFilesDocumentStrip({
 
   const thumbnailRow = (
     <div className="flex flex-wrap items-start gap-3 overflow-x-auto overscroll-contain pb-1">
-      {showJobQr && (
-        <div className="shrink-0 rounded-xl border border-[#E5E7EB] bg-white p-3">
-          <JobQrCode jobId={jobId} size={88} />
-          <p className="mt-2 text-center text-xs font-medium text-slate-600">Job QR</p>
-        </div>
-      )}
       {files.map((file) => (
         <FileThumbnailTile
           key={`${file.name}-${file.uploadedAt ?? file.time}`}

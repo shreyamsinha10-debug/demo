@@ -369,7 +369,6 @@ export function JobCard({ jobId }: JobCardProps) {
           auditRefreshKey={auditRefreshKey}
           onPrint={handlePrint}
           onSavePatch={handleSavePatch}
-          onOpenFullEditor={isManager ? startEditing : undefined}
         />
       )}
 

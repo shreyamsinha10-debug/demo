@@ -295,7 +295,6 @@ export function JobWorkflowExtrasSection({
           onFileSortChange={onFileSortChange}
           onUpload={onUploadFile}
           onDownload={onDownloadFile}
-          showJobQr
         />
       </section>
 

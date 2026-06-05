@@ -4,13 +4,13 @@ import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Activity,
+  Calendar,
   CheckCircle2,
   ClipboardCheck,
   FileEdit,
   Layers,
   PackageCheck,
   PenTool,
-  Sparkles,
   Truck,
   X,
 } from "lucide-react";
@@ -39,6 +39,31 @@ const STAGE_ICONS: Record<
 type DetailKey =
   | { type: "stage"; stageId: TimelineStageId }
   | { type: "health" };
+
+function formatDueLine(job: Job): string {
+  const raw = job.dueDate ?? job.date;
+  if (!raw) return "Due date not set";
+  const d = new Date(raw);
+  if (Number.isNaN(d.getTime())) return `Due ${raw}`;
+  return `Due ${d.toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  })}`;
+}
+
+function jobStageLabel(status: Job["status"]): string {
+  if (status === "Complete") return "Delivered";
+  if (status === "In Fabrication") return "Manufacturing";
+  return "Not Started";
+}
+
+function jobStageClass(status: Job["status"]): string {
+  if (status === "Complete") return "status-pill status-pill--delivered";
+  if (status === "In Fabrication") return "status-pill status-pill--manufacturing";
+  return "status-pill status-pill--not-started";
+}
 
 interface JobTimelineAnalyticsProps {
   job: Job;
@@ -136,7 +161,7 @@ function renderDetailContent(
   if (key.type === "health") {
     const s = data.smartSummary;
     return {
-      title: "Pipeline health",
+      title: "Job Progress",
       body: (
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           <div>
@@ -179,7 +204,6 @@ export function JobTimelineAnalytics({
   const progressDisplay = useAnimatedNumber(data.overallProgress, 700);
 
   const lineFillPct = (data.activeIndex / 6) * 100;
-  const activeTitle = data.stages[data.activeIndex].title;
 
   const toggle = (key: DetailKey) => {
     setSelected((prev) => {
@@ -207,43 +231,41 @@ export function JobTimelineAnalytics({
       className="mt-4 rounded-2xl border border-[#E5E7EB] bg-white p-5 shadow-[0_8px_24px_rgba(15,23,42,0.05)] sm:p-6"
       aria-label="Job timeline analytics"
     >
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
-            <Sparkles className="h-3 w-3 text-orange-500" aria-hidden />
-            Job timeline analytics
-          </p>
-          <h2 className="mt-1 text-xl font-semibold tracking-tight text-[#111827]">
-            Fabrication workflow intelligence
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm uppercase tracking-wide text-slate-400">{job.id}</p>
+          <h2 className="mt-0.5 text-xl font-semibold text-[#111827] sm:text-2xl">
+            {job.projectName}
           </h2>
-          <p className="mt-0.5 text-sm text-slate-500">
-            Live stage tracking · {job.id} · {activeTitle} active
+          <p className="text-sm text-slate-600">{job.clientName}</p>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-500">
+            <Calendar className="h-4 w-4 text-orange-500" aria-hidden />
+            {formatDueLine(job)}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={() => toggle({ type: "health" })}
-          className={`shrink-0 cursor-pointer rounded-lg border px-3 py-2 text-center transition-colors ${
-            selected?.type === "health"
-              ? "border-orange-300 bg-orange-50 ring-2 ring-orange-200/50"
-              : "border-[#E5E7EB] bg-[#FAFBFC] hover:border-orange-200 hover:bg-orange-50/50"
-          }`}
-          aria-expanded={selected?.type === "health"}
-        >
-          <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-500">
-            Pipeline health
-          </p>
-          <p className="mt-0.5 font-mono text-lg font-semibold leading-none text-orange-600">
-            {progressDisplay}%
-          </p>
-        </button>
+        <div className="flex shrink-0 items-center gap-2">
+          <span className={jobStageClass(job.status)}>{jobStageLabel(job.status)}</span>
+          <button
+            type="button"
+            onClick={() => toggle({ type: "health" })}
+            className={`cursor-pointer rounded-lg border px-3 py-2 text-center transition-colors ${
+              selected?.type === "health"
+                ? "border-orange-300 bg-orange-50 ring-2 ring-orange-200/50"
+                : "border-[#E5E7EB] bg-[#FAFBFC] hover:border-orange-200 hover:bg-orange-50/50"
+            }`}
+            aria-expanded={selected?.type === "health"}
+          >
+            <p className="text-[9px] font-semibold uppercase tracking-[0.1em] text-slate-500">
+              Job Progress
+            </p>
+            <p className="mt-0.5 font-mono text-lg font-semibold leading-none text-orange-600">
+              {progressDisplay}%
+            </p>
+          </button>
+        </div>
       </div>
 
-      <p className="mt-3 text-[11px] text-slate-500">
-        Click a stage, metric card, or status item below to view details.
-      </p>
-
-      <div className="mt-4 overflow-x-auto">
+      <div className="mt-5 overflow-x-auto">
         <div className="relative mx-auto min-w-[700px] max-w-4xl px-4">
           <div className="absolute left-6 right-6 top-[1.35rem] h-px bg-[#E5E7EB]" />
           <motion.div

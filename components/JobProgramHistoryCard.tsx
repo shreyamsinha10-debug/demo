@@ -8,7 +8,6 @@ interface JobProgramHistoryCardProps {
   job: Job;
   pd: JobCardPrintDetails;
   onPrint: () => void;
-  onOpenFullEditor?: () => void;
   className?: string;
 }
 
@@ -16,7 +15,6 @@ export function JobProgramHistoryCard({
   job,
   pd,
   onPrint,
-  onOpenFullEditor,
   className = "",
 }: JobProgramHistoryCardProps) {
   const extras = ensureWorkflowExtras(pd.workflowExtras, job);
@@ -40,15 +38,6 @@ export function JobProgramHistoryCard({
           >
             View job card (PDF)
           </button>
-          {onOpenFullEditor && (
-            <button
-              type="button"
-              className="inline-flex items-center justify-center rounded-lg bg-[#F97316] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C]"
-              onClick={onOpenFullEditor}
-            >
-              Full editor
-            </button>
-          )}
         </div>
       </div>
       <ul className="mt-2.5 min-h-0 flex-1 space-y-1 overflow-y-auto text-xs text-slate-700 sm:text-sm">

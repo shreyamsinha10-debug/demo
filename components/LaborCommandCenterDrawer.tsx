@@ -245,7 +245,6 @@ export function LaborCommandCenterDrawer({
       open={open}
       onClose={onClose}
       title="Floor Capacity & Labor Schedule"
-      subtitle="Labor command center & production timeline"
     >
       <div className="space-y-8 p-5 sm:p-6">
         <div className="rounded-xl border border-blue-100 bg-blue-50 p-5 shadow-sm">

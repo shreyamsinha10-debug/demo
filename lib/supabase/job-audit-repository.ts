@@ -6,7 +6,7 @@ import {
 import { createSupabaseAdmin } from "@/lib/supabase/server";
 
 const JOB_AUDIT_ACTION_LABELS: Record<string, string> = {
-  job_card_saved: "Manager: Job card saved",
+  job_card_saved: "Manager: Job Card Downloaded",
   alert_cleared: "Manager: Priority alert cleared",
   ai_estimate: "AI Copilot: Generated material estimates",
 };

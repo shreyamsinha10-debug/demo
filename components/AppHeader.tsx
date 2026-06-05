@@ -1,17 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { FrpLogo } from "@/components/FrpLogo";
-import { Menu } from "lucide-react";
-import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Menu, Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AppProfileMenu } from "@/components/AppProfileMenu";
 
 function getPageTitle(pathname: string): string {
+  if (pathname === "/") return "Dashboard";
   if (pathname.startsWith("/jobs/")) return "Job Card";
-  if (pathname.startsWith("/jobs")) return "Jobs";
+  if (pathname === "/jobs") return "Jobs";
   if (pathname.startsWith("/quotes/")) return "Quote Detail";
-  if (pathname.startsWith("/quotes")) return "Quotes";
+  if (pathname === "/quotes") return "Quotes";
   if (pathname.startsWith("/analytics")) return "Analytics";
-  return "Fabrication Control Center";
+  return "Dashboard";
 }
 
 export function AppHeader({
@@ -20,8 +21,49 @@ export function AppHeader({
   onOpenSidebar?: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const pageTitle = getPageTitle(pathname);
-  const isJobsPage = pathname === "/jobs";
+  const onJobsList = pathname === "/jobs";
+  const urlQuery = searchParams.get("q") ?? "";
+
+  const [draft, setDraft] = useState(urlQuery);
+  const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    setDraft(onJobsList ? urlQuery : "");
+  }, [onJobsList, urlQuery]);
+
+  const commitSearch = useCallback(
+    (value: string) => {
+      const trimmed = value.trim();
+      if (onJobsList) {
+        const params = new URLSearchParams(searchParams.toString());
+        if (trimmed) params.set("q", trimmed);
+        else params.delete("q");
+        const qs = params.toString();
+        router.replace(qs ? `/jobs?${qs}` : "/jobs", { scroll: false });
+        return;
+      }
+      if (trimmed) {
+        router.push(`/jobs?q=${encodeURIComponent(trimmed)}`);
+      }
+    },
+    [onJobsList, router, searchParams]
+  );
+
+  const handleSearchChange = (value: string) => {
+    setDraft(value);
+    if (!onJobsList) return;
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(() => commitSearch(value), 250);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (debounceRef.current) clearTimeout(debounceRef.current);
+    };
+  }, []);
 
   return (
     <header className="sticky top-0 z-40 shrink-0 border-b border-[#E5E7EB] bg-white/95 px-4 py-2.5 shadow-sm backdrop-blur-md print:hidden sm:px-5">
@@ -29,31 +71,63 @@ export function AppHeader({
         <button
           type="button"
           onClick={onOpenSidebar}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E5E7EB] text-slate-600 transition-colors hover:border-orange-200 hover:bg-orange-50 lg:hidden"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] text-slate-600 transition-colors hover:border-orange-200 hover:bg-orange-50 lg:hidden"
           aria-label="Open navigation"
         >
           <Menu className="h-4 w-4" aria-hidden />
         </button>
 
-        <Link
-          href="/"
-          className="group flex min-w-0 items-center gap-3 rounded-xl border border-transparent px-2 py-1.5 transition-all hover:border-orange-200/70 hover:bg-orange-50/50"
-        >
-          <FrpLogo variant="lockup" size="header" />
-          <div className="min-w-0 border-l border-[#E5E7EB] pl-3">
-            <p className="truncate text-sm font-semibold text-[#111827] sm:text-base">
-              {pageTitle}
-            </p>
-          </div>
-        </Link>
+        <h1 className="min-w-0 truncate text-sm font-semibold text-[#111827] sm:text-base">
+          {pageTitle}
+        </h1>
 
-        <div className={`hidden min-w-0 flex-1 lg:flex ${isJobsPage ? "opacity-0 pointer-events-none" : ""}`}>
-          <div className="w-full max-w-sm rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-1.5 text-xs text-slate-500">
-            Search jobs, customers...
-          </div>
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-2 sm:gap-3">
+          <label className="relative hidden min-w-0 max-w-md flex-1 sm:block">
+            <span className="sr-only">Search jobs</span>
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              aria-hidden
+            />
+            <input
+              type="search"
+              value={draft}
+              onChange={(e) => handleSearchChange(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  if (debounceRef.current) clearTimeout(debounceRef.current);
+                  commitSearch(draft);
+                }
+              }}
+              placeholder="Search by job, customer, or contact..."
+              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] py-1.5 pl-9 pr-3 text-sm text-[#111827] outline-none placeholder:text-slate-400 focus:border-orange-300/60 focus:ring-2 focus:ring-orange-200/40"
+            />
+          </label>
+          <AppProfileMenu />
         </div>
-
       </div>
+
+      <label className="relative mt-2 block sm:hidden">
+        <span className="sr-only">Search jobs</span>
+        <Search
+          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+          aria-hidden
+        />
+        <input
+          type="search"
+          value={draft}
+          onChange={(e) => handleSearchChange(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              if (debounceRef.current) clearTimeout(debounceRef.current);
+              commitSearch(draft);
+            }
+          }}
+          placeholder="Search by job, customer, or contact..."
+          className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] py-1.5 pl-9 pr-3 text-sm text-[#111827] outline-none placeholder:text-slate-400 focus:border-orange-300/60 focus:ring-2 focus:ring-orange-200/40"
+        />
+      </label>
     </header>
   );
 }

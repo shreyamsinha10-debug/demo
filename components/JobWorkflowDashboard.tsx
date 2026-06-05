@@ -4,8 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
-  Calendar,
   CircleCheckBig,
+  MessageSquare,
   ClipboardList,
   Download,
   History,
@@ -18,8 +18,7 @@ import {
   User,
 } from "lucide-react";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
-import { JobNotesChatSidebar } from "@/components/JobNotesChatSidebar";
-import { JobProgramHistoryCard } from "@/components/JobProgramHistoryCard";
+import { JobNotesChatDrawer } from "@/components/JobNotesChatDrawer";
 import { RaisedBySelect } from "@/components/RaisedBySelect";
 import { JobTimelineAnalytics } from "@/components/JobTimelineAnalytics";
 import { JobWorkflowExtrasSection } from "@/components/JobWorkflowExtrasSection";
@@ -50,7 +49,6 @@ interface JobWorkflowDashboardProps {
   auditRefreshKey?: number;
   onPrint: () => void;
   onSavePatch: (patch: Partial<Job>) => Promise<void>;
-  onOpenFullEditor?: () => void;
 }
 
 const DRAWING_CHECKLIST = [
@@ -75,19 +73,6 @@ const DEFAULT_DRAWING: DrawingCheckState = {
 
 type JobFile = JobFileRecord;
 
-function formatDueLine(job: Job): string {
-  const raw = job.dueDate ?? job.date;
-  if (!raw) return "Due date not set";
-  const d = new Date(raw);
-  if (Number.isNaN(d.getTime())) return `Due ${raw}`;
-  return `Due ${d.toLocaleDateString(undefined, {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  })}`;
-}
-
 function loadDrawingChecklist(jobId: string): DrawingCheckState {
   const raw = window.localStorage.getItem(`frp-drawing-${jobId}`);
   if (!raw) return { ...DEFAULT_DRAWING };
@@ -98,36 +83,56 @@ function loadDrawingChecklist(jobId: string): DrawingCheckState {
   }
 }
 
-function loadFiles(job: Job): JobFile[] {
+function defaultDemoFiles(job: Job): JobFile[] {
   const pd = ensurePrintDetails(job);
-  const seed: JobFile[] = [];
-  if (pd.purchaseOrderNo) {
-    seed.push({
-      name: `PO-${pd.purchaseOrderNo}.pdf`,
-      category: "Purchase Order",
-      time: "Attached",
-      uploadedAt: Date.now() - 3 * 86_400_000,
-    });
-  } else if (pd.scopeLines?.length) {
-    seed.push({
+  const files: JobFile[] = [
+    {
       name: "Job specification.pdf",
       category: "Specification",
       time: "Attached",
       uploadedAt: Date.now() - 2 * 86_400_000,
+    },
+    {
+      name: "Assembly drawing rev-A.pdf",
+      category: "Drawing",
+      time: "3d ago",
+      uploadedAt: Date.now() - 3 * 86_400_000,
+    },
+    {
+      name: "Client approval sign-off.pdf",
+      category: "Approval",
+      time: "1w ago",
+      uploadedAt: Date.now() - 7 * 86_400_000,
+    },
+  ];
+
+  if (pd.purchaseOrderNo) {
+    files.unshift({
+      name: `PO-${pd.purchaseOrderNo}.pdf`,
+      category: "Purchase Order",
+      time: "Attached",
+      uploadedAt: Date.now() - 4 * 86_400_000,
     });
   }
+
+  return files;
+}
+
+function loadFiles(job: Job): JobFile[] {
+  const defaults = defaultDemoFiles(job);
+  const defaultNames = new Set(defaults.map((file) => file.name));
   const raw = window.localStorage.getItem(`frp-files-${job.id}`);
-  const fallback = seed.length
-    ? seed
-    : [{ name: "recent_specification.pdf", category: "Specification", time: "2h ago" }];
-  if (!raw) return normalizeJobFiles(fallback);
+
+  if (!raw) return normalizeJobFiles(defaults);
+
   try {
     const parsed = JSON.parse(raw) as JobFile[];
-    return normalizeJobFiles(
-      Array.isArray(parsed) && parsed.length ? parsed : fallback
-    );
+    if (!Array.isArray(parsed) || !parsed.length) return normalizeJobFiles(defaults);
+
+    const extras = parsed.filter((file) => !defaultNames.has(file.name));
+    return normalizeJobFiles([...defaults, ...extras]);
   } catch {
-    return normalizeJobFiles(fallback);
+    return normalizeJobFiles(defaults);
   }
 }
 
@@ -151,7 +156,6 @@ export function JobWorkflowDashboard({
   auditRefreshKey = 0,
   onPrint,
   onSavePatch,
-  onOpenFullEditor,
 }: JobWorkflowDashboardProps) {
   const pd = ensurePrintDetails(job);
   const extras = ensureWorkflowExtras(pd.workflowExtras, job);
@@ -161,6 +165,7 @@ export function JobWorkflowDashboard({
   const [showFileModal, setShowFileModal] = useState(false);
   const [notes, setNotes] = useState<string[]>([]);
   const [noteDraft, setNoteDraft] = useState("");
+  const [chatDrawerOpen, setChatDrawerOpen] = useState(false);
   const [files, setFiles] = useState<JobFile[]>([]);
   const [fileSort, setFileSort] = useState<JobFileSortMode>("recents");
   const [drawingChecklist, setDrawingChecklist] = useState<DrawingCheckState>(DEFAULT_DRAWING);
@@ -278,13 +283,6 @@ export function JobWorkflowDashboard({
     [files, fileSort]
   );
 
-  const statusClass =
-    job.status === "Complete"
-      ? "status-pill status-pill--delivered"
-      : job.status === "In Fabrication"
-        ? "status-pill status-pill--manufacturing"
-        : "status-pill status-pill--not-started";
-
   const systemNote = job.createdAt
     ? `Job created and added to the fabrication queue · ${formatCreatedDate(job.createdAt)}`
     : "Job created and added to the fabrication queue";
@@ -325,15 +323,6 @@ export function JobWorkflowDashboard({
           Back to Jobs
         </Link>
         <div className="flex flex-wrap items-center gap-1.5">
-          {onOpenFullEditor && (
-            <button
-              type="button"
-              onClick={onOpenFullEditor}
-              className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111827] shadow-sm transition-colors hover:border-orange-200 hover:bg-orange-50/50"
-            >
-              Full editor
-            </button>
-          )}
           <button
             type="button"
             onClick={onPrint}
@@ -363,44 +352,28 @@ export function JobWorkflowDashboard({
 
       <JobTimelineAnalytics job={job} drawingDoneCount={drawingDoneCount} />
 
-      <section className="mt-4 app-card">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="text-sm uppercase tracking-wide text-slate-400">{job.id}</p>
-            <h1 className="text-2xl font-semibold text-[#111827]">{job.projectName}</h1>
-            <p className="text-sm text-slate-600">{job.clientName}</p>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-500">
-              <Calendar className="h-4 w-4 text-orange-500" aria-hidden />
-              {formatDueLine(job)}
-            </p>
-          </div>
-          <span className={statusClass}>
-            {job.status === "Complete"
-              ? "Delivered"
-              : job.status === "In Fabrication"
-                ? "Manufacturing"
-                : "Not Started"}
-          </span>
-        </div>
-      </section>
+      {!chatDrawerOpen && (
+        <button
+          type="button"
+          onClick={() => setChatDrawerOpen(true)}
+          className="fixed right-0 top-[42%] z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-l-xl border border-r-0 border-[#E5E7EB] bg-white px-2 py-3 text-[10px] font-semibold uppercase tracking-wide text-[#111827] shadow-[-4px_0_16px_rgba(15,23,42,0.08)] transition-colors hover:border-orange-200 hover:bg-orange-50/80 print:hidden"
+          aria-label="Open director channel"
+        >
+          <MessageSquare className="h-4 w-4 text-[#F97316]" aria-hidden />
+          <span className="[writing-mode:vertical-rl] rotate-180">Director channel</span>
+        </button>
+      )}
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.45fr)] lg:items-stretch">
-        <JobProgramHistoryCard
-          job={job}
-          pd={pd}
-          onPrint={onPrint}
-          onOpenFullEditor={onOpenFullEditor}
-        />
-        <JobNotesChatSidebar
-          jobId={job.id}
-          systemNote={systemNote}
-          notes={notes}
-          noteDraft={noteDraft}
-          onNoteDraftChange={setNoteDraft}
-          onPostNote={postNote}
-          className="max-h-[380px]"
-        />
-      </div>
+      <JobNotesChatDrawer
+        open={chatDrawerOpen}
+        onClose={() => setChatDrawerOpen(false)}
+        jobId={job.id}
+        systemNote={systemNote}
+        notes={notes}
+        noteDraft={noteDraft}
+        onNoteDraftChange={setNoteDraft}
+        onPostNote={postNote}
+      />
 
       <JobWorkflowExtrasSection
         job={job}

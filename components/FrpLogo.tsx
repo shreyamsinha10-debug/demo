@@ -1,12 +1,15 @@
 import Image from "next/image";
 
-/** FRP brand lockup — official static mark from brand assets. */
+/** FRP brand lockup — trimmed asset with excess canvas padding removed. */
 
-const LOCKUP_SRC = "/frp-logo-lockup.png";
+const LOCKUP_SRC = "/frp-logo-lockup-trimmed.png";
+const LOCKUP_WIDTH = 573;
+const LOCKUP_HEIGHT = 258;
 
-const LOCKUP_HEIGHT = {
-  default: "h-9 sm:h-10",
-  header: "h-11 sm:h-12",
+const LOCKUP_CLASS = {
+  default: "h-14 w-auto shrink-0 sm:h-16",
+  header: "h-14 w-auto shrink-0 sm:h-16",
+  sidebar: "h-auto w-[56%] max-w-none origin-left",
 } as const;
 
 export function FrpLogo({
@@ -17,17 +20,18 @@ export function FrpLogo({
   className?: string;
   /** `lockup` = full mark + FRP / ENGINEERING. `icon` = mark only (cropped from lockup). */
   variant?: "icon" | "lockup";
-  /** `header` = slightly larger lockup for the top bar only. */
-  size?: "default" | "header";
+  /** `sidebar` = fills the nav rail width. */
+  size?: "default" | "header" | "sidebar";
 }) {
   if (variant === "lockup") {
     return (
       <Image
         src={LOCKUP_SRC}
         alt="FRP Engineering"
-        width={200}
-        height={48}
-        className={`w-auto shrink-0 object-contain object-left ${LOCKUP_HEIGHT[size]} ${className ?? ""}`}
+        width={LOCKUP_WIDTH}
+        height={LOCKUP_HEIGHT}
+        sizes={size === "sidebar" ? "256px" : "200px"}
+        className={`object-contain object-left ${LOCKUP_CLASS[size]} ${className ?? ""}`}
         priority
       />
     );

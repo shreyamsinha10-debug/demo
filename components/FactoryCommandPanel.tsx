@@ -51,13 +51,9 @@ export function FactoryCommandPanel({
       className={`flex w-full min-w-0 max-w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm max-lg:min-h-[min(22rem,50vh)] lg:grid lg:h-full lg:min-h-0 lg:grid-rows-[auto_minmax(0,1fr)_auto] ${
         compact ? "lg:max-h-full" : ""
       }`}
-      aria-label="Factory command"
     >
       <header className="shrink-0 border-b border-slate-100 px-3 pb-2 pt-3 lg:px-4 lg:pt-4">
-        <h2 className="text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
-          Factory Command
-        </h2>
-        <p className="text-sm text-slate-600 sm:text-base">
+        <p className="text-sm font-semibold text-slate-900 sm:text-base">
           Alerts &amp; next actions for today&apos;s shift
         </p>
       </header>

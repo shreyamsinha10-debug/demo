@@ -152,17 +152,8 @@ export function Dashboard() {
         />
 
         <div className="relative mx-auto flex w-full min-w-0 max-w-7xl flex-col px-4 py-2 sm:px-6 sm:py-2.5 lg:px-8">
-          <header className="mb-2">
-            <h1 className="text-sm font-semibold tracking-tight text-slate-900 sm:text-base">
-              Command Dashboard
-            </h1>
-            <p className="mt-0.5 text-[11px] text-slate-600">
-              Live fabrication operations overview
-            </p>
-          </header>
-
           {isManager && (
-            <section className="mb-2.5" aria-label="Command KPIs">
+            <section className="mb-2.5">
               <DashboardKpiCards />
             </section>
           )}
@@ -178,7 +169,6 @@ export function Dashboard() {
             <section className="flex h-full flex-col rounded-xl border border-slate-200 bg-white p-2.5 shadow-sm">
               <div className="border-b border-slate-100 pb-1.5">
                 <h2 className="text-sm font-semibold text-slate-900">Jobs Breakdown</h2>
-                <p className="mt-0.5 text-[11px] text-slate-500">Live distribution across all stages</p>
               </div>
               <div className="mt-1.5 grid items-center gap-2 sm:grid-cols-[156px_minmax(0,1fr)]">
                 <div className="relative mx-auto h-[98px] w-[98px]">

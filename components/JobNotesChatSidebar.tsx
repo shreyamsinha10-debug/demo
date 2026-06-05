@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { ArrowUp, Shield } from "lucide-react";
+import { ArrowUp, Shield, X } from "lucide-react";
 import { DEMO_DIRECTOR_CHAT, type DemoChatMessage } from "@/lib/jobNotesChatDemo";
 
 interface JobNotesChatSidebarProps {
@@ -11,6 +11,8 @@ interface JobNotesChatSidebarProps {
   noteDraft: string;
   onNoteDraftChange: (value: string) => void;
   onPostNote: () => void;
+  onClose?: () => void;
+  fillHeight?: boolean;
   className?: string;
 }
 
@@ -100,6 +102,8 @@ export function JobNotesChatSidebar({
   noteDraft,
   onNoteDraftChange,
   onPostNote,
+  onClose,
+  fillHeight = false,
   className = "",
 }: JobNotesChatSidebarProps) {
   const handleSubmit = useCallback(
@@ -128,17 +132,33 @@ export function JobNotesChatSidebar({
               {jobId} · Directors & leadership only
             </p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-medium text-slate-300">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
-            Active
-          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 text-[10px] font-medium text-slate-300">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" aria-hidden />
+              Active
+            </span>
+            {onClose ? (
+              <button
+                type="button"
+                onClick={onClose}
+                className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 text-slate-300 transition-colors hover:bg-white/10 hover:text-white"
+                aria-label="Close director channel"
+              >
+                <X className="h-3.5 w-3.5" aria-hidden />
+              </button>
+            ) : null}
+          </div>
         </div>
       </header>
 
-      <div className="relative min-h-0 flex-1 overflow-hidden">
+      <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(249,115,22,0.04),transparent)]" />
 
-        <div className="relative max-h-[200px] min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-3">
+        <div
+          className={`relative min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 py-3 ${
+            fillHeight ? "flex-1" : "max-h-[200px]"
+          }`}
+        >
           <div className="flex items-center gap-2">
             <span className="rounded-md border border-orange-200/50 bg-orange-50/80 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-orange-800/90">
               Preview thread

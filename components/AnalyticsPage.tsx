@@ -298,14 +298,14 @@ export function AnalyticsPage() {
         <div className="analytics-landing flex min-h-[calc(100dvh-8.75rem)] flex-col overflow-hidden px-4 py-3 sm:px-6 lg:px-8">
         <div className="mb-1.5 flex shrink-0 flex-wrap items-center justify-between gap-2">
           <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
-            <Link href="/" className="btn-ghost !px-3 !py-1.5 text-sm">
+            <Link
+              href="/"
+              className="btn-ghost !px-3 !py-1.5 text-sm"
+              aria-label="Back"
+            >
               <ArrowLeft className="h-4 w-4" aria-hidden />
-              Command
             </Link>
             <div className="min-w-0">
-              <p className="text-[10px] font-medium uppercase tracking-widest text-[#F59E0B]">
-                Operations Command
-              </p>
               <h1 className="text-lg font-semibold tracking-tight text-slate-900 sm:text-xl">
                 Analytics
                 {live && (

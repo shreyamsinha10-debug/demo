@@ -1,14 +1,12 @@
 "use client";
 
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
   CheckCircle2,
-  ChevronDown,
   Clock3,
-  MoreHorizontal,
   Plus,
   Workflow,
   X,
@@ -63,10 +61,12 @@ function getStageBadgeClass(status: Job["status"]): string {
 }
 
 export function JobsList({ jobs }: JobsListProps) {
-  const { isManager, isWorker } = usePersona();
+  const { isWorker } = usePersona();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(
+    () => searchParams.get("q") ?? ""
+  );
   const [statusFilter, setStatusFilter] = useState<JobStatus | "All">("All");
   const [stageGroupFilter, setStageGroupFilter] = useState<JobStageGroup | null>(
     () => parseStageGroupParam(searchParams.get("group"))
@@ -74,12 +74,12 @@ export function JobsList({ jobs }: JobsListProps) {
   const [resinFilter] = useState<ResinType | "All">("All");
   const [sortBy, setSortBy] = useState<JobSortOption>("created_desc");
   const [page, setPage] = useState(1);
-  const [expandedRowId, setExpandedRowId] = useState<string | null>(null);
   const [createJobOpen, setCreateJobOpen] = useState(false);
 
   useEffect(() => {
     const fromUrl = parseStageGroupParam(searchParams.get("group"));
     setStageGroupFilter(fromUrl);
+    setSearchQuery(searchParams.get("q") ?? "");
   }, [searchParams]);
 
   const filteredJobs = useMemo(() => {
@@ -99,11 +99,13 @@ export function JobsList({ jobs }: JobsListProps) {
       const matchesClientHint =
         !parsed.clientHint ||
         job.clientName.toLowerCase().includes(parsed.clientHint);
+      const contactName = (job.clientContactName ?? "").toLowerCase();
       const matchesSearch =
         !textQuery ||
         job.clientName.toLowerCase().includes(textQuery) ||
         job.projectName.toLowerCase().includes(textQuery) ||
-        job.id.toLowerCase().includes(textQuery);
+        job.id.toLowerCase().includes(textQuery) ||
+        contactName.includes(textQuery);
       return (
         matchesResin &&
         matchesStageGroup &&
@@ -153,14 +155,14 @@ export function JobsList({ jobs }: JobsListProps) {
 
     return [
       {
-        key: "delivered" as const,
-        label: "Delivered",
-        value: delivered,
-        pct: Math.round((delivered / total) * 100),
-        icon: CheckCircle2,
-        accent: "#10B981",
-        tint: "from-emerald-50 to-white",
-        line: [4, 6, 8, 10, 12, 14],
+        key: "not-started" as const,
+        label: "Not Started",
+        value: notStarted,
+        pct: Math.round((notStarted / total) * 100),
+        icon: Clock3,
+        accent: "#EF4444",
+        tint: "from-red-50 to-white",
+        line: [12, 11, 10, 9, 9, 8],
       },
       {
         key: "manufacturing" as const,
@@ -173,14 +175,14 @@ export function JobsList({ jobs }: JobsListProps) {
         line: [6, 7, 6, 8, 9, 10],
       },
       {
-        key: "not-started" as const,
-        label: "Not Started",
-        value: notStarted,
-        pct: Math.round((notStarted / total) * 100),
-        icon: Clock3,
-        accent: "#EF4444",
-        tint: "from-red-50 to-white",
-        line: [12, 11, 10, 9, 9, 8],
+        key: "delivered" as const,
+        label: "Delivered",
+        value: delivered,
+        pct: Math.round((delivered / total) * 100),
+        icon: CheckCircle2,
+        accent: "#10B981",
+        tint: "from-emerald-50 to-white",
+        line: [4, 6, 8, 10, 12, 14],
       },
     ];
   }, [jobs]);
@@ -216,10 +218,7 @@ export function JobsList({ jobs }: JobsListProps) {
 
   return (
     <div className={`space-y-4 ${isWorker ? "worker-ui" : ""}`}>
-      <header className="space-y-1">
-        <h1 className="text-xl font-semibold tracking-tight text-[#111827] sm:text-2xl">Jobs</h1>
-        <p className="text-sm text-slate-500">Fabrication programs and stage tracking</p>
-      </header>
+      <p className="text-sm text-slate-500">Fabrication programs and stage tracking</p>
 
       <CreateNewJobDrawer
         open={createJobOpen}
@@ -345,44 +344,35 @@ export function JobsList({ jobs }: JobsListProps) {
       )}
 
       {!isWorker && (
-        <section className="rounded-2xl border border-[#E5E7EB] bg-white p-3 shadow-[0_8px_20px_rgba(15,23,42,0.06)] sm:p-4">
-          <div className="grid grid-cols-1 gap-2 min-[480px]:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_auto] lg:items-center">
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by job, customer, or contact..."
-              className="h-[46px] min-w-0 rounded-full border border-[#E5E7EB] bg-[#F8FAFC] px-4 text-sm text-[#111827] outline-none placeholder:text-slate-400 focus:border-orange-300/45 focus:ring-2 focus:ring-orange-200/40 min-[480px]:col-span-2 lg:col-span-1"
-            />
-            <label className="inline-flex h-[46px] min-w-0 items-center justify-between rounded-full border border-[#E5E7EB] bg-white px-3 text-[11px] font-semibold tracking-wide text-[#111827] focus-within:border-orange-300/45 focus-within:ring-2 focus-within:ring-orange-200/40">
-              <span className="shrink-0">ALL STAGES</span>
-              <select
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value as JobStatus | "All");
-                  if (stageGroupFilter) clearStageGroupFilter();
-                }}
-                className="ml-2 min-w-0 max-w-36 truncate bg-transparent text-[11px] outline-none hover:text-[#EA580C]"
-                aria-label="Filter stage"
-              >
-                <option value="All">All</option>
-                <option value="Pending">Pending</option>
-                <option value="Awaiting Manager Approval">Approval</option>
-                <option value="Ready to Manufacture">Ready</option>
-                <option value="In Fabrication">Manufacturing</option>
-                <option value="Complete">Delivered</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              onClick={() => setCreateJobOpen(true)}
-              className="inline-flex h-[46px] w-full items-center justify-center gap-1.5 rounded-full bg-[#F97316] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#EA580C] lg:w-auto"
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          <label className="inline-flex h-[46px] min-w-0 items-center justify-between rounded-full border border-[#E5E7EB] bg-white px-3 text-[11px] font-semibold tracking-wide text-[#111827] focus-within:border-orange-300/45 focus-within:ring-2 focus-within:ring-orange-200/40">
+            <span className="shrink-0">ALL STAGES</span>
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value as JobStatus | "All");
+                if (stageGroupFilter) clearStageGroupFilter();
+              }}
+              className="ml-2 min-w-0 max-w-36 truncate bg-transparent text-[11px] outline-none hover:text-[#EA580C]"
+              aria-label="Filter stage"
             >
-              <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              NEW JOB
-            </button>
-          </div>
-        </section>
+              <option value="All">All</option>
+              <option value="Pending">Pending</option>
+              <option value="Awaiting Manager Approval">Approval</option>
+              <option value="Ready to Manufacture">Ready</option>
+              <option value="In Fabrication">Manufacturing</option>
+              <option value="Complete">Delivered</option>
+            </select>
+          </label>
+          <button
+            type="button"
+            onClick={() => setCreateJobOpen(true)}
+            className="inline-flex h-[46px] items-center justify-center gap-1.5 rounded-full bg-[#F97316] px-3 text-[11px] font-semibold text-white transition-colors hover:bg-[#EA580C]"
+          >
+            <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            NEW JOB
+          </button>
+        </div>
       )}
 
       {isWorker && sortedJobs.length > 0 && (
@@ -413,20 +403,8 @@ export function JobsList({ jobs }: JobsListProps) {
         </p>
       ) : (
         <>
-          <JobsTable
-            jobs={pagedJobs}
-            workerMode={isWorker}
-            showManagerActions={isManager}
-            expandedRowId={expandedRowId}
-            onToggleExpanded={(id) =>
-              setExpandedRowId((prev) => (prev === id ? null : id))
-            }
-          />
-          <JobsCards
-            jobs={pagedJobs}
-            workerMode={isWorker}
-            showManagerActions={isManager}
-          />
+          <JobsTable jobs={pagedJobs} workerMode={isWorker} />
+          <JobsCards jobs={pagedJobs} workerMode={isWorker} />
           <JobsPagination
             page={safePage}
             totalPages={pages}
@@ -448,96 +426,18 @@ const TH =
   "whitespace-nowrap px-3 py-3 text-[10px] font-semibold uppercase tracking-wide text-slate-500 align-middle";
 const TD = "px-3 py-3.5 align-middle text-xs text-slate-700";
 
-function JobRowActionsMenu({
-  jobId,
-  showEdit,
-}: {
-  jobId: string;
-  showEdit: boolean;
-}) {
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
-
-  const detailHref = `/jobs/${encodeURIComponent(jobId)}`;
-  const editHref = `${detailHref}?edit=1`;
-
-  return (
-    <div ref={rootRef} className="relative">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#E2E8F0] bg-white text-slate-500 transition-colors hover:border-[#BFDBFE] hover:bg-[#F8FAFC] hover:text-[#2563EB]"
-        aria-label={`Actions for ${jobId}`}
-        aria-expanded={open}
-        aria-haspopup="menu"
-      >
-        <MoreHorizontal className="h-4 w-4" aria-hidden />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 z-30 mt-1 min-w-38 overflow-hidden rounded-xl border border-[#E2E8F0] bg-white py-1 shadow-lg"
-        >
-          <button
-            type="button"
-            role="menuitem"
-            className="flex w-full px-3 py-2 text-left text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-            onClick={() => {
-              setOpen(false);
-              router.push(detailHref);
-            }}
-          >
-            Open
-          </button>
-          {showEdit && (
-            <button
-              type="button"
-              role="menuitem"
-              className="flex w-full px-3 py-2 text-left text-xs font-medium text-[#0F172A] transition-colors hover:bg-[#F8FAFC]"
-              onClick={() => {
-                setOpen(false);
-                router.push(editHref);
-              }}
-            >
-              Edit
-            </button>
-          )}
-        </div>
-      )}
-    </div>
-  );
-}
-
 function JobsTable({
   jobs,
   workerMode = false,
-  showManagerActions = false,
-  expandedRowId,
-  onToggleExpanded,
 }: {
   jobs: Job[];
   workerMode?: boolean;
-  showManagerActions?: boolean;
-  expandedRowId: string | null;
-  onToggleExpanded: (id: string) => void;
 }) {
+  const router = useRouter();
+
+  const openJobPage = (jobId: string) => {
+    router.push(`/jobs/${encodeURIComponent(jobId)}`);
+  };
   return (
     <div className="hidden min-w-0 overflow-hidden rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_8px_20px_rgba(15,23,42,0.06)] lg:block">
       <div className="max-h-[min(28rem,65vh)] overflow-auto">
@@ -546,19 +446,17 @@ function JobsTable({
       >
         {workerMode ? (
           <colgroup>
-            <col className="w-[18%]" />
-            <col className="w-[42%]" />
-            <col className="w-[20%]" />
-            <col className="w-[20%]" />
+            <col className="w-[22%]" />
+            <col className="w-[48%]" />
+            <col className="w-[30%]" />
           </colgroup>
         ) : (
           <colgroup>
+            <col className="w-[18%]" />
+            <col className="w-[28%]" />
             <col className="w-[17%]" />
-            <col className="w-[24%]" />
-            <col className="w-[15%]" />
-            <col className="w-[16%]" />
-            <col className="w-[16%]" />
-            <col className="w-[12%]" />
+            <col className="w-[18%]" />
+            <col className="w-[19%]" />
           </colgroup>
         )}
         <thead>
@@ -568,33 +466,26 @@ function JobsTable({
             {!workerMode && <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>CONTACT</th>}
             {!workerMode && <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>DUE DATE</th>}
             {!workerMode && <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>STAGE</th>}
-            <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-center`}>ACTIONS</th>
+            {workerMode && <th className={`sticky top-0 z-10 bg-[#F8FAFC] ${TH} text-left`}>DUE DATE</th>}
           </tr>
         </thead>
         <tbody>
-          {jobs.map((job, index) => {
-            const expanded = expandedRowId === job.id;
-            return (
-              <Fragment key={job.id}>
+          {jobs.map((job, index) => (
                 <tr
-                  className={`border-b border-[#E5E7EB] transition-colors duration-200 ease-in-out hover:bg-orange-50/35 ${getJobRowClass(job, index % 2 === 0 ? "white" : "slate")}`}
+                  key={job.id}
+                  role="link"
+                  tabIndex={0}
+                  onClick={() => openJobPage(job.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      openJobPage(job.id);
+                    }
+                  }}
+                  className={`cursor-pointer border-b border-[#E5E7EB] transition-colors duration-200 ease-in-out hover:bg-orange-50/35 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-300/60 focus-visible:ring-inset ${getJobRowClass(job, index % 2 === 0 ? "white" : "slate")}`}
                 >
                   <td className={`${TD} text-left`}>
-                    {workerMode ? (
-                      <span className="font-semibold text-slate-900">{job.id}</span>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => onToggleExpanded(job.id)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-slate-900 hover:text-blue-700"
-                      >
-                        <ChevronDown
-                          className={`h-4 w-4 text-slate-500 transition-transform ${expanded ? "rotate-180" : ""}`}
-                          aria-hidden
-                        />
-                        {job.id}
-                      </button>
-                    )}
+                    <span className="text-xs font-semibold text-slate-900">{job.id}</span>
                   </td>
                   <td className={`${TD} text-left`}>
                     <p className="truncate font-medium text-slate-900">{job.clientName}</p>
@@ -620,52 +511,8 @@ function JobsTable({
                     </td>
                   )}
                   {workerMode && <td className={`${TD} text-left tabular-nums`}>{formatDate(job.date)}</td>}
-                  <td className={`${TD} text-center`}>
-                    <div className="flex items-center justify-center">
-                      <JobRowActionsMenu
-                        jobId={job.id}
-                        showEdit={showManagerActions}
-                      />
-                    </div>
-                  </td>
                 </tr>
-                {expanded && !workerMode && (
-                  <tr className="bg-slate-50/70">
-                    <td colSpan={6} className="px-2.5 py-2">
-                      <div className="grid gap-2 rounded-lg border border-slate-200 bg-white p-3 text-xs sm:grid-cols-2 lg:grid-cols-4">
-                        <div>
-                          <p className="font-semibold uppercase tracking-wide text-slate-500">Est. Hours</p>
-                          <p className="mt-0.5 text-sm font-medium text-slate-900">
-                            {job.estimatedHours == null ? "Not set" : formatEstimatedHours(job.estimatedHours)}
-                          </p>
-                        </div>
-                        <div>
-                          <p className="font-semibold uppercase tracking-wide text-slate-500">Ready To Mfg</p>
-                          <div className="mt-1">
-                            <ReadyToManufactureIndicator job={job} />
-                          </div>
-                        </div>
-                        <div className="sm:col-span-2">
-                          <p className="font-semibold uppercase tracking-wide text-slate-500">Priority / Alerts</p>
-                          <div className="mt-1">
-                            <PriorityAlertsCell job={job} layout="inline" />
-                          </div>
-                        </div>
-                        <div>
-                          <p className="font-semibold uppercase tracking-wide text-slate-500">Date Created</p>
-                          <p className="mt-0.5 text-sm text-slate-700">{formatCreatedDate(job.createdAt)}</p>
-                        </div>
-                        <div>
-                          <p className="font-semibold uppercase tracking-wide text-slate-500">Resin</p>
-                          <p className="mt-0.5 text-sm text-slate-700">{job.resinType}</p>
-                        </div>
-                      </div>
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
-            );
-          })}
+          ))}
         </tbody>
       </table>
       </div>
@@ -676,11 +523,9 @@ function JobsTable({
 function JobsCards({
   jobs,
   workerMode = false,
-  showManagerActions = false,
 }: {
   jobs: Job[];
   workerMode?: boolean;
-  showManagerActions?: boolean;
 }) {
   return (
     <div
@@ -764,18 +609,8 @@ function JobsCards({
               <ReadyToManufactureIndicator job={job} />
             </div>
           )}
-          <div
-            className={`flex items-center gap-2 ${workerMode ? "mt-6" : "mt-4"}`}
-          >
-            <ViewDetailsLink
-              jobId={job.id}
-              fullWidth
-              workerMode={workerMode}
-              className={showManagerActions ? "flex-1" : ""}
-            />
-            {showManagerActions && !workerMode && (
-              <JobRowActionsMenu jobId={job.id} showEdit={showManagerActions} />
-            )}
+          <div className={workerMode ? "mt-6" : "mt-4"}>
+            <ViewDetailsLink jobId={job.id} fullWidth workerMode={workerMode} />
           </div>
         </article>
       ))}
