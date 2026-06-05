@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
 import { JobNotesChatSidebar } from "@/components/JobNotesChatSidebar";
+import { JobProgramHistoryCard } from "@/components/JobProgramHistoryCard";
 import { RaisedBySelect } from "@/components/RaisedBySelect";
 import { JobTimelineAnalytics } from "@/components/JobTimelineAnalytics";
 import { JobWorkflowExtrasSection } from "@/components/JobWorkflowExtrasSection";
@@ -383,13 +384,29 @@ export function JobWorkflowDashboard({
         </div>
       </section>
 
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.75fr)] lg:items-stretch">
+        <JobNotesChatSidebar
+          jobId={job.id}
+          systemNote={systemNote}
+          notes={notes}
+          noteDraft={noteDraft}
+          onNoteDraftChange={setNoteDraft}
+          onPostNote={postNote}
+          className="max-h-[380px]"
+        />
+        <JobProgramHistoryCard
+          job={job}
+          pd={pd}
+          onPrint={onPrint}
+          onOpenFullEditor={onOpenFullEditor}
+        />
+      </div>
+
       <JobWorkflowExtrasSection
         job={job}
         pd={pd}
         isSaving={isSaving}
         onSavePatch={onSavePatch}
-        onPrint={onPrint}
-        onOpenFullEditor={onOpenFullEditor}
         files={sortedFiles}
         fileSort={fileSort}
         onFileSortChange={setFileSort}
@@ -397,8 +414,7 @@ export function JobWorkflowDashboard({
         onDownloadFile={downloadDemoFile}
       />
 
-      <div className="mt-4 flex flex-col gap-4 xl:flex-row xl:items-start">
-        <div className="min-w-0 flex-1 space-y-4">
+      <div className="mt-4 space-y-4">
       <section className="grid gap-4 lg:grid-cols-3">
         <WidgetCard title="Customer Details" icon={User} onEdit={() => setShowCustomerModal(true)}>
           <CustomerRow icon={User} label="Contact" value={job.clientContactName || "—"} />
@@ -504,17 +520,6 @@ export function JobWorkflowDashboard({
           {saveError || "Saved. PDF export reflects updated fields."}
         </p>
       )}
-        </div>
-
-        <JobNotesChatSidebar
-          jobId={job.id}
-          systemNote={systemNote}
-          notes={notes}
-          noteDraft={noteDraft}
-          onNoteDraftChange={setNoteDraft}
-          onPostNote={postNote}
-          className="xl:sticky xl:top-4 xl:min-h-[calc(100dvh-2rem)] xl:max-h-[calc(100dvh-2rem)] xl:self-start"
-        />
       </div>
 
       <EditModal

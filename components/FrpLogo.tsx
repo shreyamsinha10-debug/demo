@@ -1,4 +1,4 @@
-/** FRP brand mark — static SVG (header) or animated GIF (sidebar). */
+/** FRP brand mark — static SVG lockup and icon. */
 
 const LOGO_BLOCKS = [
   { x: 2, y: 22, w: 7, h: 7, fill: "#F97316", rx: 1 },
@@ -28,33 +28,15 @@ function FrpLogoMarkStatic({ className = "h-9 w-9" }: { className?: string }) {
   );
 }
 
-/** Animated GIF from public/frp-logo.gif (sidebar — same as earlier build). */
-function FrpLogoMarkAnimated({ className = "h-10 w-10" }: { className?: string }) {
-  return (
-    <img
-      src="/frp-logo.gif"
-      alt=""
-      className={`shrink-0 object-contain ${className}`}
-      width={40}
-      height={40}
-      decoding="async"
-      aria-hidden
-    />
-  );
-}
-
 export function FrpLogo({
   className,
   variant = "icon",
-  animated = false,
 }: {
   className?: string;
   /** `lockup` = mark + FRP / ENGINEERING. `icon` = mark only. */
   variant?: "icon" | "lockup";
-  /** Sidebar: plays animated GIF. Header: leave false for static SVG. */
-  animated?: boolean;
 }) {
-  const markClass = animated ? "h-10 w-10" : "h-9 w-9";
+  const markClass = "h-9 w-9";
 
   if (variant === "lockup") {
     return (
@@ -62,11 +44,7 @@ export function FrpLogo({
         className={`flex shrink-0 items-center gap-2.5 ${className ?? ""}`}
         aria-label="FRP Engineering"
       >
-        {animated ? (
-          <FrpLogoMarkAnimated className={markClass} />
-        ) : (
-          <FrpLogoMarkStatic className={markClass} />
-        )}
+        <FrpLogoMarkStatic className={markClass} />
         <div className="leading-none">
           <span className="block text-base font-bold tracking-tight text-[#111827]">
             FRP
@@ -79,9 +57,5 @@ export function FrpLogo({
     );
   }
 
-  return animated ? (
-    <FrpLogoMarkAnimated className={className ?? markClass} />
-  ) : (
-    <FrpLogoMarkStatic className={className ?? markClass} />
-  );
+  return <FrpLogoMarkStatic className={className ?? markClass} />;
 }

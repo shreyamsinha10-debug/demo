@@ -19,7 +19,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           <aside className="hidden w-56 shrink-0 border-r border-slate-200 bg-white print:hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col">
             <div className="border-b border-slate-100 px-4 py-4">
               <Link href="/" className="block">
-                <FrpLogo variant="lockup" animated />
+                <FrpLogo variant="lockup" />
                 <p className="mt-2 text-xs text-slate-500">Fabrication OS</p>
               </Link>
             </div>
@@ -44,7 +44,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     onClick={() => setMobileSidebarOpen(false)}
                   >
                     <div>
-                      <FrpLogo variant="lockup" animated />
+                      <FrpLogo variant="lockup" />
                       <p className="mt-2 text-xs text-slate-500">Fabrication OS</p>
                     </div>
                   </Link>

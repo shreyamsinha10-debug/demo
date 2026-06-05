@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import {
   ClipboardList,
   FileText,
-  History,
   Pencil,
   Truck,
 } from "lucide-react";
@@ -35,8 +34,6 @@ interface JobWorkflowExtrasSectionProps {
   pd: JobCardPrintDetails;
   isSaving: boolean;
   onSavePatch: (patch: Partial<Job>) => Promise<void>;
-  onPrint: () => void;
-  onOpenFullEditor?: () => void;
   files: JobFileRecord[];
   fileSort: JobFileSortMode;
   onFileSortChange: (mode: JobFileSortMode) => void;
@@ -55,8 +52,6 @@ export function JobWorkflowExtrasSection({
   pd,
   isSaving,
   onSavePatch,
-  onPrint,
-  onOpenFullEditor,
   files,
   fileSort,
   onFileSortChange,
@@ -221,50 +216,6 @@ export function JobWorkflowExtrasSection({
 
   return (
     <>
-      <div className="mt-4 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-900">
-        <p className="font-semibold">Update job details &amp; materials below</p>
-        <p className="mt-0.5 text-orange-800/90">
-          Use each card&apos;s edit control or open the full job card editor for PDF fields.
-        </p>
-      </div>
-
-      <section className="mt-4 app-card lg:col-span-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
-            <History className="h-4 w-4 text-[#F97316]" />
-            Latest program identity history
-          </p>
-          <div className="flex flex-wrap items-center gap-1.5">
-            <button
-              type="button"
-              className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] font-semibold text-[#111827] shadow-sm transition-colors hover:border-orange-200 hover:bg-orange-50/50"
-              onClick={onPrint}
-            >
-              View job card (PDF)
-            </button>
-            {onOpenFullEditor && (
-              <button
-                type="button"
-                className="inline-flex items-center justify-center rounded-lg bg-[#F97316] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C]"
-                onClick={onOpenFullEditor}
-              >
-                Full editor
-              </button>
-            )}
-          </div>
-        </div>
-        <ul className="mt-3 max-h-36 space-y-1.5 overflow-y-auto text-sm text-slate-700">
-          {(extras.programHistory ?? []).map((line) => (
-            <li
-              key={line}
-              className="rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] px-3 py-2"
-            >
-              {line}
-            </li>
-          ))}
-        </ul>
-      </section>
-
       <section className="mt-4 grid gap-4 lg:grid-cols-3">
         <article className="app-card-interactive p-4">
           <p className="text-sm font-semibold text-[#111827]">Project requirements</p>
