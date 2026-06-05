@@ -357,10 +357,15 @@ export function JobWorkflowDashboard({
           type="button"
           onClick={() => setChatDrawerOpen(true)}
           className="fixed right-0 top-[42%] z-30 flex -translate-y-1/2 flex-col items-center gap-1 rounded-l-xl border border-r-0 border-[#E5E7EB] bg-white px-2 py-3 text-[10px] font-semibold uppercase tracking-wide text-[#111827] shadow-[-4px_0_16px_rgba(15,23,42,0.08)] transition-colors hover:border-orange-200 hover:bg-orange-50/80 print:hidden"
-          aria-label="Open director channel"
+          aria-label="Open chat"
         >
           <MessageSquare className="h-4 w-4 text-[#F97316]" aria-hidden />
-          <span className="[writing-mode:vertical-rl] rotate-180">Director channel</span>
+          <span className="flex flex-col items-center gap-0.5 text-[11px] font-bold leading-none text-[#111827]">
+            <span>C</span>
+            <span>H</span>
+            <span>A</span>
+            <span>T</span>
+          </span>
         </button>
       )}
 
