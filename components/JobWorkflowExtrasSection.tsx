@@ -26,6 +26,7 @@ import {
   SHIPMENT_METHOD_OPTIONS,
 } from "@/lib/jobWorkflowExtras";
 import { formatShortDate } from "@/lib/mockData";
+import type { JobUpdateAuditAction } from "@/lib/supabase/jobs-repository";
 import type { Job, JobCardPrintDetails, JobMaterialRow, JobWorkflowExtras } from "@/lib/types";
 import { getAssignableWorkers } from "@/lib/workers";
 
@@ -35,7 +36,7 @@ interface JobWorkflowExtrasSectionProps {
   isSaving: boolean;
   onSavePatch: (
     patch: Partial<Job>,
-    options?: { audit?: string; auditDetail?: string | null }
+    options?: { audit?: JobUpdateAuditAction; auditDetail?: string | null }
   ) => Promise<void>;
   files: JobFileRecord[];
   fileSort: JobFileSortMode;
