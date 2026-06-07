@@ -35,13 +35,23 @@ export const TIMELINE_STAGES: Array<{
   shortLabel: string;
 }> = [
   { id: "draft", title: "Draft", shortLabel: "Draft" },
-  { id: "design", title: "Design", shortLabel: "Design" },
+  { id: "design", title: "Drawing", shortLabel: "Drawing" },
   { id: "approval", title: "Approval", shortLabel: "Approval" },
   { id: "production", title: "Production", shortLabel: "Production" },
   { id: "qc", title: "QC", shortLabel: "QC" },
   { id: "dispatch", title: "Dispatch", shortLabel: "Dispatch" },
   { id: "completed", title: "Completed", shortLabel: "Done" },
 ];
+
+export interface TimelineSubStageView {
+  id: string;
+  title: string;
+  shortLabel: string;
+  state: "complete" | "active" | "upcoming";
+  completionPct: number;
+  /** Active sub-stage only, e.g. `4 D` */
+  durationLabel?: string;
+}
 
 export interface TimelineStageView {
   id: TimelineStageId;
@@ -53,6 +63,83 @@ export interface TimelineStageView {
   isCritical?: boolean;
   isDelayed?: boolean;
   isQcHold?: boolean;
+  subStages?: TimelineSubStageView[];
+}
+
+const SUB_STAGES_BY_PARENT: Partial<
+  Record<TimelineStageId, Array<{ id: string; title: string; shortLabel: string }>>
+> = {
+  design: [
+    { id: "scope", title: "Scoping", shortLabel: "Scope" },
+    { id: "cad", title: "CAD layout", shortLabel: "CAD" },
+    { id: "rev-a", title: "Rev A issue", shortLabel: "Rev A" },
+  ],
+  production: [
+    { id: "mould", title: "Mould prep", shortLabel: "Mould" },
+    { id: "layup", title: "Layup", shortLabel: "Layup" },
+    { id: "cure", title: "Cure & trim", shortLabel: "Cure" },
+  ],
+  qc: [
+    { id: "visual", title: "Visual inspect", shortLabel: "Visual" },
+    { id: "dimensional", title: "Dimensional", shortLabel: "Dim" },
+    { id: "signoff", title: "Sign-off", shortLabel: "Sign-off" },
+  ],
+};
+
+function buildSubStages(
+  parentId: TimelineStageId,
+  parentState: TimelineStageView["state"],
+  parentCompletionPct: number,
+  drawingDoneCount: number,
+  job: Job
+): TimelineSubStageView[] | undefined {
+  const defs = SUB_STAGES_BY_PARENT[parentId];
+  if (!defs?.length) return undefined;
+
+  let activeSubIndex = 0;
+  if (parentState === "complete") {
+    activeSubIndex = defs.length;
+  } else if (parentState === "active") {
+    if (parentId === "design") {
+      activeSubIndex = Math.min(defs.length - 1, drawingDoneCount);
+    } else if (parentId === "production") {
+      activeSubIndex = job.status === "In Fabrication" ? 1 : 0;
+    } else if (parentId === "qc") {
+      activeSubIndex = job.qaCompleted ? 2 : 0;
+    }
+  }
+
+  return defs.map((def, index) => {
+    const state: TimelineSubStageView["state"] =
+      parentState === "upcoming"
+        ? "upcoming"
+        : index < activeSubIndex
+          ? "complete"
+          : index === activeSubIndex && parentState === "active"
+            ? "active"
+            : parentState === "complete"
+              ? "complete"
+              : "upcoming";
+
+    let completionPct = 0;
+    if (state === "complete") completionPct = 100;
+    else if (state === "active") {
+      completionPct =
+        parentId === "design"
+          ? Math.min(95, 35 + drawingDoneCount * 20)
+          : Math.min(95, Math.round(parentCompletionPct * 0.85));
+    }
+
+    return {
+      id: def.id,
+      title: def.title,
+      shortLabel: def.shortLabel,
+      state,
+      completionPct,
+      durationLabel:
+        state === "active" ? `${Math.max(1, 2 + index)} D` : undefined,
+    };
+  });
 }
 
 export interface StageDetailInsight {
@@ -223,6 +310,7 @@ export function buildJobTimelineAnalytics(
       isCritical,
       isDelayed,
       isQcHold,
+      subStages: buildSubStages(stage.id, state, completionPct, drawingDoneCount, job),
     };
   });
 

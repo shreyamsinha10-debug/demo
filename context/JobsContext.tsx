@@ -29,7 +29,11 @@ interface JobsContextValue {
     jobs: Job[];
   }>;
   getJobById: (id: string) => Job | undefined;
-  updateJob: (job: Job, audit?: JobUpdateAuditAction) => Promise<Job>;
+  updateJob: (
+    job: Job,
+    audit?: JobUpdateAuditAction,
+    auditDetail?: string | null
+  ) => Promise<Job>;
 }
 
 const JobsContext = createContext<JobsContextValue | null>(null);
@@ -122,11 +126,19 @@ export function JobsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const updateJob = useCallback(
-    async (job: Job, audit?: JobUpdateAuditAction): Promise<Job> => {
+    async (
+      job: Job,
+      audit?: JobUpdateAuditAction,
+      auditDetail?: string | null
+    ): Promise<Job> => {
     const res = await fetch(`/api/jobs/${encodeURIComponent(job.id)}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ job, audit: audit ?? "job_card_saved" }),
+      body: JSON.stringify({
+        job,
+        audit: audit ?? "job_card_saved",
+        ...(auditDetail !== undefined ? { auditDetail } : {}),
+      }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));

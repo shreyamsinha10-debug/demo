@@ -43,6 +43,7 @@ import {
   jobStatuses,
   resinTypes,
 } from "@/lib/mockData";
+import type { JobUpdateAuditAction } from "@/lib/supabase/jobs-repository";
 import type { Job, JobPriority, JobStatus, ResinType } from "@/lib/types";
 import {
   getAssignableWorkers,
@@ -299,7 +300,10 @@ export function JobCard({ jobId }: JobCardProps) {
   const inputClass =
     "mt-1.5 w-full min-h-[44px] rounded-lg border border-slate-200 bg-white px-3 text-base font-medium text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20";
 
-  const handleSavePatch = async (patch: Partial<Job>) => {
+  const handleSavePatch = async (
+    patch: Partial<Job>,
+    options?: { audit?: JobUpdateAuditAction; auditDetail?: string | null }
+  ) => {
     setSaveError(null);
     setSaveSuccess(false);
     setIsSaving(true);
@@ -312,7 +316,11 @@ export function JobCard({ jobId }: JobCardProps) {
           ...patch,
         }),
       };
-      const saved = await updateJob(next, "job_card_saved");
+      const saved = await updateJob(
+        next,
+        options?.audit ?? "job_card_saved",
+        options?.auditDetail
+      );
       setJob(saved);
       setDraft(saved);
       setSaveSuccess(true);

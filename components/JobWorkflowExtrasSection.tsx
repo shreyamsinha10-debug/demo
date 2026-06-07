@@ -33,7 +33,10 @@ interface JobWorkflowExtrasSectionProps {
   job: Job;
   pd: JobCardPrintDetails;
   isSaving: boolean;
-  onSavePatch: (patch: Partial<Job>) => Promise<void>;
+  onSavePatch: (
+    patch: Partial<Job>,
+    options?: { audit?: string; auditDetail?: string | null }
+  ) => Promise<void>;
   files: JobFileRecord[];
   fileSort: JobFileSortMode;
   onFileSortChange: (mode: JobFileSortMode) => void;

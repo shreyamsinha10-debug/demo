@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, Search } from "lucide-react";
+import { Bell, Menu, Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AppProfileMenu } from "@/components/AppProfileMenu";
 
@@ -103,6 +103,14 @@ export function AppHeader({
               className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] py-1.5 pl-9 pr-3 text-sm text-[#111827] outline-none placeholder:text-slate-400 focus:border-orange-300/60 focus:ring-2 focus:ring-orange-200/40"
             />
           </label>
+          <button
+            type="button"
+            className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-slate-600 transition-colors hover:border-orange-200 hover:bg-orange-50/50 hover:text-orange-700"
+            aria-label="Notifications"
+          >
+            <Bell className="h-4 w-4" aria-hidden />
+            <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-white" />
+          </button>
           <AppProfileMenu />
         </div>
       </div>

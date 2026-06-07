@@ -69,11 +69,13 @@ export type JobUpdateAuditAction =
   | false
   | "job_card_saved"
   | "alert_cleared"
-  | "ai_estimate";
+  | "ai_estimate"
+  | "payment_updated";
 
 export async function updateJobInDb(
   job: Job,
-  audit: JobUpdateAuditAction = "job_card_saved"
+  audit: JobUpdateAuditAction = "job_card_saved",
+  auditDetail?: string | null
 ): Promise<Job> {
   const supabase = createSupabaseAdmin();
   const existing = await getJobByNumberFromDb(job.id);
@@ -97,7 +99,7 @@ export async function updateJobInDb(
         audit === "job_card_saved" && hadAlert && !hasAlert
           ? "alert_cleared"
           : audit;
-      await insertJobAuditEntry(job.id, action);
+      await insertJobAuditEntry(job.id, action, auditDetail);
     } catch (auditErr) {
       console.warn("[jobs] audit log insert skipped:", auditErr);
     }

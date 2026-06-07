@@ -33,6 +33,11 @@ export interface JobMaterialRow {
   availability: string;
 }
 
+export interface RequiredInventoryItem {
+  label: string;
+  qty: string;
+}
+
 /** Extended job-card fields (serialized in pack_dimensions JSON). */
 export interface JobWorkflowExtras {
   documentsRequired?: boolean;
@@ -54,6 +59,10 @@ export interface JobWorkflowExtras {
   additionalNotes?: string;
   resinMatQty?: string;
   fiberRollQty?: string;
+  requiredInventory?: RequiredInventoryItem[];
+  /** `true` = Yes, `false` = No, `null` = not set */
+  paymentReceived?: boolean | null;
+  paymentDueDate?: string;
 }
 
 export interface JobCardPrintDetails {

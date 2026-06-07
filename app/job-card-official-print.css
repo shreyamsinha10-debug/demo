@@ -139,48 +139,13 @@
   margin-bottom: 6px;
 }
 
-.official-jc-logo-layout {
-  width: auto;
+.official-jc-logo-img {
+  display: block;
+  width: 100%;
+  max-width: 112px;
+  height: auto;
   margin: 0 auto;
-  border-collapse: collapse;
-}
-
-.official-jc-logo-layout td {
-  border: none !important;
-  padding: 0 4px 0 0 !important;
-  vertical-align: middle !important;
-  background: #fff !important;
-}
-
-.official-jc-logo-mark-cell {
-  width: 44px;
-}
-
-.official-jc-logo-svg {
-  display: block;
-  width: 40px;
-  height: 40px;
-}
-
-.official-jc-logo-text-cell {
-  text-align: left;
-  white-space: nowrap;
-}
-
-.official-jc-logo-frp {
-  display: block;
-  font-weight: 800;
-  font-size: 12pt;
-  line-height: 1.05;
-  color: #000 !important;
-}
-
-.official-jc-logo-eng {
-  display: block;
-  font-size: 7.5pt;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: #000 !important;
+  object-fit: contain;
 }
 
 .official-jc-qa-table {
@@ -633,12 +598,11 @@
   }
 
   .official-jc-logo,
-  .official-jc-logo-layout,
-  .official-jc-logo-svg,
-  .official-jc-logo-frp,
-  .official-jc-logo-eng {
+  .official-jc-logo-img {
     visibility: visible !important;
     opacity: 1 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
 
   .official-jc-logo-cell {

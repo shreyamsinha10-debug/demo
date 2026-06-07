@@ -8,40 +8,18 @@ import {
 import type { OfficialJobCardData } from "@/lib/jobCardPrint";
 import type { Job } from "@/lib/types";
 
-function FrpLogoMark() {
-  return (
-    <svg
-      className="official-jc-logo-svg"
-      width="40"
-      height="40"
-      viewBox="0 0 40 40"
-      role="img"
-      aria-label="FRP Engineering logo"
-    >
-      <rect x="0" y="0" width="18" height="18" fill="#e85d04" />
-      <rect x="22" y="0" width="18" height="18" fill="#94a3b8" />
-      <rect x="0" y="22" width="18" height="18" fill="#64748b" />
-      <rect x="22" y="22" width="18" height="18" fill="#e85d04" />
-    </svg>
-  );
-}
+const FRP_LOGO_LOCKUP_SRC = "/frp-logo-lockup-trimmed.png";
 
 function FrpLogo() {
   return (
     <div className="official-jc-logo">
-      <table className="official-jc-logo-layout">
-        <tbody>
-          <tr>
-            <td className="official-jc-logo-mark-cell">
-              <FrpLogoMark />
-            </td>
-            <td className="official-jc-logo-text-cell">
-              <span className="official-jc-logo-frp">FRP</span>
-              <span className="official-jc-logo-eng">ENGINEERING</span>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+      <img
+        src={FRP_LOGO_LOCKUP_SRC}
+        alt="FRP Engineering"
+        width={573}
+        height={258}
+        className="official-jc-logo-img"
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   CircleCheckBig,
+  CircleDollarSign,
   MessageSquare,
   ClipboardList,
   Download,
@@ -14,6 +15,7 @@ import {
   Package,
   Pencil,
   Phone,
+  Plus,
   Settings,
   User,
 } from "lucide-react";
@@ -24,6 +26,7 @@ import { JobTimelineAnalytics } from "@/components/JobTimelineAnalytics";
 import { JobWorkflowExtrasSection } from "@/components/JobWorkflowExtrasSection";
 import { ensurePrintDetails } from "@/lib/jobCardFormDefaults";
 import {
+  DEFAULT_REQUIRED_INVENTORY,
   ensureWorkflowExtras,
   JOB_TYPE_OPTIONS,
 } from "@/lib/jobWorkflowExtras";
@@ -34,7 +37,8 @@ import {
   type JobFileSortMode,
 } from "@/lib/jobFilesSort";
 import { formatCreatedDate, formatShortDate, jobPriorities } from "@/lib/mockData";
-import type { Job, JobPriority } from "@/lib/types";
+import type { JobUpdateAuditAction } from "@/lib/supabase/jobs-repository";
+import type { Job, JobPriority, JobWorkflowExtras, RequiredInventoryItem } from "@/lib/types";
 import {
   getAssignableWorkers,
   getWorkerDisplayName,
@@ -48,7 +52,10 @@ interface JobWorkflowDashboardProps {
   saveSuccess?: boolean;
   auditRefreshKey?: number;
   onPrint: () => void;
-  onSavePatch: (patch: Partial<Job>) => Promise<void>;
+  onSavePatch: (
+    patch: Partial<Job>,
+    options?: { audit?: JobUpdateAuditAction; auditDetail?: string | null }
+  ) => Promise<void>;
 }
 
 const DRAWING_CHECKLIST = [
@@ -194,10 +201,9 @@ export function JobWorkflowDashboard({
     jobType: extras.jobType ?? JOB_TYPE_OPTIONS[0],
     projectedStartDate: extras.projectedStartDate ?? "",
   });
-  const [inventoryDraft, setInventoryDraft] = useState({
-    resinQty: extras.resinMatQty ?? "48",
-    fiberQty: extras.fiberRollQty ?? "6",
-  });
+  const [inventoryDraft, setInventoryDraft] = useState<RequiredInventoryItem[]>(
+    () => extras.requiredInventory ?? DEFAULT_REQUIRED_INVENTORY
+  );
 
   const assignableWorkers = getAssignableWorkers();
 
@@ -267,10 +273,9 @@ export function JobWorkflowDashboard({
       jobType: nextExtras.jobType ?? JOB_TYPE_OPTIONS[0],
       projectedStartDate: nextExtras.projectedStartDate ?? "",
     });
-    setInventoryDraft({
-      resinQty: nextExtras.resinMatQty ?? "48",
-      fiberQty: nextExtras.fiberRollQty ?? "6",
-    });
+    setInventoryDraft(
+      nextExtras.requiredInventory ?? DEFAULT_REQUIRED_INVENTORY
+    );
   }, [job]);
 
   const drawingDoneCount = useMemo(
@@ -310,6 +315,37 @@ export function JobWorkflowDashboard({
       [`${new Date().toLocaleTimeString()} ${noteDraft.trim()}`, ...prev].slice(0, 24)
     );
     setNoteDraft("");
+  };
+
+  const savePaymentExtras = (
+    nextExtras: JobWorkflowExtras,
+    auditDetail: string
+  ) => {
+    void onSavePatch(
+      {
+        printDetails: {
+          ...pd,
+          workflowExtras: nextExtras,
+        },
+      },
+      { audit: "payment_updated", auditDetail }
+    );
+  };
+
+  const handlePaymentReceivedChange = (value: boolean) => {
+    savePaymentExtras(
+      { ...extras, paymentReceived: value },
+      `Payment received: ${value ? "Yes" : "No"}`
+    );
+  };
+
+  const handlePaymentDueDateChange = (date: string) => {
+    savePaymentExtras(
+      { ...extras, paymentDueDate: date },
+      date
+        ? `Estimated payment due date: ${formatShortDate(date)}`
+        : "Estimated payment due date cleared"
+    );
   };
 
   return (
@@ -468,10 +504,50 @@ export function JobWorkflowDashboard({
         </WidgetCard>
 
         <WidgetCard title="Inventory" icon={Package} onEdit={() => setShowInventoryModal(true)}>
-          <p className="text-sm">Resin Mat / Qty {inventoryDraft.resinQty} / In stock</p>
-          <p className="text-sm text-amber-700">
-            Fiber Roll / Qty {inventoryDraft.fiberQty} / Low stock
-          </p>
+          <div className="space-y-1.5">
+            {inventoryDraft.map((item) => (
+              <p key={item.label} className="text-sm text-slate-700">
+                {item.label} · Qty {item.qty}
+              </p>
+            ))}
+          </div>
+        </WidgetCard>
+
+        <WidgetCard title="Payment Status" icon={CircleDollarSign}>
+          <fieldset className="mt-2 space-y-2">
+            <legend className="text-sm text-slate-700">Payment received</legend>
+            <div className="flex flex-wrap gap-3">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name={`payment-received-${job.id}`}
+                  checked={extras.paymentReceived === true}
+                  onChange={() => handlePaymentReceivedChange(true)}
+                  className="h-4 w-4 border-slate-300 text-orange-600 focus:ring-orange-300"
+                />
+                Yes
+              </label>
+              <label className="inline-flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="radio"
+                  name={`payment-received-${job.id}`}
+                  checked={extras.paymentReceived === false}
+                  onChange={() => handlePaymentReceivedChange(false)}
+                  className="h-4 w-4 border-slate-300 text-orange-600 focus:ring-orange-300"
+                />
+                No
+              </label>
+            </div>
+          </fieldset>
+          <label className="mt-3 block text-sm text-slate-700">
+            <span className="mb-1 block">Estimated due date for payment</span>
+            <input
+              type="date"
+              value={extras.paymentDueDate ?? ""}
+              onChange={(e) => handlePaymentDueDateChange(e.target.value)}
+              className="h-9 w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-sm text-[#111827] outline-none focus:border-orange-300/60 focus:ring-2 focus:ring-orange-200/40"
+            />
+          </label>
         </WidgetCard>
 
       </section>
@@ -661,10 +737,35 @@ export function JobWorkflowDashboard({
         </div>
       </EditModal>
 
-      <EditModal open={showInventoryModal} title="Inventory Editor" onClose={() => setShowInventoryModal(false)}>
+      <EditModal
+        open={showInventoryModal}
+        title="Required Inventory"
+        onClose={() => setShowInventoryModal(false)}
+        headerAction={
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-orange-200 hover:text-orange-700"
+            aria-label="Add inventory item"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden />
+            Add
+          </button>
+        }
+      >
         <div className="space-y-3">
-          <ModalField label="Resin Mat Qty" value={inventoryDraft.resinQty} onChange={(v) => setInventoryDraft((p) => ({ ...p, resinQty: v }))} type="number" />
-          <ModalField label="Fiber Roll Qty" value={inventoryDraft.fiberQty} onChange={(v) => setInventoryDraft((p) => ({ ...p, fiberQty: v }))} type="number" />
+          {inventoryDraft.map((item, index) => (
+            <ModalField
+              key={item.label}
+              label={item.label}
+              value={item.qty}
+              onChange={(qty) =>
+                setInventoryDraft((prev) =>
+                  prev.map((row, i) => (i === index ? { ...row, qty } : row))
+                )
+              }
+              type="number"
+            />
+          ))}
           <button
             className="btn-primary w-full"
             disabled={isSaving}
@@ -674,8 +775,7 @@ export function JobWorkflowDashboard({
                   ...pd,
                   workflowExtras: {
                     ...extras,
-                    resinMatQty: inventoryDraft.resinQty,
-                    fiberRollQty: inventoryDraft.fiberQty,
+                    requiredInventory: inventoryDraft,
                   },
                 },
               }).then(() => setShowInventoryModal(false))
@@ -831,25 +931,30 @@ function EditModal({
   title,
   onClose,
   children,
+  headerAction,
 }: {
   open: boolean;
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  headerAction?: React.ReactNode;
 }) {
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/25 p-4 backdrop-blur-sm">
       <div className="glass-panel w-full max-w-md rounded-2xl p-5">
-        <div className="mb-4 flex items-center justify-between">
-          <h3 className="text-lg font-semibold text-[#111827]">{title}</h3>
-          <button
-            type="button"
-            className="rounded-lg border border-[#E5E7EB] px-2 py-1 text-xs text-slate-600 hover:border-orange-200"
-            onClick={onClose}
-          >
-            Close
-          </button>
+        <div className="mb-4 flex items-center justify-between gap-2">
+          <h3 className="min-w-0 truncate text-lg font-semibold text-[#111827]">{title}</h3>
+          <div className="flex shrink-0 items-center gap-2">
+            {headerAction}
+            <button
+              type="button"
+              className="rounded-lg border border-[#E5E7EB] px-2 py-1 text-xs text-slate-600 hover:border-orange-200"
+              onClick={onClose}
+            >
+              Close
+            </button>
+          </div>
         </div>
         {children}
       </div>

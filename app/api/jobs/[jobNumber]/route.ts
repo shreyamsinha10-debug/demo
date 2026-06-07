@@ -32,11 +32,15 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
   let job: Job;
   let audit: JobUpdateAuditAction = "job_card_saved";
+  let auditDetail: string | null | undefined;
   try {
-    const raw = (await request.json()) as Job | { job: Job; audit?: JobUpdateAuditAction };
+    const raw = (await request.json()) as
+      | Job
+      | { job: Job; audit?: JobUpdateAuditAction; auditDetail?: string | null };
     if (raw && typeof raw === "object" && "job" in raw && raw.job) {
       job = raw.job;
       if (raw.audit !== undefined) audit = raw.audit;
+      if ("auditDetail" in raw) auditDetail = raw.auditDetail;
     } else {
       job = raw as Job;
     }
@@ -49,7 +53,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
   }
 
   try {
-    const saved = await updateJobInDb(job, audit);
+    const saved = await updateJobInDb(job, audit, auditDetail);
     return NextResponse.json({ job: saved });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Failed to update job";

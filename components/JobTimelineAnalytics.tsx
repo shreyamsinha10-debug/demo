@@ -6,6 +6,7 @@ import {
   Activity,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   FileEdit,
   Layers,
@@ -20,6 +21,7 @@ import {
   type JobTimelineAnalyticsData,
   type StageDetailInsight,
   type TimelineStageId,
+  type TimelineSubStageView,
 } from "@/lib/jobTimelineAnalytics";
 import type { Job } from "@/lib/types";
 
@@ -105,6 +107,77 @@ function DetailPanel({
   );
 }
 
+function MinorTimelineNode({ sub }: { sub: TimelineSubStageView }) {
+  const isActive = sub.state === "active";
+  const isComplete = sub.state === "complete";
+
+  return (
+    <div className="relative z-10 flex min-w-0 flex-1 flex-col items-center">
+      <div className="relative flex h-5 w-5 items-center justify-center" title={sub.title}>
+        {isActive ? (
+          <>
+            <span
+              className="absolute inset-0 rounded-full border-2 border-red-500"
+              aria-hidden
+            />
+            <span className="relative flex h-3 w-3 items-center justify-center rounded-full bg-red-500">
+              <span className="h-1 w-1 rounded-full bg-white" aria-hidden />
+            </span>
+          </>
+        ) : isComplete ? (
+          <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-400 bg-slate-400" />
+        ) : (
+          <span className="h-3.5 w-3.5 rounded-full border-2 border-slate-300 bg-white" />
+        )}
+      </div>
+      <p
+        className={`mt-2 text-center text-[11px] leading-tight ${
+          isActive ? "font-semibold text-slate-800" : "font-medium text-slate-600"
+        }`}
+      >
+        {sub.shortLabel}
+        {isActive && sub.durationLabel ? (
+          <span className="font-normal text-slate-500"> ({sub.durationLabel})</span>
+        ) : null}
+      </p>
+    </div>
+  );
+}
+
+function SubStageTimeline({ subStages }: { subStages: TimelineSubStageView[] }) {
+  const activeIndex = subStages.findIndex((sub) => sub.state === "active");
+  const lineFillPct =
+    activeIndex >= 0
+      ? (activeIndex / Math.max(1, subStages.length - 1)) * 100
+      : subStages.every((s) => s.state === "complete")
+        ? 100
+        : 0;
+
+  return (
+    <div
+      className="rounded-lg bg-[#E8ECF0]/90 px-5 py-3.5"
+      aria-label="Minor stage timeline"
+    >
+      <div className="relative">
+        <div
+          className="absolute left-4 right-4 top-[0.62rem] h-px bg-slate-400/80"
+          aria-hidden
+        />
+        <div
+          className="absolute left-4 top-[0.62rem] h-px bg-slate-600"
+          style={{ width: `calc((100% - 2rem) * ${lineFillPct / 100})` }}
+          aria-hidden
+        />
+        <div className="relative flex justify-between gap-2">
+          {subStages.map((sub) => (
+            <MinorTimelineNode key={sub.id} sub={sub} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function StageDetailContent({
   stage,
   detail,
@@ -113,6 +186,7 @@ function StageDetailContent({
   detail: StageDetailInsight;
 }) {
   return (
+    <>
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       <div>
         <dt className="text-[10px] font-semibold uppercase text-slate-500">Status</dt>
@@ -143,6 +217,15 @@ function StageDetailContent({
         <dd className="mt-0.5 text-slate-700">{detail.notes}</dd>
       </div>
     </dl>
+    {stage.subStages && stage.subStages.length > 0 && (
+      <div className="mt-3">
+        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+          Sub-stages
+        </p>
+        <SubStageTimeline subStages={stage.subStages} />
+      </div>
+    )}
+    </>
   );
 }
 
@@ -204,6 +287,17 @@ export function JobTimelineAnalytics({
   const progressDisplay = useAnimatedNumber(data.overallProgress, 700);
 
   const lineFillPct = (data.activeIndex / 6) * 100;
+
+  const focusedStage = useMemo(() => {
+    if (selected?.type === "stage") {
+      return data.stages.find((s) => s.id === selected.stageId);
+    }
+    return data.stages.find((s) => s.state === "active" && s.subStages?.length);
+  }, [data.stages, selected]);
+
+  const focusedStageIndex = focusedStage
+    ? data.stages.findIndex((s) => s.id === focusedStage.id)
+    : -1;
 
   const toggle = (key: DetailKey) => {
     setSelected((prev) => {
@@ -368,6 +462,24 @@ export function JobTimelineAnalytics({
               );
             })}
           </div>
+
+          {focusedStage?.subStages && focusedStage.subStages.length > 0 && (
+            <div className="relative mt-3">
+              {focusedStageIndex >= 0 && (
+                <div
+                  className="pointer-events-none absolute -top-3"
+                  style={{
+                    left: `calc(1.5rem + ${focusedStageIndex} * (100% - 3rem) / 6)`,
+                    transform: "translateX(-50%)",
+                  }}
+                  aria-hidden
+                >
+                  <ChevronDown className="h-4 w-4 text-slate-400" />
+                </div>
+              )}
+              <SubStageTimeline subStages={focusedStage.subStages} />
+            </div>
+          )}
         </div>
       </div>
 
