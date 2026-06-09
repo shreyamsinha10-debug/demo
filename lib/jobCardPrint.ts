@@ -51,11 +51,19 @@ export const STANDARD_CLIP_ROWS: JobCardClipRow[] = [
   { clip: "Box 25mm M clips", qty: "", packedBy: "" },
   { clip: "Box 38mm M clips", qty: "", packedBy: "" },
   { clip: "Compression clips", qty: "", packedBy: "" },
-  { clip: "W14 Clips", qty: "", packedBy: "" },
+  { clip: "38mm Square top plate", qty: "", packedBy: "" },
+  { clip: "50mm Square top plate", qty: "", packedBy: "" },
   { clip: "W30 Clips", qty: "", packedBy: "" },
-  { clip: "C clips 38mm", qty: "", packedBy: "" },
-  { clip: "Z clips 50mm", qty: "", packedBy: "" },
+  { clip: "W45 Clips", qty: "", packedBy: "" },
+  { clip: "W54 Clips", qty: "", packedBy: "" },
+  { clip: "Loose 25mm M clip", qty: "", packedBy: "" },
+  { clip: "Loose 38mm M clip", qty: "", packedBy: "" },
+  { clip: "Loose 50mm M clip", qty: "", packedBy: "" },
+  { clip: "C clips 25mm", qty: "", packedBy: "" },
+  { clip: "C Clips 38mm", qty: "", packedBy: "" },
   { clip: "OTHER:", qty: "", packedBy: "" },
+  { clip: "", qty: "", packedBy: "" },
+  { clip: "", qty: "", packedBy: "" },
 ];
 
 export const PHOTO_CHECKLIST_ROWS = [

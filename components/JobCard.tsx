@@ -25,7 +25,7 @@ import { JobWorkflowDashboard } from "@/components/JobWorkflowDashboard";
 import { JobQrCode } from "@/components/JobQrCode";
 import { PriorityAlertsCell } from "@/components/PriorityAlertsCell";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
-import { JobCardOfficialPrint } from "@/components/JobCardOfficialPrint";
+import { printJobCardPdf } from "@/lib/openJobCardPdfPrint";
 import { JobCardPrintDetailsForm } from "@/components/JobCardPrintDetailsForm";
 import { JobCardQuotientPanel } from "@/components/JobCardQuotientPanel";
 import { ensurePrintDetails } from "@/lib/jobCardFormDefaults";
@@ -77,6 +77,7 @@ export function JobCard({ jobId }: JobCardProps) {
   const [qaPhotoCaptured, setQaPhotoCaptured] = useState(false);
   const [auditRefreshKey, setAuditRefreshKey] = useState(0);
   const [saveSuccess, setSaveSuccess] = useState(false);
+  const [isExporting, setIsExporting] = useState(false);
 
   useEffect(() => {
     if (!sourceJob || isSaving) return;
@@ -182,10 +183,19 @@ export function JobCard({ jobId }: JobCardProps) {
 
   const jobNumber = job.id.replace("JOB-", "");
   const display = isEditing ? draft : job;
-  const printJob = { ...job, printDetails: ensurePrintDetails(job) };
   const assignableWorkers = getAssignableWorkers();
 
-  const handlePrint = () => window.print();
+  const handlePrint = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      await printJobCardPdf(job.id);
+    } catch {
+      setSaveError("Could not open job card PDF. Please try again.");
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaveError(null);
@@ -372,6 +382,7 @@ export function JobCard({ jobId }: JobCardProps) {
         <JobWorkflowDashboard
           job={display}
           isSaving={isSaving}
+          isExporting={isExporting}
           saveError={saveError}
           saveSuccess={saveSuccess}
           auditRefreshKey={auditRefreshKey}
@@ -495,10 +506,12 @@ export function JobCard({ jobId }: JobCardProps) {
                       <button
                         type="button"
                         onClick={handlePrint}
-                        className="btn-primary min-h-[48px] w-full flex-1 justify-center"
+                        disabled={isExporting}
+                        aria-busy={isExporting}
+                        className="btn-primary min-h-[48px] w-full flex-1 justify-center disabled:cursor-wait disabled:opacity-80"
                       >
                         <Download className="h-5 w-5" aria-hidden />
-                        Download PDF
+                        {isExporting ? "Exporting…" : "Download PDF"}
                       </button>
                     </div>
                   )}
@@ -866,15 +879,7 @@ export function JobCard({ jobId }: JobCardProps) {
 
           </div>
 
-          <JobCardOfficialPrint job={display} className="no-print" />
         </article>
-      </div>
-
-      <div
-        id="job-official-print-only"
-        className="hidden print:block print:overflow-visible print:max-h-none"
-      >
-        <JobCardOfficialPrint job={printJob} />
       </div>
     </main>
   );

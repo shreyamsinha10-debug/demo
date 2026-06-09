@@ -354,7 +354,7 @@ export function JobCardPrintDetailsForm({
           </thead>
           <tbody>
             {pd.clipRows?.map((row, index) => (
-              <tr key={row.clip}>
+              <tr key={`clip-row-${index}`}>
                 <td className="border border-slate-200 px-2 py-1 text-slate-800">
                   {row.clip}
                 </td>

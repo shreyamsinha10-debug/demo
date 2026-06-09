@@ -9,6 +9,7 @@ import {
   MessageSquare,
   ClipboardList,
   Download,
+  Loader2,
   History,
   Mail,
   MapPin,
@@ -49,6 +50,7 @@ import {
 interface JobWorkflowDashboardProps {
   job: Job;
   isSaving: boolean;
+  isExporting?: boolean;
   saveError: string | null;
   saveSuccess?: boolean;
   auditRefreshKey?: number;
@@ -159,6 +161,7 @@ function downloadDemoFile(fileName: string) {
 export function JobWorkflowDashboard({
   job,
   isSaving,
+  isExporting = false,
   saveError,
   saveSuccess,
   auditRefreshKey = 0,
@@ -380,10 +383,16 @@ export function JobWorkflowDashboard({
           <button
             type="button"
             onClick={onPrint}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F97316] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C]"
+            disabled={isExporting}
+            aria-busy={isExporting}
+            className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#F97316] px-2.5 py-1.5 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-[#EA580C] disabled:cursor-wait disabled:opacity-80"
           >
-            <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            Export PDF
+            {isExporting ? (
+              <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden />
+            ) : (
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            )}
+            {isExporting ? "Exporting…" : "Export PDF"}
           </button>
           <button
             type="button"
@@ -788,6 +797,9 @@ export function JobWorkflowDashboard({
             type="button"
             className="inline-flex items-center gap-1 rounded-lg border border-[#E5E7EB] px-2.5 py-1 text-xs font-medium text-slate-600 hover:border-orange-200 hover:text-orange-700"
             aria-label="Add inventory item"
+            onClick={() =>
+              setInventoryDraft((prev) => [...prev, { label: "", qty: "" }])
+            }
           >
             <Plus className="h-3.5 w-3.5" aria-hidden />
             Add
@@ -796,17 +808,45 @@ export function JobWorkflowDashboard({
       >
         <div className="space-y-3">
           {inventoryDraft.map((item, index) => (
-            <ModalField
-              key={item.label}
-              label={item.label}
-              value={item.qty}
-              onChange={(qty) =>
-                setInventoryDraft((prev) =>
-                  prev.map((row, i) => (i === index ? { ...row, qty } : row))
-                )
-              }
-              type="number"
-            />
+            <div key={`inv-${index}`} className="space-y-2">
+              {!item.label.trim() ? (
+                <>
+                  <ModalField
+                    label="Description"
+                    value={item.label}
+                    onChange={(label) =>
+                      setInventoryDraft((prev) =>
+                        prev.map((row, i) =>
+                          i === index ? { ...row, label } : row
+                        )
+                      )
+                    }
+                    placeholder="e.g. Profiles | Channel | 254x70 | IsoFR"
+                  />
+                  <ModalField
+                    label="Quantity"
+                    value={item.qty}
+                    onChange={(qty) =>
+                      setInventoryDraft((prev) =>
+                        prev.map((row, i) => (i === index ? { ...row, qty } : row))
+                      )
+                    }
+                    type="number"
+                  />
+                </>
+              ) : (
+                <ModalField
+                  label={item.label}
+                  value={item.qty}
+                  onChange={(qty) =>
+                    setInventoryDraft((prev) =>
+                      prev.map((row, i) => (i === index ? { ...row, qty } : row))
+                    )
+                  }
+                  type="number"
+                />
+              )}
+            </div>
           ))}
           <button
             className="btn-primary w-full"
@@ -817,7 +857,9 @@ export function JobWorkflowDashboard({
                   ...pd,
                   workflowExtras: {
                     ...extras,
-                    requiredInventory: inventoryDraft,
+                    requiredInventory: inventoryDraft.filter(
+                      (item) => item.label.trim() || item.qty.trim()
+                    ),
                   },
                 },
               }).then(() => setShowInventoryModal(false))
@@ -949,11 +991,13 @@ function ModalField({
   value,
   onChange,
   type = "text",
+  placeholder,
 }: {
   label: string;
   value: string;
   onChange: (value: string) => void;
   type?: string;
+  placeholder?: string;
 }) {
   return (
     <label className="block text-sm font-medium text-slate-700">
@@ -961,6 +1005,7 @@ function ModalField({
       <input
         type={type}
         value={value}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
         className="mt-1 w-full rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-sm text-[#111827] outline-none focus:border-orange-300"
       />

@@ -187,8 +187,8 @@ function OfficialPage1({ data }: { data: OfficialJobCardData }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {data.clipRows.map((row) => (
-                    <tr key={row.clip}>
+                  {data.clipRows.map((row, index) => (
+                    <tr key={`clip-row-${index}`}>
                       <td>{row.clip}</td>
                       <td>{row.qty}</td>
                       <td>{row.packedBy}</td>
