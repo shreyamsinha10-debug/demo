@@ -164,7 +164,7 @@ export function buildOfficialJobCardData(
     colour: pd?.colour ?? "",
     finish: pd?.finish ?? "",
     clipRows,
-    notes: [job.alert, job.manualInstructions].filter(Boolean).join("\n\n"),
+    notes: pd?.workflowExtras?.jobCardNotes?.trim() ?? "",
     deliveryInstructions:
       pd?.deliveryInstructions ??
       (job.installRequired

@@ -102,6 +102,7 @@ export function ensureWorkflowExtras(
         : DEFAULT_REQUIRED_INVENTORY.map((item) => ({ ...item })),
     paymentReceived: raw?.paymentReceived ?? null,
     paymentDueDate: raw?.paymentDueDate ?? "",
+    jobCardNotes: raw?.jobCardNotes ?? "",
   };
 }
 

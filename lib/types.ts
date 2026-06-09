@@ -60,6 +60,7 @@ export interface JobWorkflowExtras {
   resinMatQty?: string;
   fiberRollQty?: string;
   requiredInventory?: RequiredInventoryItem[];
+  jobCardNotes?: string;
   /** `true` = Yes, `false` = No, `null` = not set */
   paymentReceived?: boolean | null;
   paymentDueDate?: string;

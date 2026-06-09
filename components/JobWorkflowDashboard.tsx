@@ -17,6 +17,7 @@ import {
   Phone,
   Plus,
   Settings,
+  StickyNote,
   User,
 } from "lucide-react";
 import { ActivityAuditTrail } from "@/components/ActivityAuditTrail";
@@ -204,6 +205,7 @@ export function JobWorkflowDashboard({
   const [inventoryDraft, setInventoryDraft] = useState<RequiredInventoryItem[]>(
     () => extras.requiredInventory ?? DEFAULT_REQUIRED_INVENTORY
   );
+  const [jobCardNotesDraft, setJobCardNotesDraft] = useState(extras.jobCardNotes ?? "");
 
   const assignableWorkers = getAssignableWorkers();
 
@@ -276,6 +278,7 @@ export function JobWorkflowDashboard({
     setInventoryDraft(
       nextExtras.requiredInventory ?? DEFAULT_REQUIRED_INVENTORY
     );
+    setJobCardNotesDraft(nextExtras.jobCardNotes ?? "");
   }, [job]);
 
   const drawingDoneCount = useMemo(
@@ -346,6 +349,21 @@ export function JobWorkflowDashboard({
         ? `Estimated payment due date: ${formatShortDate(date)}`
         : "Estimated payment due date cleared"
     );
+  };
+
+  const jobCardNotesDirty = jobCardNotesDraft !== (extras.jobCardNotes ?? "");
+
+  const saveJobCardNotes = () => {
+    if (!jobCardNotesDirty) return;
+    void onSavePatch({
+      printDetails: {
+        ...pd,
+        workflowExtras: {
+          ...extras,
+          jobCardNotes: jobCardNotesDraft,
+        },
+      },
+    });
   };
 
   return (
@@ -550,6 +568,30 @@ export function JobWorkflowDashboard({
           </label>
         </WidgetCard>
 
+      </section>
+
+      <section className="app-card p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-2 text-sm font-semibold text-[#111827]">
+            <StickyNote className="h-4 w-4 text-[#F97316]" aria-hidden />
+            Job Card Notes
+          </p>
+          <button
+            type="button"
+            className="inline-flex items-center rounded-lg border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orange-700 transition-colors hover:bg-orange-100 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={saveJobCardNotes}
+            disabled={isSaving || !jobCardNotesDirty}
+          >
+            {isSaving ? "Saving…" : "Save notes"}
+          </button>
+        </div>
+        <textarea
+          value={jobCardNotesDraft}
+          onChange={(e) => setJobCardNotesDraft(e.target.value)}
+          rows={5}
+          placeholder="Add notes for this job card…"
+          className="mt-3 min-h-[8rem] w-full resize-y rounded-lg border border-[#E5E7EB] bg-[#FAFBFC] px-3 py-2.5 text-sm leading-relaxed text-[#111827] outline-none placeholder:text-slate-400 focus:border-orange-300/60 focus:bg-white focus:ring-2 focus:ring-orange-200/40"
+        />
       </section>
 
       <section>
