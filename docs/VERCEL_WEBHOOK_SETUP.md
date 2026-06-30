@@ -99,7 +99,7 @@ Open:
 https://frp-demo-app.vercel.app/api/webhooks/quotient
 ```
 
-**Expected:** JSON with `"service": "FRP Engineering Quotient Webhook"`.
+**Expected:** JSON with `"service": "BMSMan Quotient Webhook"`.
 
 | Result | Action |
 |--------|--------|

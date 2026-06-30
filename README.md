@@ -1,6 +1,6 @@
-# FRP Engineering — Fabrication Jobs Prototype
+# BMSMan — Fabrication Jobs Prototype
 
-Enterprise-grade demo for **FRP Engineering** (fibre reinforced plastic: gratings, handrails, walkways).
+Enterprise-grade demo for fabrication job management (gratings, handrails, walkways).
 
 ## Quick Start
 

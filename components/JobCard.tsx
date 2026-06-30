@@ -455,7 +455,6 @@ export function JobCard({ jobId }: JobCardProps) {
                 <p className="text-sm font-medium uppercase tracking-widest text-blue-600 print:text-slate-700">
                   Factory Job Card
                 </p>
-                <p className="text-sm text-slate-500">FRP Engineering</p>
                 <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl">
                   Job #{jobNumber}
                 </h1>

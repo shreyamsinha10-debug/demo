@@ -12,7 +12,7 @@ import { createClient } from "@supabase/supabase-js";
 import {
   DEMO_QUOTES,
   demoQuoteEventSequence,
-  frpQuotientPayload,
+  quotientDemoPayload,
 } from "../lib/quotient/demo-payloads";
 
 function loadEnvLocal() {
@@ -80,7 +80,7 @@ async function replayQuote(demo: (typeof DEMO_QUOTES)[0]) {
     const questionText =
       event_name === "customer_question" ? demo.questions[qIndex++] : undefined;
 
-    const payload = frpQuotientPayload(demo, event_name, questionText);
+    const payload = quotientDemoPayload(demo, event_name, questionText);
 
     const { data: inserted, error } = await supabase
       .from("quote_events_history")

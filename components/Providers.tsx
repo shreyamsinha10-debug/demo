@@ -4,7 +4,6 @@ import { Suspense, useState } from "react";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { AppHeader } from "@/components/AppHeader";
-import { FrpLogo } from "@/components/FrpLogo";
 import { AppNav } from "@/components/AppNav";
 import { JobsProvider } from "@/context/JobsContext";
 import { PersonaProvider } from "@/context/PersonaContext";
@@ -18,8 +17,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
         <div className="flex min-h-dvh min-w-0 overflow-x-hidden bg-slate-50 print:min-h-0 print:overflow-visible">
           <aside className="hidden w-64 shrink-0 border-r border-slate-200 bg-white print:hidden lg:fixed lg:inset-y-0 lg:left-0 lg:flex lg:flex-col">
             <div className="border-b border-slate-100 px-2.5 py-2.5">
-              <Link href="/" className="block w-full">
-                <FrpLogo variant="lockup" size="sidebar" />
+              <Link
+                href="/"
+                className="block px-1 text-lg font-bold tracking-tight text-slate-900"
+              >
+                BMSMan
               </Link>
             </div>
             <div className="flex-1 overflow-y-auto px-3 py-3">
@@ -42,7 +44,9 @@ export function Providers({ children }: { children: React.ReactNode }) {
                     className="block min-w-0 flex-1 pr-2"
                     onClick={() => setMobileSidebarOpen(false)}
                   >
-                    <FrpLogo variant="lockup" size="sidebar" />
+                    <span className="text-lg font-bold tracking-tight text-slate-900">
+                      BMSMan
+                    </span>
                   </Link>
                   <button
                     type="button"

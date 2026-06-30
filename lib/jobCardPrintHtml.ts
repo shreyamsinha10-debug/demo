@@ -57,12 +57,6 @@ export function buildJobCardPrintHtml(
 ): string {
   let html = loadPdfTemplate();
 
-  const logoSrc = "/frp-logo-lockup-trimmed.png";
-  html = html.replace(
-    "./public/frp-logo-lockup-trimmed.png",
-    logoSrc
-  );
-
   const values = officialDataToFieldValues(data);
   for (const [id, value] of Object.entries(values)) {
     html = fillDataJc(html, id, value);

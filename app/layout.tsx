@@ -4,9 +4,8 @@ import { Providers } from "@/components/Providers";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "FRP Engineering — Fabrication Intelligence",
-  description:
-    "Enterprise fibre reinforced plastic fabrication management platform",
+  title: "BMSMan — Fabrication Intelligence",
+  description: "Enterprise fabrication management platform",
 };
 
 export default function RootLayout({

@@ -8,22 +8,6 @@ import {
 import type { OfficialJobCardData } from "@/lib/jobCardPrint";
 import type { Job } from "@/lib/types";
 
-const FRP_LOGO_LOCKUP_SRC = "/frp-logo-lockup-trimmed.png";
-
-function FrpLogo() {
-  return (
-    <div className="official-jc-logo">
-      <img
-        src={FRP_LOGO_LOCKUP_SRC}
-        alt="FRP Engineering"
-        width={573}
-        height={258}
-        className="official-jc-logo-img"
-      />
-    </div>
-  );
-}
-
 function LabelValue({
   label,
   value,
@@ -110,7 +94,6 @@ function OfficialPage1({ data }: { data: OfficialJobCardData }) {
               </table>
             </td>
             <td className="official-jc-block official-jc-logo-cell" valign="top">
-              <FrpLogo />
               <table className="official-jc-qa-table">
                 <thead>
                   <tr>
