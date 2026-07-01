@@ -1,4 +1,4 @@
-# Quotient field mapping (BMSMan)
+# Quotient field mapping (FRP Engineering)
 
 Quotient webhook field names are used on the **Quotes** tab and in read-only blocks on Quotient-linked job cards. **Jobs** remain the official factory PDF job card (editable layout unchanged).
 

@@ -73,7 +73,7 @@ export function dbRowToJob(row: DbJobRow): Job {
     purchaseOrderNo: parsed.purchaseOrderNo ?? "",
     contactPhone: parsed.contactPhone ?? "",
     contactEmail: parsed.contactEmail ?? "",
-    transport: parsed.transport ?? "In-house delivery",
+    transport: parsed.transport ?? "FRP Engineering",
     transportCompany: row.transport_company ?? "",
     freightAccount: row.freight_account_number ?? "",
     consignmentNote: row.consignment_note_number ?? "",

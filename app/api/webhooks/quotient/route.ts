@@ -64,7 +64,7 @@ export async function POST(request: Request) {
 
 export async function GET() {
   return NextResponse.json({
-    service: "BMSMan Quotient Webhook",
+    service: "FRP Engineering Quotient Webhook",
     phase_1: "POST — archive raw_payload → 200 OK immediately",
     phase_2: "PostgreSQL AFTER INSERT trigger — process_quotient_webhook_payload()",
     auth: "Authorization: Bearer <QUOTIENT_WEBHOOK_SECRET> or x-webhook-secret",

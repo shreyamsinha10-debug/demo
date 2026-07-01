@@ -171,7 +171,7 @@ export const JOB_CARD_PDF_FIELD_MAP: JobCardPdfFieldDef[] = [
     storage: { kind: "json", path: "transport", column: "pack_dimensions" },
     editableInApp: true,
     wired: true,
-    notes: "No dedicated DB column; defaults to In-house delivery.",
+    notes: "No dedicated DB column; defaults to FRP Engineering.",
   },
   {
     id: "transportCompany",

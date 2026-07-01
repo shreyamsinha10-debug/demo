@@ -1,5 +1,5 @@
 -- =============================================================================
--- BMSMan — Directors ("Raised by") setup
+-- FRP Engineering — Directors ("Raised by") setup
 -- Run this entire script in Supabase → SQL Editor (safe to re-run).
 -- =============================================================================
 

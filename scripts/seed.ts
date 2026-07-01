@@ -267,7 +267,7 @@ const INVENTORY = [
   {
     sku_code: "HR-ASSY-STD",
     product_group: "Structural Profiles",
-    description_1: "Handrail stanchion kit",
+    description_1: "FRP handrail stanchion kit",
     description_2: "VEFR standard",
     description_3: "1.1m height",
     description_4: "",
@@ -439,9 +439,9 @@ function buildJobRow(seq: number, floorSlot: number) {
     assigned_worker_name,
     customer_name: faker.helpers.arrayElement(CLIENTS),
     project_name: faker.helpers.arrayElement([
-      "Custom walkway platform — 38x38 VEFR Charcoal",
+      "Custom FRP walkway platform — 38x38 VEFR Charcoal",
       "Moulded grating cut-to-size — 25mm yellow IsoFR",
-      "Handrail assembly — tread and midrail",
+      "FRP handrail assembly — tread and midrail",
       "Chemical bund grating — 38mm VEFR",
       "Pump pad surround — green moulded panels",
     ]),
@@ -532,7 +532,7 @@ async function seedJobs() {
 }
 
 async function main() {
-  console.log("BMSMan — industrial seed\n");
+  console.log("FRP Engineering — industrial seed\n");
   await seedStaff();
   await seedInventory();
   await seedJobs();

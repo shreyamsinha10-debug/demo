@@ -1,5 +1,5 @@
 """
-Extract every visible header + notice border from the job card PDF scan.
+Extract every visible header + notice border from the FRP job card PDF scan.
 Outputs lib/job-card-header-blueprint.json with hardcoded pixel values @ 953px width.
 """
 from __future__ import annotations

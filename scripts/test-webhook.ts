@@ -8,7 +8,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import {
   DEMO_QUOTES,
   demoQuoteEventSequence,
-  quotientDemoPayload,
+  frpQuotientPayload,
 } from "../lib/quotient/demo-payloads";
 
 function loadEnvLocal() {
@@ -119,7 +119,7 @@ async function main() {
     questionText?: string,
     note?: string
   ) {
-    const payload = quotientDemoPayload(demo, event_name, questionText);
+    const payload = frpQuotientPayload(demo, event_name, questionText);
     const { res, ms, body, ok } = await postPayload(demo.id, payload);
     let status: string | undefined;
     if (ok) {

@@ -84,7 +84,7 @@ const DEFAULT_DRAWING: DrawingCheckState = {
 type JobFile = JobFileRecord;
 
 function loadDrawingChecklist(jobId: string): DrawingCheckState {
-  const raw = window.localStorage.getItem(`bmsman-drawing-${jobId}`);
+  const raw = window.localStorage.getItem(`frp-drawing-${jobId}`);
   if (!raw) return { ...DEFAULT_DRAWING };
   try {
     return { ...DEFAULT_DRAWING, ...(JSON.parse(raw) as DrawingCheckState) };
@@ -131,7 +131,7 @@ function defaultDemoFiles(job: Job): JobFile[] {
 function loadFiles(job: Job): JobFile[] {
   const defaults = defaultDemoFiles(job);
   const defaultNames = new Set(defaults.map((file) => file.name));
-  const raw = window.localStorage.getItem(`bmsman-files-${job.id}`);
+  const raw = window.localStorage.getItem(`frp-files-${job.id}`);
 
   if (!raw) return normalizeJobFiles(defaults);
 
@@ -215,7 +215,7 @@ export function JobWorkflowDashboard({
   useEffect(() => {
     setFiles(loadFiles(job));
     setDrawingChecklist(loadDrawingChecklist(job.id));
-    const savedSort = window.localStorage.getItem(`bmsman-files-sort-${job.id}`);
+    const savedSort = window.localStorage.getItem(`frp-files-sort-${job.id}`);
     if (
       savedSort === "recents" ||
       savedSort === "newest" ||
@@ -224,7 +224,7 @@ export function JobWorkflowDashboard({
     ) {
       setFileSort(savedSort);
     }
-    const raw = window.localStorage.getItem(`bmsman-notes-${job.id}`);
+    const raw = window.localStorage.getItem(`frp-notes-${job.id}`);
     if (raw) {
       try {
         const parsed = JSON.parse(raw) as string[];
@@ -236,20 +236,20 @@ export function JobWorkflowDashboard({
   }, [job.id]);
 
   useEffect(() => {
-    window.localStorage.setItem(`bmsman-notes-${job.id}`, JSON.stringify(notes));
+    window.localStorage.setItem(`frp-notes-${job.id}`, JSON.stringify(notes));
   }, [job.id, notes]);
 
   useEffect(() => {
-    window.localStorage.setItem(`bmsman-files-${job.id}`, JSON.stringify(files));
+    window.localStorage.setItem(`frp-files-${job.id}`, JSON.stringify(files));
   }, [job.id, files]);
 
   useEffect(() => {
-    window.localStorage.setItem(`bmsman-files-sort-${job.id}`, fileSort);
+    window.localStorage.setItem(`frp-files-sort-${job.id}`, fileSort);
   }, [job.id, fileSort]);
 
   useEffect(() => {
     window.localStorage.setItem(
-      `bmsman-drawing-${job.id}`,
+      `frp-drawing-${job.id}`,
       JSON.stringify(drawingChecklist)
     );
   }, [job.id, drawingChecklist]);

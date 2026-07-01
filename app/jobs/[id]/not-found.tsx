@@ -7,7 +7,7 @@ export default function JobNotFound() {
         Job Not Found
       </h1>
       <p className="mt-2 text-base text-slate-600">
-        This fabrication job ID is not in the system.
+        This fabrication job ID is not in the FRP Engineering system.
       </p>
       <Link href="/jobs" className="btn-primary mt-8">
         Back to Jobs

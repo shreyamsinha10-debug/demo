@@ -225,7 +225,7 @@ td,th{
     font-size:inherit;
 }
 
-/* Header master table — 953px = 67 spine + 534 info + 352 right (QA) */
+/* Header master table — 953px = 67 spine + 534 info + 352 right (logo + QA) */
 .header-master{
     width:953px;
     height:136px;
@@ -292,6 +292,19 @@ td,th{
     padding:0 8px 6px;
     vertical-align:top;
     border-right:none;
+}
+
+.header-master .h-logo-wrap{
+    text-align:center;
+    padding:6px 8px 8px;
+    border:none;
+}
+
+.header-master .h-logo-wrap img{
+    display:block;
+    width:110px;
+    height:auto;
+    margin:0 auto;
 }
 
 .header-master .qa-inner{
@@ -576,6 +589,9 @@ td,th{
     <td class="label">Raised by</td>
     <td class="value" data-jc="raisedBy"></td>
     <td rowspan="7" class="h-right">
+      <div class="h-logo-wrap">
+        <img src="./public/frp-logo-lockup-trimmed.png" alt="FRP Engineering">
+      </div>
       <table class="qa-inner" cellspacing="0" cellpadding="0">
         <tr>
           <th class="qa-title" colspan="2">QA SIGN OFF</th>

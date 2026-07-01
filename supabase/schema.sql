@@ -1,5 +1,5 @@
 -- =============================================================================
--- BMSMan — Fresh database blueprint (PostgreSQL / Supabase)
+-- FRP Engineering — Fresh database blueprint (PostgreSQL / Supabase)
 --
 -- ⚠️  DESTRUCTIVE: Deletes ALL data in the tables below, then recreates them.
 --

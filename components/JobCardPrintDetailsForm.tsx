@@ -288,7 +288,7 @@ export function JobCardPrintDetailsForm({
               patch({ scopeLines: textToScopeLines(e.target.value) })
             }
             rows={4}
-            placeholder="One line per scope item, e.g.&#10;Ladder as per drawing C59807&#10;Module 1, 2 and 3 — 1 off each"
+            placeholder="One line per scope item, e.g.&#10;FRP Ladder as per drawing C59807&#10;Module 1, 2 and 3 — 1 off each"
             className={`${fieldClass} mt-1 font-mono text-sm`}
           />
         )}

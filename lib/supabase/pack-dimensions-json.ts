@@ -83,7 +83,7 @@ function hasPrintExtras(p: JobCardPrintDetails): boolean {
       p.purchaseOrderNo?.trim() ||
       p.contactPhone?.trim() ||
       p.contactEmail?.trim() ||
-      (p.transport && p.transport !== "In-house delivery") ||
+      (p.transport && p.transport !== "FRP Engineering") ||
       p.accountYesNo === false ||
       hasWorkflowExtras(p.workflowExtras)
   );
