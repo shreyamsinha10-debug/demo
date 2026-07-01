@@ -10,13 +10,13 @@ from PIL import Image
 # Primary scan (717×1024). Falls back to header blueprint PNG in public/.
 REF_CANDIDATES = [
     Path(
-        r"C:\Users\ASUS\.cursor\projects\d-Gertz-FRPDEMO\assets"
+        r"C:\Users\ASUS\.cursor\projects\d-Gertz-Demo\assets"
         r"\c__Users_ASUS_AppData_Roaming_Cursor_User_workspaceStorage_6d6aab6433fbe6a24176d092160938fc_images_"
         r"BRWA83B76F1716B_000137_HD-660009b9-fa1b-4957-93b9-7b171722b211.png"
     ),
-    Path(r"d:\Gertz\FRPDEMO\public\frp-job-card-header-notice-blueprint.png"),
+    Path(r"d:\Gertz\Demo\public\job-card-header-notice-blueprint.png"),
 ]
-OUT = Path(r"d:\Gertz\FRPDEMO\lib\job-card-header-blueprint.json")
+OUT = Path(r"d:\Gertz\Demo\lib\job-card-header-blueprint.json")
 TARGET_W = 953
 LEFT, TOP, TABLE_W, HEADER_H, NOTICE_H = 47, 54, 413, 86, 45
 

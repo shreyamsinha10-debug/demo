@@ -25,7 +25,7 @@ export const PRODUCTION_STATUS_OPTIONS = [
 ] as const;
 
 export const SHIPMENT_METHOD_OPTIONS = [
-  "FRP Engineering delivery",
+  "In-house delivery",
   "Customer collect",
   "Third-party courier",
   "Freight forwarder",
@@ -81,7 +81,7 @@ export function ensureWorkflowExtras(
     productionStatus: raw?.productionStatus ?? PRODUCTION_STATUS_OPTIONS[0],
     responsibleParty: raw?.responsibleParty ?? job.assignedWorkerName ?? "",
     accountable: raw?.accountable ?? "",
-    shipmentMethod: raw?.shipmentMethod ?? "FRP Engineering delivery",
+    shipmentMethod: raw?.shipmentMethod ?? "In-house delivery",
     carrierAccount: raw?.carrierAccount ?? "",
     billingAddress: raw?.billingAddress ?? "",
     deliveryAddress:

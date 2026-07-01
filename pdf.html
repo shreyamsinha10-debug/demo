@@ -300,11 +300,20 @@ td,th{
     border:none;
 }
 
-.header-master .h-logo-wrap img{
+.header-master .h-logo-wrap img,
+.header-master .h-brand{
     display:block;
     width:110px;
     height:auto;
     margin:0 auto;
+}
+
+.header-master .h-brand{
+    width:auto;
+    font-size:18px;
+    font-weight:700;
+    letter-spacing:0.02em;
+    color:#111827;
 }
 
 .header-master .qa-inner{
@@ -590,7 +599,7 @@ td,th{
     <td class="value" data-jc="raisedBy"></td>
     <td rowspan="7" class="h-right">
       <div class="h-logo-wrap">
-        <img src="./public/frp-logo-lockup-trimmed.png" alt="FRP Engineering">
+        <span class="h-brand">BMSMan</span>
       </div>
       <table class="qa-inner" cellspacing="0" cellpadding="0">
         <tr>

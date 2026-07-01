@@ -13,7 +13,7 @@ const EMPTY_PACK: JobCardPack = {
 };
 
 export const TRANSPORT_OPTIONS = [
-  "FRP Engineering",
+  "In-house delivery",
   "Customer collect",
   "Third-party courier",
   "To be confirmed",
@@ -107,7 +107,7 @@ export function ensurePrintDetails(job: Job): JobCardPrintDetails {
     contactEmail: p.contactEmail ?? "",
     accountYesNo: p.accountYesNo ?? true,
     raisedBy: p.raisedBy ?? "",
-    transport: p.transport ?? "FRP Engineering",
+    transport: p.transport ?? "In-house delivery",
     transportCompany: p.transportCompany ?? "",
     freightAccount: p.freightAccount ?? "",
     consignmentNote: p.consignmentNote ?? "",

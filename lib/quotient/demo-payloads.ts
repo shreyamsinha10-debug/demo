@@ -1,5 +1,5 @@
 /**
- * Full Quotient-shaped demo payloads for FRP test quotes (99002, 99003, 111111).
+ * Full Quotient-shaped demo payloads for test quotes (99002, 99003, 111111).
  * Matches official sample field coverage; used by align script and webhook tests.
  */
 
@@ -39,7 +39,7 @@ export interface QuotientLineItem {
 
 const DEFAULT_ITEMS: QuotientLineItem[] = [
   {
-    item_code: "FRP-GR-38",
+    item_code: "GR-38",
     heading: "38mm Moulded Grating",
     description:
       "38mm thick 38x38 mesh VEFR Charcoal grit #3. Pultruded walkway panels per scope.",
@@ -54,7 +54,7 @@ const DEFAULT_ITEMS: QuotientLineItem[] = [
     item_total: 42000,
   },
   {
-    item_code: "FRP-CLIP-25",
+    item_code: "CLIP-25",
     heading: "M clips and fasteners",
     description: "Box 25mm M clips — clip schedule per drawing.",
     sales_category: "Consumable",
@@ -85,7 +85,7 @@ const DEFAULT_ITEMS: QuotientLineItem[] = [
 
 const ISOFR_25_ITEMS: QuotientLineItem[] = [
   {
-    item_code: "FRP-GR-25",
+    item_code: "GR-25",
     heading: "25mm Moulded Grating",
     description: "25mm thick 38x38 mesh IsoFR Safety Yellow grit #2 walkway panels.",
     sales_category: "Fabrication",
@@ -152,7 +152,7 @@ export const DEMO_QUOTES: DemoQuoteConfig[] = [
   {
     id: "111111",
     company: "Northern Pilbara Fabricators",
-    title: "FRP platform grating — 38mm VEFR",
+    title: "Platform grating — 38mm VEFR",
     contactFirst: "Sam",
     contactLast: "Cole",
     email: "sam.cole@pilbara-fab.test",
@@ -181,7 +181,7 @@ export function demoQuoteEventSequence(demo: DemoQuoteConfig): string[] {
   return events;
 }
 
-export function frpQuotientPayload(
+export function demoQuotientPayload(
   demo: DemoQuoteConfig,
   event_name: string,
   questionText?: string
@@ -223,7 +223,7 @@ export function frpQuotientPayload(
     quote_number: quoteNum,
     title: demo.title,
     quote_url: `https://www.quotientapp.com/quotes/${quoteNumber}`,
-    from: "FRP Engineering Sales",
+    from: "BMSMan Sales",
     for: demo.company,
     first_sent: sent.toISOString(),
     valid_until: valid.toISOString(),

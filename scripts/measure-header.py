@@ -4,7 +4,7 @@ import numpy as np
 import json
 import sys
 
-REF = r"C:\Users\ASUS\.cursor\projects\d-Gertz-FRPDEMO\assets\c__Users_ASUS_AppData_Roaming_Cursor_User_workspaceStorage_6d6aab6433fbe6a24176d092160938fc_images_BRWA83B76F1716B_000137_HD-660009b9-fa1b-4957-93b9-7b171722b211.png"
+REF = r"C:\Users\ASUS\.cursor\projects\d-Gertz-Demo\assets\c__Users_ASUS_AppData_Roaming_Cursor_User_workspaceStorage_6d6aab6433fbe6a24176d092160938fc_images_BRWA83B76F1716B_000137_HD-660009b9-fa1b-4957-93b9-7b171722b211.png"
 TARGET_W = 953
 
 

@@ -1,4 +1,4 @@
-/* FRP Engineering official job card — print layout (matches client paper form) */
+/* BMSMan official job card — print layout (matches client paper form) */
 
 .official-jc-root {
   display: none;
@@ -139,13 +139,13 @@
   margin-bottom: 6px;
 }
 
-.official-jc-logo-img {
+.official-jc-brand {
   display: block;
-  width: 100%;
-  max-width: 112px;
-  height: auto;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #111827;
   margin: 0 auto;
-  object-fit: contain;
 }
 
 .official-jc-qa-table {
@@ -598,7 +598,7 @@
   }
 
   .official-jc-logo,
-  .official-jc-logo-img {
+  .official-jc-brand {
     visibility: visible !important;
     opacity: 1 !important;
     -webkit-print-color-adjust: exact !important;

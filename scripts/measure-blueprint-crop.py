@@ -2,7 +2,7 @@ from PIL import Image
 import numpy as np
 import json
 
-path = r"d:\Gertz\FRPDEMO\public\frp-job-card-header-blueprint.png"
+path = r"d:\Gertz\Demo\public\job-card-header-blueprint.png"
 img = Image.open(path).convert("RGB")
 gray = np.mean(np.array(img), axis=2)
 h, w = gray.shape

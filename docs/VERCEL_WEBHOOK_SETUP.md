@@ -2,12 +2,12 @@
 
 Handoff checklist for the team member who manages **Vercel** deployment.
 
-**Production app:** [https://frp-demo-app.vercel.app/](https://frp-demo-app.vercel.app/)
+**Production app:** [https://<your-production-domain>/](https://<your-production-domain>/)
 
 **Webhook endpoint (give this URL to Quotient):**
 
 ```text
-https://frp-demo-app.vercel.app/api/webhooks/quotient
+https://<your-production-domain>/api/webhooks/quotient
 ```
 
 ---
@@ -32,7 +32,7 @@ See `docs/QUOTIENT_FIELD_MAPPING.md` for field names and the **Quotes** tab.
 ## Step 1 — Confirm production deployment
 
 1. Log in to [Vercel](https://vercel.com).
-2. Open the **BMSMan** project (domain `frp-demo-app.vercel.app`).
+2. Open the **BMSMan** project (domain `<your-production-domain>`).
 3. **Deployments** → latest **Production** = **Ready**.
 4. After env or code changes → **Redeploy** production.
 
@@ -96,10 +96,10 @@ Without the trigger, POST may return **200** but `quote_events_history.processin
 Open:
 
 ```text
-https://frp-demo-app.vercel.app/api/webhooks/quotient
+https://<your-production-domain>/api/webhooks/quotient
 ```
 
-**Expected:** JSON with `"service": "FRP Engineering Quotient Webhook"`.
+**Expected:** JSON with `"service": "BMSMan Quotient Webhook"`.
 
 | Result | Action |
 |--------|--------|
@@ -110,7 +110,7 @@ https://frp-demo-app.vercel.app/api/webhooks/quotient
 ### B) POST test (PowerShell)
 
 ```powershell
-$uri = "https://frp-demo-app.vercel.app/api/webhooks/quotient"
+$uri = "https://<your-production-domain>/api/webhooks/quotient"
 $secret = "YOUR_PRODUCTION_QUOTIENT_WEBHOOK_SECRET"
 
 $json = '{"event_name":"quote_sent","quote_number":99101,"title":"Vercel smoke test","for":"Test Co","quote_status":"Sent","currency":"AUD","total_excludes_tax":100,"selected_items":[]}'
@@ -132,7 +132,7 @@ Invoke-RestMethod -Uri $uri -Method POST `
 From repo root, `.env.local`:
 
 ```env
-WEBHOOK_TEST_URL=https://frp-demo-app.vercel.app
+WEBHOOK_TEST_URL=https://<your-production-domain>
 QUOTIENT_WEBHOOK_SECRET=<same as Vercel Production>
 NEXT_PUBLIC_SUPABASE_URL=...
 SUPABASE_SERVICE_ROLE_KEY=...
@@ -162,7 +162,7 @@ Successful POSTs should show **200** without errors.
 ## Step 7 — Information for Quotient team
 
 ```text
-Webhook URL:     https://frp-demo-app.vercel.app/api/webhooks/quotient
+Webhook URL:     https://<your-production-domain>/api/webhooks/quotient
 Method:          POST
 Content-Type:    application/json
 Authentication:  Authorization: Bearer <QUOTIENT_WEBHOOK_SECRET>
@@ -191,13 +191,13 @@ Quotient **disables** webhooks after **3 consecutive** non-2xx responses. Test b
 1. Quotient sends a test event.
 2. Vercel logs → 200.
 3. Supabase → new `quote_events_history` row, `processed`.
-4. App → [Jobs](https://frp-demo-app.vercel.app/jobs) — `JOB-Q-<quote_number>` after `quote_accepted`.
+4. App → [Jobs](https://<your-production-domain>/jobs) — `JOB-Q-<quote_number>` after `quote_accepted`.
 
 ---
 
 ## Checklist
 
-- [ ] Production deployment Ready on `frp-demo-app.vercel.app`
+- [ ] Production deployment Ready on `<your-production-domain>`
 - [ ] `NEXT_PUBLIC_SUPABASE_URL` (Production)
 - [ ] `SUPABASE_SERVICE_ROLE_KEY` (Production)
 - [ ] `QUOTIENT_WEBHOOK_SECRET` (Production)
