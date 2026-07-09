@@ -18,7 +18,7 @@
 2. Paste and run the full script:  
    `supabase/scripts/directors-setup.sql`  
    (or migration `supabase/migrations/20260603_directors.sql`).
-3. Confirm output shows four rows: Dirk B, Steve B, Hugh, Dave.
+3. Confirm output shows three rows: Jhon Smith, Steve, Mark.
 
 ---
 
@@ -61,7 +61,7 @@ VALUES ('New Director', 50, TRUE);
 Deactivate without deleting:
 
 ```sql
-UPDATE public.directors SET is_active = FALSE WHERE display_name = 'Dave';
+UPDATE public.directors SET is_active = FALSE WHERE display_name = 'Mark';
 ```
 
 Refresh the app (or reload jobs) — dropdown updates automatically.
