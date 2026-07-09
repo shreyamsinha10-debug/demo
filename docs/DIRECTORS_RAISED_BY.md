@@ -18,7 +18,7 @@
 2. Paste and run the full script:  
    `supabase/scripts/directors-setup.sql`  
    (or migration `supabase/migrations/20260603_directors.sql`).
-3. Confirm output shows three rows: Jhon Smith, Steve, Mark.
+3. Confirm output shows three rows: John Smith, Steve, Mark.
 
 ---
 

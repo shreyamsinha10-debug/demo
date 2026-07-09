@@ -13,7 +13,7 @@ export interface DemoChatMessage {
 export const DEMO_DIRECTOR_CHAT: DemoChatMessage[] = [
   {
     id: "d1",
-    author: "Jhon Smith",
+    author: "John Smith",
     initials: "JS",
     time: "Today, 8:42 am",
     body: "Steve — can you confirm lead time on the liner mould before Friday’s client call?",
@@ -42,7 +42,7 @@ export const DEMO_DIRECTOR_CHAT: DemoChatMessage[] = [
   },
   {
     id: "d5",
-    author: "Jhon Smith",
+    author: "John Smith",
     initials: "JS",
     time: "Today, 10:15 am",
     body: "Thanks all. @Steve — once Rev A is issued, post here so we have a single audit trail for directors.",

@@ -19,7 +19,7 @@ COMMENT ON TABLE public.directors IS 'Reference list for jobs.raised_by — comp
 -- Seed canonical directors (upsert by display_name)
 INSERT INTO public.directors (display_name, sort_order, is_active)
 VALUES
-  ('Jhon Smith', 10, TRUE),
+  ('John Smith', 10, TRUE),
   ('Steve', 20, TRUE),
   ('Mark', 30, TRUE)
 ON CONFLICT (display_name) DO UPDATE SET

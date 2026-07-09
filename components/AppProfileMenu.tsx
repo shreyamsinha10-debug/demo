@@ -54,7 +54,7 @@ export function AppProfileMenu() {
           className="absolute right-0 z-50 mt-1.5 w-52 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white py-1 shadow-lg"
         >
           <div className="border-b border-slate-100 px-3 py-2.5">
-            <p className="text-sm font-semibold text-[#111827]">Jhon Smith</p>
+            <p className="text-sm font-semibold text-[#111827]">John Smith</p>
           </div>
           {MENU_ITEMS.map(({ id, label, icon: Icon }) => (
             <button

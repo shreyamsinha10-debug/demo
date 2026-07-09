@@ -20,7 +20,7 @@ CREATE INDEX IF NOT EXISTS idx_directors_active_sort
 -- 2) Seed directors
 INSERT INTO public.directors (display_name, sort_order, is_active)
 VALUES
-  ('Jhon Smith', 10, TRUE),
+  ('John Smith', 10, TRUE),
   ('Steve', 20, TRUE),
   ('Mark', 30, TRUE)
 ON CONFLICT (display_name) DO UPDATE SET

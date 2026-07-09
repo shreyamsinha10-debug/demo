@@ -19,7 +19,7 @@ interface JobNotesChatSidebarProps {
 const DEMO_PREVIEW = DEMO_DIRECTOR_CHAT.slice(0, 3);
 
 const AVATAR_TONES: Record<string, string> = {
-  "Jhon Smith": "bg-slate-700 text-white",
+  "John Smith": "bg-slate-700 text-white",
   Steve: "bg-[#EA580C] text-white",
   Mark: "bg-indigo-600 text-white",
   System: "bg-slate-400 text-white",
